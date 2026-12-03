@@ -3,7 +3,8 @@ and stray numerals.
 
 Claims: C25 C26 (README and writeup byte-for-byte from results), C27 (results are the sole number source),
 C28 (a changed result changes the render; no result number without provenance), C79 (render and --check
-semantics), C80 (the AMS figure is never claimed as checked).
+semantics), C80 (the AMS figure is never claimed as checked), C96 (docs/BENCHMARKS.md from results), C97 (figures
+from results, stamped).
 """
 
 from __future__ import annotations
@@ -77,12 +78,13 @@ def test_c79_missing_arms_render_as_not_yet_run(work: Path) -> None:
         assert f"_{arm} (" in text and "not yet run" in text
 
 
-def test_c25_c26_c28_result_numbers_flow_through_and_stale_output_fails_check(work: Path) -> None:
+def test_c25_c26_c96_c28_result_numbers_flow_through_and_stale_output_fails_check(work: Path) -> None:
     write_result(work, CF1)
     assert run(work).returncode == 0
     text = outputs(work)
     for token in ("123", "41", "81.2% [73.1%, 87.3%]", "35.8% [27.8%, 44.5%]", "1.2e-09"):
         assert token in text, token
+    assert "35.8% [27.8%, 44.5%]" in (work / "docs" / "BENCHMARKS.md").read_text(encoding="utf-8")
     doc = json.loads(json.dumps(CF1))
     doc["metrics"]["undetected_wrong_flip"]["value"] = 0.2999
     write_result(work, doc)
@@ -220,7 +222,7 @@ def test_c77_c79_require_all_fails_on_missing_arms(work: Path) -> None:
     # The passing side runs in `make verify` on the repo once every pre-registered arm has a results file.
 
 
-def test_c25_c28_figures_change_with_results_and_carry_their_numbers() -> None:
+def test_c97_c28_figures_change_with_results_and_carry_their_numbers() -> None:
     """A figure's source is built from results/*.json: its numbers appear in it and a changed result changes it."""
     from report import figures
 
@@ -237,7 +239,7 @@ def test_c25_c28_figures_change_with_results_and_carry_their_numbers() -> None:
     assert after["architecture-light.png"] == before["architecture-light.png"]
 
 
-def test_c79_figure_stamp_round_trips_and_mismatch_is_drift(tmp_path: Path, monkeypatch) -> None:
+def test_c97_figure_stamp_round_trips_and_mismatch_is_drift(tmp_path: Path, monkeypatch) -> None:
     from report import figures
 
     png = (ROOT / "docs" / "assets" / "architecture-light.png").read_bytes()
