@@ -1,0 +1,62 @@
+{
+ "arm": "naive",
+ "run": 1,
+ "task": "dyck_languages",
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1",
+ "candidates": [
+  "2e4d7246b9f5",
+  "ecd233ddfc6f",
+  "09296f17b252",
+  "5bbfe6be0b5a",
+  "2c7fda73f144",
+  "6ef4517c7a7c",
+  "6de4b65a5e24"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   2
+  ],
+  [
+   1
+  ],
+  [
+   4
+  ],
+  [
+   4
+  ]
+ ],
+ "val_aggregate_scores": [
+  0.5666666666666667,
+  0.8666666666666667,
+  0.8333333333333334,
+  0.8666666666666667,
+  0.8333333333333334,
+  0.7666666666666667,
+  0.8666666666666667
+ ],
+ "best_idx": 1,
+ "edits_kept": 6,
+ "gepa_metric_calls": 306,
+ "calls": {
+  "gepa": 306,
+  "reflection": 9,
+  "confirm": 0
+ },
+ "gate_verdicts": [],
+ "heldout": {
+  "gain": 0.20476190476190476,
+  "best_score": 0.8761904761904762,
+  "seed_score": 0.6714285714285714,
+  "pairs": 210
+ }
+}

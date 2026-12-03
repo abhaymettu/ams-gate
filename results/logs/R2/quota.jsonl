@@ -1,0 +1,11 @@
+{"calls": 0, "calls_per_min": 0.0, "kind": "quota", "left": {"acct1": 54, "acct2": 56}, "low": false, "ts": 1796298724.602}
+{"calls": 985, "calls_per_min": 32.832, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796300524.657}
+{"calls": 2239, "calls_per_min": 47.222, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796301569.471}
+{"calls": 2239, "calls_per_min": 47.222, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796301569.476}
+{"calls": 3932, "calls_per_min": 50.791, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796303369.477}
+{"calls": 5571, "calls_per_min": 51.864, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796305169.479}
+{"calls": 5705, "calls_per_min": 52.232, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796305278.049}
+{"calls": 5705, "calls_per_min": 52.232, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796305278.09}
+{"calls": 6684, "calls_per_min": 48.009, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796307078.093}
+{"calls": 7642, "calls_per_min": 45.159, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796308878.094}
+{"calls": 7871, "calls_per_min": 45.322, "kind": "quota", "left": {"acct1": 54, "acct2": 55}, "low": false, "ts": 1796309144.613}

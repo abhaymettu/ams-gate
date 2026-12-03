@@ -1,0 +1,141 @@
+{
+ "arm": "N0",
+ "command": "heavy-slot run -- .venv/bin/python -m bench.n0",
+ "config": {
+  "cases": 200,
+  "cell_pass": {
+   "fixed.bernoulli": true,
+   "fixed.normal": true,
+   "sequential.bernoulli": true,
+   "sequential.normal": true
+  },
+  "cells": [
+   "sequential.normal",
+   "sequential.bernoulli",
+   "fixed.normal",
+   "fixed.bernoulli"
+  ],
+  "gate": {
+   "alpha": 0.05,
+   "batch": 10,
+   "min_gain": 0.0,
+   "min_pairs": 20
+  },
+  "gates_per_cell": 10000,
+  "max_pairs": 200,
+  "replay": {
+   "cells": {
+    "fixed.bernoulli": {
+     "accept": 6,
+     "pairs_sum": 20000,
+     "reject": 3
+    },
+    "fixed.normal": {
+     "accept": 5,
+     "pairs_sum": 20000,
+     "reject": 4
+    },
+    "sequential.bernoulli": {
+     "accept": 0,
+     "pairs_sum": 19940,
+     "reject": 1
+    },
+    "sequential.normal": {
+     "accept": 0,
+     "pairs_sum": 20000,
+     "reject": 0
+    }
+   },
+   "gates": 100
+  },
+  "rng": "numpy default_rng([seed, cell_index, gate_index]), cell order as in cells",
+  "scores": {
+   "bernoulli": "parent, child iid Bernoulli(0.5)",
+   "normal": "parent = u_c + e1, child = u_c + e2; u_c, e1, e2 iid N(0, 1)"
+  },
+  "threshold": 0.05435889894354068
+ },
+ "git_commit": "d4cd727cfdc5db105da6457743db3de8793ccfeb",
+ "logs": null,
+ "metrics": {
+  "fixed.bernoulli.false_accept_rate": {
+   "ci_high": 0.05017887360287923,
+   "ci_low": 0.04196987371736925,
+   "n": 10000,
+   "value": 0.0459
+  },
+  "fixed.bernoulli.mean_pairs": {
+   "ci_high": 200.0,
+   "ci_low": 200.0,
+   "n": 10000,
+   "value": 200.0
+  },
+  "fixed.bernoulli.reject_rate": {
+   "ci_high": 0.055590863888480745,
+   "ci_low": 0.04695388984871269,
+   "n": 10000,
+   "value": 0.0511
+  },
+  "fixed.normal.false_accept_rate": {
+   "ci_high": 0.053302796741467234,
+   "ci_low": 0.044843646588557176,
+   "n": 10000,
+   "value": 0.0489
+  },
+  "fixed.normal.mean_pairs": {
+   "ci_high": 200.0,
+   "ci_low": 200.0,
+   "n": 10000,
+   "value": 200.0
+  },
+  "fixed.normal.reject_rate": {
+   "ci_high": 0.055590863888480745,
+   "ci_low": 0.04695388984871269,
+   "n": 10000,
+   "value": 0.0511
+  },
+  "sequential.bernoulli.false_accept_rate": {
+   "ci_high": 0.015197800016218949,
+   "ci_low": 0.010776367996168325,
+   "n": 10000,
+   "value": 0.0128
+  },
+  "sequential.bernoulli.mean_pairs": {
+   "ci_high": 197.8803581591269,
+   "ci_low": 197.2036418408731,
+   "n": 10000,
+   "value": 197.542
+  },
+  "sequential.bernoulli.reject_rate": {
+   "ci_high": 0.015955932706003973,
+   "ci_low": 0.011417697708664352,
+   "n": 10000,
+   "value": 0.0135
+  },
+  "sequential.normal.false_accept_rate": {
+   "ci_high": 0.011927755947400165,
+   "ci_low": 0.008048716055211168,
+   "n": 10000,
+   "value": 0.0098
+  },
+  "sequential.normal.mean_pairs": {
+   "ci_high": 198.2263430791555,
+   "ci_low": 197.61365692084448,
+   "n": 10000,
+   "value": 197.92
+  },
+  "sequential.normal.reject_rate": {
+   "ci_high": 0.013567411218126303,
+   "ci_low": 0.009407908789373,
+   "n": 10000,
+   "value": 0.0113
+  }
+ },
+ "n": 40000,
+ "pass_bar": "every cell's false-accept rate <= 0.05 + 2 sqrt(0.05 x 0.95 / 10000)",
+ "passed": true,
+ "seeds": [
+  101
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

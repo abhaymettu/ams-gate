@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ams-gate/
+.design-gate/CHECK.md
+.design-gate/CLAIMS.md
+.design-gate/FIXLIST-*
+.design-gate/receipt-*

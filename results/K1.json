@@ -1,0 +1,1424 @@
+{
+ "arm": "K1",
+ "command": "heavy-slot run -- .venv/bin/python -m bench.k1",
+ "config": {
+  "betting": {
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "data": "parent Bernoulli(0.5), child Bernoulli(0.5 + k 0.5 / sqrt(200)) independent per (case, seed), 200 cases, one seed; betting and sequential gate the same draws",
+   "ks": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replay": {
+    "cells": {
+     "betting.k0": {
+      "accept": 2,
+      "pairs_sum": 19350,
+      "reject": 3
+     },
+     "betting.k1": {
+      "accept": 6,
+      "pairs_sum": 19060,
+      "reject": 1
+     },
+     "betting.k2": {
+      "accept": 10,
+      "pairs_sum": 18740,
+      "reject": 0
+     },
+     "betting.k3": {
+      "accept": 31,
+      "pairs_sum": 16940,
+      "reject": 0
+     },
+     "betting.k4": {
+      "accept": 48,
+      "pairs_sum": 15290,
+      "reject": 0
+     },
+     "sequential.k0": {
+      "accept": 1,
+      "pairs_sum": 19560,
+      "reject": 4
+     },
+     "sequential.k1": {
+      "accept": 2,
+      "pairs_sum": 19620,
+      "reject": 1
+     },
+     "sequential.k2": {
+      "accept": 12,
+      "pairs_sum": 19110,
+      "reject": 0
+     },
+     "sequential.k3": {
+      "accept": 43,
+      "pairs_sum": 16540,
+      "reject": 0
+     },
+     "sequential.k4": {
+      "accept": 60,
+      "pairs_sum": 15110,
+      "reject": 0
+     }
+    },
+    "gates": 100
+   },
+   "seed": 202
+  },
+  "checks": {
+   "betting.k0": true,
+   "fixed.k0.5.sd0.5": true,
+   "fixed.k0.5.sd1": true,
+   "fixed.k0.5.sd2": true,
+   "fixed.k0.sd0.5": true,
+   "fixed.k0.sd1": true,
+   "fixed.k0.sd2": true,
+   "fixed.k1.5.sd0.5": true,
+   "fixed.k1.5.sd1": true,
+   "fixed.k1.5.sd2": true,
+   "fixed.k1.sd0.5": true,
+   "fixed.k1.sd1": true,
+   "fixed.k1.sd2": true,
+   "fixed.k2.5.sd0.5": true,
+   "fixed.k2.5.sd1": true,
+   "fixed.k2.5.sd2": true,
+   "fixed.k2.sd0.5": true,
+   "fixed.k2.sd1": true,
+   "fixed.k2.sd2": true,
+   "fixed.k3.5.sd0.5": true,
+   "fixed.k3.5.sd1": true,
+   "fixed.k3.5.sd2": true,
+   "fixed.k3.sd0.5": true,
+   "fixed.k3.sd1": true,
+   "fixed.k3.sd2": true,
+   "fixed.k4.sd0.5": true,
+   "fixed.k4.sd1": true,
+   "fixed.k4.sd2": true,
+   "plan": false,
+   "sequential.k3.5.sd0.5": true,
+   "sequential.k3.5.sd1": true,
+   "sequential.k3.5.sd2": true,
+   "sequential.k3.sd0.5": true,
+   "sequential.k3.sd1": true,
+   "sequential.k3.sd2": true,
+   "sequential.k4.sd0.5": true,
+   "sequential.k4.sd1": true,
+   "sequential.k4.sd2": true
+  },
+  "data": "d ~ N(k sigma / sqrt(200), sigma^2) iid over 200 cases, one seed; parent scores 0, child scores d; fixed and sequential gate the same draws",
+  "gate": {
+   "alpha": 0.05,
+   "batch": 10,
+   "max_pairs": 200,
+   "min_gain": 0.0,
+   "min_pairs": 20
+  },
+  "gates_per_cell": 4000,
+  "ks": [
+   0.0,
+   0.5,
+   1.0,
+   1.5,
+   2.0,
+   2.5,
+   3.0,
+   3.5,
+   4.0
+  ],
+  "mc_se": "sqrt(a (1 - a) / N) with a the analytic fixed-mode rate",
+  "n": 200,
+  "plan_pilot": {
+   "components": {
+    "c": 0.5,
+    "p": 0.02,
+    "pc": 0.1,
+    "ps_c_e": 0.4,
+    "s_c": 0.05
+   },
+   "min_effect": 0.21213203435596426,
+   "plan": {
+    "alpha": 0.05,
+    "components": {
+     "c": 0.7838953414316461,
+     "p": 0.054479258761261584,
+     "pc": 0.10052593758655626,
+     "ps_c_e": 0.38769740403475705,
+     "raw": {
+      "c": 0.7838953414316461,
+      "p": 0.054479258761261584,
+      "pc": 0.10052593758655626,
+      "ps_c_e": 0.38769740403475705,
+      "s_c": 0.051619440501774604
+     },
+     "s_c": 0.051619440501774604
+    },
+    "expected_se": 0.08504668361782149,
+    "g_coefficient": 0.9377498256019616,
+    "max_pairs": 135,
+    "min_effect": 0.21213203435596426,
+    "n_candidates": 5,
+    "n_cases": 135,
+    "n_cases_pilot": 40,
+    "n_seeds": 1,
+    "n_seeds_pilot": 2,
+    "power": 0.8,
+    "predicted_sequential_pairs": 166
+   },
+   "seed": 203,
+   "shape": [
+    5,
+    40,
+    2
+   ]
+  },
+  "replay": {
+   "cells": {
+    "fixed.k0.5.sd0.5": {
+     "accept": 12,
+     "pairs_sum": 20000,
+     "reject": 1
+    },
+    "fixed.k0.5.sd1": {
+     "accept": 10,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k0.5.sd2": {
+     "accept": 10,
+     "pairs_sum": 20000,
+     "reject": 7
+    },
+    "fixed.k0.sd0.5": {
+     "accept": 10,
+     "pairs_sum": 20000,
+     "reject": 5
+    },
+    "fixed.k0.sd1": {
+     "accept": 5,
+     "pairs_sum": 20000,
+     "reject": 1
+    },
+    "fixed.k0.sd2": {
+     "accept": 4,
+     "pairs_sum": 20000,
+     "reject": 4
+    },
+    "fixed.k1.5.sd0.5": {
+     "accept": 50,
+     "pairs_sum": 20000,
+     "reject": 1
+    },
+    "fixed.k1.5.sd1": {
+     "accept": 41,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k1.5.sd2": {
+     "accept": 44,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k1.sd0.5": {
+     "accept": 22,
+     "pairs_sum": 20000,
+     "reject": 1
+    },
+    "fixed.k1.sd1": {
+     "accept": 28,
+     "pairs_sum": 20000,
+     "reject": 1
+    },
+    "fixed.k1.sd2": {
+     "accept": 18,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.5.sd0.5": {
+     "accept": 81,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.5.sd1": {
+     "accept": 77,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.5.sd2": {
+     "accept": 79,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.sd0.5": {
+     "accept": 59,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.sd1": {
+     "accept": 61,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k2.sd2": {
+     "accept": 59,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.5.sd0.5": {
+     "accept": 97,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.5.sd1": {
+     "accept": 99,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.5.sd2": {
+     "accept": 92,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.sd0.5": {
+     "accept": 91,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.sd1": {
+     "accept": 86,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k3.sd2": {
+     "accept": 90,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k4.sd0.5": {
+     "accept": 99,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k4.sd1": {
+     "accept": 98,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "fixed.k4.sd2": {
+     "accept": 99,
+     "pairs_sum": 20000,
+     "reject": 0
+    },
+    "sequential.k0.5.sd0.5": {
+     "accept": 3,
+     "pairs_sum": 19640,
+     "reject": 1
+    },
+    "sequential.k0.5.sd1": {
+     "accept": 1,
+     "pairs_sum": 19860,
+     "reject": 0
+    },
+    "sequential.k0.5.sd2": {
+     "accept": 2,
+     "pairs_sum": 19780,
+     "reject": 1
+    },
+    "sequential.k0.sd0.5": {
+     "accept": 0,
+     "pairs_sum": 19850,
+     "reject": 1
+    },
+    "sequential.k0.sd1": {
+     "accept": 1,
+     "pairs_sum": 19830,
+     "reject": 1
+    },
+    "sequential.k0.sd2": {
+     "accept": 1,
+     "pairs_sum": 19920,
+     "reject": 0
+    },
+    "sequential.k1.5.sd0.5": {
+     "accept": 23,
+     "pairs_sum": 18220,
+     "reject": 1
+    },
+    "sequential.k1.5.sd1": {
+     "accept": 21,
+     "pairs_sum": 18280,
+     "reject": 0
+    },
+    "sequential.k1.5.sd2": {
+     "accept": 11,
+     "pairs_sum": 19130,
+     "reject": 0
+    },
+    "sequential.k1.sd0.5": {
+     "accept": 5,
+     "pairs_sum": 19790,
+     "reject": 0
+    },
+    "sequential.k1.sd1": {
+     "accept": 5,
+     "pairs_sum": 19630,
+     "reject": 0
+    },
+    "sequential.k1.sd2": {
+     "accept": 5,
+     "pairs_sum": 19670,
+     "reject": 0
+    },
+    "sequential.k2.5.sd0.5": {
+     "accept": 49,
+     "pairs_sum": 16440,
+     "reject": 0
+    },
+    "sequential.k2.5.sd1": {
+     "accept": 46,
+     "pairs_sum": 16940,
+     "reject": 0
+    },
+    "sequential.k2.5.sd2": {
+     "accept": 50,
+     "pairs_sum": 15650,
+     "reject": 0
+    },
+    "sequential.k2.sd0.5": {
+     "accept": 27,
+     "pairs_sum": 17960,
+     "reject": 0
+    },
+    "sequential.k2.sd1": {
+     "accept": 37,
+     "pairs_sum": 16590,
+     "reject": 0
+    },
+    "sequential.k2.sd2": {
+     "accept": 25,
+     "pairs_sum": 18400,
+     "reject": 0
+    },
+    "sequential.k3.5.sd0.5": {
+     "accept": 86,
+     "pairs_sum": 12200,
+     "reject": 0
+    },
+    "sequential.k3.5.sd1": {
+     "accept": 81,
+     "pairs_sum": 12380,
+     "reject": 0
+    },
+    "sequential.k3.5.sd2": {
+     "accept": 77,
+     "pairs_sum": 13190,
+     "reject": 0
+    },
+    "sequential.k3.sd0.5": {
+     "accept": 67,
+     "pairs_sum": 15240,
+     "reject": 0
+    },
+    "sequential.k3.sd1": {
+     "accept": 64,
+     "pairs_sum": 14620,
+     "reject": 0
+    },
+    "sequential.k3.sd2": {
+     "accept": 74,
+     "pairs_sum": 12880,
+     "reject": 0
+    },
+    "sequential.k4.sd0.5": {
+     "accept": 89,
+     "pairs_sum": 11130,
+     "reject": 0
+    },
+    "sequential.k4.sd1": {
+     "accept": 91,
+     "pairs_sum": 11160,
+     "reject": 0
+    },
+    "sequential.k4.sd2": {
+     "accept": 88,
+     "pairs_sum": 11470,
+     "reject": 0
+    }
+   },
+   "gates": 100
+  },
+  "rng": "numpy default_rng([seed, cell_index, gate_index]), cells k-major then sigma",
+  "sigmas": [
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "git_commit": "fa1ca1039cecb6b79900b460cbf86aff027e6378",
+ "logs": null,
+ "metrics": {
+  "bernoulli.betting.k0.accept_rate": {
+   "ci_high": 0.023992198911496912,
+   "ci_low": 0.015430305811551068,
+   "n": 4000,
+   "value": 0.01925
+  },
+  "bernoulli.betting.k0.mean_pairs": {
+   "ci_high": 195.3997740210436,
+   "ci_low": 193.6452259789564,
+   "n": 4000,
+   "value": 194.5225
+  },
+  "bernoulli.betting.k1.accept_rate": {
+   "ci_high": 0.06673381609000494,
+   "ci_low": 0.05211241289151177,
+   "n": 4000,
+   "value": 0.059
+  },
+  "bernoulli.betting.k1.mean_pairs": {
+   "ci_high": 192.4513199595595,
+   "ci_low": 190.3086800404405,
+   "n": 4000,
+   "value": 191.38
+  },
+  "bernoulli.betting.k2.accept_rate": {
+   "ci_high": 0.14336003720766438,
+   "ci_low": 0.12234515361026621,
+   "n": 4000,
+   "value": 0.1325
+  },
+  "bernoulli.betting.k2.mean_pairs": {
+   "ci_high": 186.7751013716004,
+   "ci_low": 184.17989862839957,
+   "n": 4000,
+   "value": 185.4775
+  },
+  "bernoulli.betting.k3.accept_rate": {
+   "ci_high": 0.295895088218001,
+   "ci_low": 0.26802370877795384,
+   "n": 4000,
+   "value": 0.28175
+  },
+  "bernoulli.betting.k3.mean_pairs": {
+   "ci_high": 172.00012543708345,
+   "ci_low": 168.52987456291652,
+   "n": 4000,
+   "value": 170.265
+  },
+  "bernoulli.betting.k4.accept_rate": {
+   "ci_high": 0.5222295545511321,
+   "ci_low": 0.49125749296445703,
+   "n": 4000,
+   "value": 0.50675
+  },
+  "bernoulli.betting.k4.mean_pairs": {
+   "ci_high": 148.73922646835592,
+   "ci_low": 144.71577353164406,
+   "n": 4000,
+   "value": 146.7275
+  },
+  "bernoulli.sequential.k0.accept_rate": {
+   "ci_high": 0.01615718324760885,
+   "ci_low": 0.009278753681494955,
+   "n": 4000,
+   "value": 0.01225
+  },
+  "bernoulli.sequential.k0.mean_pairs": {
+   "ci_high": 197.95647344834,
+   "ci_low": 196.87852655165997,
+   "n": 4000,
+   "value": 197.4175
+  },
+  "bernoulli.sequential.k1.accept_rate": {
+   "ci_high": 0.05799325622762358,
+   "ci_low": 0.04436880356817323,
+   "n": 4000,
+   "value": 0.05075
+  },
+  "bernoulli.sequential.k1.mean_pairs": {
+   "ci_high": 196.00870385241186,
+   "ci_low": 194.58129614758812,
+   "n": 4000,
+   "value": 195.295
+  },
+  "bernoulli.sequential.k2.accept_rate": {
+   "ci_high": 0.15702482064589762,
+   "ci_low": 0.13515494492485586,
+   "n": 4000,
+   "value": 0.14575
+  },
+  "bernoulli.sequential.k2.mean_pairs": {
+   "ci_high": 190.2048912198306,
+   "ci_low": 188.23510878016938,
+   "n": 4000,
+   "value": 189.22
+  },
+  "bernoulli.sequential.k3.accept_rate": {
+   "ci_high": 0.3558368427010075,
+   "ci_low": 0.3264682602651177,
+   "n": 4000,
+   "value": 0.341
+  },
+  "bernoulli.sequential.k3.mean_pairs": {
+   "ci_high": 175.30430654681527,
+   "ci_low": 172.45569345318472,
+   "n": 4000,
+   "value": 173.88
+  },
+  "bernoulli.sequential.k4.accept_rate": {
+   "ci_high": 0.6232666162099779,
+   "ci_low": 0.5930256643178017,
+   "n": 4000,
+   "value": 0.60825
+  },
+  "bernoulli.sequential.k4.mean_pairs": {
+   "ci_high": 151.0525549974394,
+   "ci_low": 147.6374450025606,
+   "n": 4000,
+   "value": 149.345
+  },
+  "fixed.k0.5.sd0.5.accept_rate": {
+   "ci_high": 0.1260351571118388,
+   "ci_low": 0.1062021750562968,
+   "n": 4000,
+   "value": 0.11575
+  },
+  "fixed.k0.5.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.1261348981934305
+  },
+  "fixed.k0.5.sd1.accept_rate": {
+   "ci_high": 0.14026144143848768,
+   "ci_low": 0.11944950603918114,
+   "n": 4000,
+   "value": 0.1295
+  },
+  "fixed.k0.5.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.1261348981934305
+  },
+  "fixed.k0.5.sd2.accept_rate": {
+   "ci_high": 0.13405868423586145,
+   "ci_low": 0.11366377656128376,
+   "n": 4000,
+   "value": 0.1235
+  },
+  "fixed.k0.5.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.1261348981934305
+  },
+  "fixed.k0.sd0.5.accept_rate": {
+   "ci_high": 0.061176829940229834,
+   "ci_low": 0.04717947319582875,
+   "n": 4000,
+   "value": 0.05375
+  },
+  "fixed.k0.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.050000000000000155
+  },
+  "fixed.k0.sd1.accept_rate": {
+   "ci_high": 0.051872589611013924,
+   "ci_low": 0.03900050378261443,
+   "n": 4000,
+   "value": 0.045
+  },
+  "fixed.k0.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.050000000000000155
+  },
+  "fixed.k0.sd2.accept_rate": {
+   "ci_high": 0.061441848507626115,
+   "ci_low": 0.047413974906787615,
+   "n": 4000,
+   "value": 0.054
+  },
+  "fixed.k0.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.050000000000000155
+  },
+  "fixed.k1.5.sd0.5.accept_rate": {
+   "ci_high": 0.4564359505959893,
+   "ci_low": 0.4256772637121956,
+   "n": 4000,
+   "value": 0.441
+  },
+  "fixed.k1.5.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.44241322025012386
+  },
+  "fixed.k1.5.sd1.accept_rate": {
+   "ci_high": 0.45844125974993677,
+   "ci_low": 0.4276681167850893,
+   "n": 4000,
+   "value": 0.443
+  },
+  "fixed.k1.5.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.44241322025012386
+  },
+  "fixed.k1.5.sd2.accept_rate": {
+   "ci_high": 0.4529260510084665,
+   "ci_low": 0.42219387940274633,
+   "n": 4000,
+   "value": 0.4375
+  },
+  "fixed.k1.5.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.44241322025012386
+  },
+  "fixed.k1.sd0.5.accept_rate": {
+   "ci_high": 0.27813591000666615,
+   "ci_low": 0.2508164675044281,
+   "n": 4000,
+   "value": 0.26425
+  },
+  "fixed.k1.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.25951102284144445
+  },
+  "fixed.k1.sd1.accept_rate": {
+   "ci_high": 0.270262403078119,
+   "ci_low": 0.24320484580396573,
+   "n": 4000,
+   "value": 0.2565
+  },
+  "fixed.k1.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.25951102284144445
+  },
+  "fixed.k1.sd2.accept_rate": {
+   "ci_high": 0.2827051272561289,
+   "ci_low": 0.2552386152653581,
+   "n": 4000,
+   "value": 0.26875
+  },
+  "fixed.k1.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.25951102284144445
+  },
+  "fixed.k2.5.sd0.5.accept_rate": {
+   "ci_high": 0.8203956504718981,
+   "ci_low": 0.7960123730183561,
+   "n": 4000,
+   "value": 0.8085
+  },
+  "fixed.k2.5.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.803764940015494
+  },
+  "fixed.k2.5.sd1.accept_rate": {
+   "ci_high": 0.8189333293434073,
+   "ci_low": 0.7944775724767161,
+   "n": 4000,
+   "value": 0.807
+  },
+  "fixed.k2.5.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.803764940015494
+  },
+  "fixed.k2.5.sd2.accept_rate": {
+   "ci_high": 0.8047833275658121,
+   "ci_low": 0.7796553981097125,
+   "n": 4000,
+   "value": 0.7925
+  },
+  "fixed.k2.5.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.803764940015494
+  },
+  "fixed.k2.sd0.5.accept_rate": {
+   "ci_high": 0.6487928818405766,
+   "ci_low": 0.6189499873577835,
+   "n": 4000,
+   "value": 0.634
+  },
+  "fixed.k2.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.6387600313123355
+  },
+  "fixed.k2.sd1.accept_rate": {
+   "ci_high": 0.6574565048680354,
+   "ci_low": 0.6277695740727549,
+   "n": 4000,
+   "value": 0.64275
+  },
+  "fixed.k2.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.6387600313123355
+  },
+  "fixed.k2.sd2.accept_rate": {
+   "ci_high": 0.6418581643489689,
+   "ci_low": 0.6118981370554468,
+   "n": 4000,
+   "value": 0.627
+  },
+  "fixed.k2.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.6387600313123355
+  },
+  "fixed.k3.5.sd0.5.accept_rate": {
+   "ci_high": 0.9695727904350028,
+   "ci_low": 0.9580363664705095,
+   "n": 4000,
+   "value": 0.96425
+  },
+  "fixed.k3.5.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9682123363949391
+  },
+  "fixed.k3.5.sd1.accept_rate": {
+   "ci_high": 0.9725623297793965,
+   "ci_low": 0.9615405907447326,
+   "n": 4000,
+   "value": 0.9675
+  },
+  "fixed.k3.5.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9682123363949391
+  },
+  "fixed.k3.5.sd2.accept_rate": {
+   "ci_high": 0.9725623297793965,
+   "ci_low": 0.9615405907447326,
+   "n": 4000,
+   "value": 0.9675
+  },
+  "fixed.k3.5.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9682123363949391
+  },
+  "fixed.k3.sd0.5.accept_rate": {
+   "ci_high": 0.9215809701270021,
+   "ci_low": 0.9041260499940598,
+   "n": 4000,
+   "value": 0.91325
+  },
+  "fixed.k3.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9123145367502966
+  },
+  "fixed.k3.sd1.accept_rate": {
+   "ci_high": 0.9170473052514402,
+   "ci_low": 0.8991688295808736,
+   "n": 4000,
+   "value": 0.9085
+  },
+  "fixed.k3.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9123145367502966
+  },
+  "fixed.k3.sd2.accept_rate": {
+   "ci_high": 0.9093954806940766,
+   "ci_low": 0.8908360052308725,
+   "n": 4000,
+   "value": 0.9005
+  },
+  "fixed.k3.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9123145367502966
+  },
+  "fixed.k4.sd0.5.accept_rate": {
+   "ci_high": 0.992222365148189,
+   "ci_low": 0.9858383398711934,
+   "n": 4000,
+   "value": 0.9895
+  },
+  "fixed.k4.sd0.5.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9907422946265046
+  },
+  "fixed.k4.sd1.accept_rate": {
+   "ci_high": 0.9926474853623511,
+   "ci_low": 0.9864122602137414,
+   "n": 4000,
+   "value": 0.99
+  },
+  "fixed.k4.sd1.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9907422946265046
+  },
+  "fixed.k4.sd2.accept_rate": {
+   "ci_high": 0.9928593423583251,
+   "ci_low": 0.9866999234961226,
+   "n": 4000,
+   "value": 0.99025
+  },
+  "fixed.k4.sd2.expected_accept_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 0.9907422946265046
+  },
+  "plan.empirical_median_accept_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2667,
+   "value": 110.0
+  },
+  "plan.predicted_sequential_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 166.0
+  },
+  "plan.relative_error": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2667,
+   "value": 0.509090909090909
+  },
+  "sequential.k0.5.sd0.5.accept_rate": {
+   "ci_high": 0.03358289507331687,
+   "ci_low": 0.02332281939216134,
+   "n": 4000,
+   "value": 0.028
+  },
+  "sequential.k0.5.sd0.5.mean_pairs": {
+   "ci_high": 197.39995395937353,
+   "ci_low": 196.19004604062644,
+   "n": 4000,
+   "value": 196.795
+  },
+  "sequential.k0.5.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k0.5.sd1.accept_rate": {
+   "ci_high": 0.037648752836663316,
+   "ci_low": 0.026749765804142137,
+   "n": 4000,
+   "value": 0.03175
+  },
+  "sequential.k0.5.sd1.mean_pairs": {
+   "ci_high": 197.7134507009717,
+   "ci_low": 196.63654929902833,
+   "n": 4000,
+   "value": 197.175
+  },
+  "sequential.k0.5.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k0.5.sd2.accept_rate": {
+   "ci_high": 0.0389994159403746,
+   "ci_low": 0.02789670409220661,
+   "n": 4000,
+   "value": 0.033
+  },
+  "sequential.k0.5.sd2.mean_pairs": {
+   "ci_high": 197.31174504570254,
+   "ci_low": 196.11825495429747,
+   "n": 4000,
+   "value": 196.715
+  },
+  "sequential.k0.5.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k0.sd0.5.accept_rate": {
+   "ci_high": 0.018697723896442416,
+   "ci_low": 0.011233895537857731,
+   "n": 4000,
+   "value": 0.0145
+  },
+  "sequential.k0.sd0.5.mean_pairs": {
+   "ci_high": 198.2886660613007,
+   "ci_low": 197.2913339386993,
+   "n": 4000,
+   "value": 197.79
+  },
+  "sequential.k0.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k0.sd1.accept_rate": {
+   "ci_high": 0.013587739786258643,
+   "ci_low": 0.0073525146376488175,
+   "n": 4000,
+   "value": 0.01
+  },
+  "sequential.k0.sd1.mean_pairs": {
+   "ci_high": 198.43556120611984,
+   "ci_low": 197.49443879388016,
+   "n": 4000,
+   "value": 197.965
+  },
+  "sequential.k0.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k0.sd2.accept_rate": {
+   "ci_high": 0.01615718324760885,
+   "ci_low": 0.009278753681494955,
+   "n": 4000,
+   "value": 0.01225
+  },
+  "sequential.k0.sd2.mean_pairs": {
+   "ci_high": 198.13464244803401,
+   "ci_low": 197.085357551966,
+   "n": 4000,
+   "value": 197.61
+  },
+  "sequential.k0.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.5.sd0.5.accept_rate": {
+   "ci_high": 0.1788767950045311,
+   "ci_low": 0.1557621942264101,
+   "n": 4000,
+   "value": 0.167
+  },
+  "sequential.k1.5.sd0.5.mean_pairs": {
+   "ci_high": 188.1620241687211,
+   "ci_low": 186.0079758312789,
+   "n": 4000,
+   "value": 187.085
+  },
+  "sequential.k1.5.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.5.sd1.accept_rate": {
+   "ci_high": 0.18708538505752453,
+   "ci_low": 0.1635382530807814,
+   "n": 4000,
+   "value": 0.175
+  },
+  "sequential.k1.5.sd1.mean_pairs": {
+   "ci_high": 187.4639564146926,
+   "ci_low": 185.25604358530742,
+   "n": 4000,
+   "value": 186.36
+  },
+  "sequential.k1.5.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.5.sd2.accept_rate": {
+   "ci_high": 0.18400824733046198,
+   "ci_low": 0.1606211474675822,
+   "n": 4000,
+   "value": 0.172
+  },
+  "sequential.k1.5.sd2.mean_pairs": {
+   "ci_high": 188.79418754069113,
+   "ci_low": 186.72081245930886,
+   "n": 4000,
+   "value": 187.7575
+  },
+  "sequential.k1.5.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.sd0.5.accept_rate": {
+   "ci_high": 0.09326178706069843,
+   "ci_low": 0.07603599003468836,
+   "n": 4000,
+   "value": 0.08425
+  },
+  "sequential.k1.sd0.5.mean_pairs": {
+   "ci_high": 194.15905393114787,
+   "ci_low": 192.53094606885213,
+   "n": 4000,
+   "value": 193.345
+  },
+  "sequential.k1.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.sd1.accept_rate": {
+   "ci_high": 0.08960095881079704,
+   "ci_low": 0.07270353438761766,
+   "n": 4000,
+   "value": 0.08075
+  },
+  "sequential.k1.sd1.mean_pairs": {
+   "ci_high": 194.42625460450034,
+   "ci_low": 192.83374539549965,
+   "n": 4000,
+   "value": 193.63
+  },
+  "sequential.k1.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k1.sd2.accept_rate": {
+   "ci_high": 0.08619744048335376,
+   "ci_low": 0.06961328909644399,
+   "n": 4000,
+   "value": 0.0775
+  },
+  "sequential.k1.sd2.mean_pairs": {
+   "ci_high": 194.37873021819024,
+   "ci_low": 192.78126978180978,
+   "n": 4000,
+   "value": 193.58
+  },
+  "sequential.k1.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.5.sd0.5.accept_rate": {
+   "ci_high": 0.5019947524977388,
+   "ci_low": 0.47103115247108324,
+   "n": 4000,
+   "value": 0.4865
+  },
+  "sequential.k2.5.sd0.5.mean_pairs": {
+   "ci_high": 163.95671953796753,
+   "ci_low": 160.80828046203246,
+   "n": 4000,
+   "value": 162.3825
+  },
+  "sequential.k2.5.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.5.sd1.accept_rate": {
+   "ci_high": 0.5017447814663923,
+   "ci_low": 0.4707816032240746,
+   "n": 4000,
+   "value": 0.48625
+  },
+  "sequential.k2.5.sd1.mean_pairs": {
+   "ci_high": 164.86470496034124,
+   "ci_low": 161.78029503965874,
+   "n": 4000,
+   "value": 163.3225
+  },
+  "sequential.k2.5.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.5.sd2.accept_rate": {
+   "ci_high": 0.4939937578136897,
+   "ci_low": 0.4630474982477675,
+   "n": 4000,
+   "value": 0.4785
+  },
+  "sequential.k2.5.sd2.mean_pairs": {
+   "ci_high": 163.8142680310512,
+   "ci_low": 160.6307319689488,
+   "n": 4000,
+   "value": 162.2225
+  },
+  "sequential.k2.5.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.sd0.5.accept_rate": {
+   "ci_high": 0.3270382644902237,
+   "ci_low": 0.29832152674341444,
+   "n": 4000,
+   "value": 0.3125
+  },
+  "sequential.k2.sd0.5.mean_pairs": {
+   "ci_high": 177.92631450854614,
+   "ci_low": 175.22868549145383,
+   "n": 4000,
+   "value": 176.5775
+  },
+  "sequential.k2.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.sd1.accept_rate": {
+   "ci_high": 0.31995544723116764,
+   "ci_low": 0.29141777620852627,
+   "n": 4000,
+   "value": 0.3055
+  },
+  "sequential.k2.sd1.mean_pairs": {
+   "ci_high": 178.53848611618136,
+   "ci_low": 175.83651388381864,
+   "n": 4000,
+   "value": 177.1875
+  },
+  "sequential.k2.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k2.sd2.accept_rate": {
+   "ci_high": 0.3146407932946753,
+   "ci_low": 0.28624250429956055,
+   "n": 4000,
+   "value": 0.30025
+  },
+  "sequential.k2.sd2.mean_pairs": {
+   "ci_high": 178.6038639472904,
+   "ci_low": 175.93113605270963,
+   "n": 4000,
+   "value": 177.2675
+  },
+  "sequential.k2.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 200.0
+  },
+  "sequential.k3.5.sd0.5.accept_rate": {
+   "ci_high": 0.8182020625197279,
+   "ci_low": 0.79371027846533,
+   "n": 4000,
+   "value": 0.80625
+  },
+  "sequential.k3.5.sd0.5.mean_pairs": {
+   "ci_high": 127.62288416028625,
+   "ci_low": 124.21211583971376,
+   "n": 4000,
+   "value": 125.9175
+  },
+  "sequential.k3.5.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 120.0
+  },
+  "sequential.k3.5.sd1.accept_rate": {
+   "ci_high": 0.8281898111353209,
+   "ci_low": 0.8042028612622981,
+   "n": 4000,
+   "value": 0.8165
+  },
+  "sequential.k3.5.sd1.mean_pairs": {
+   "ci_high": 128.52363253032567,
+   "ci_low": 125.17136746967432,
+   "n": 4000,
+   "value": 126.8475
+  },
+  "sequential.k3.5.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 120.0
+  },
+  "sequential.k3.5.sd2.accept_rate": {
+   "ci_high": 0.8291634901249686,
+   "ci_low": 0.805227263386071,
+   "n": 4000,
+   "value": 0.8175
+  },
+  "sequential.k3.5.sd2.mean_pairs": {
+   "ci_high": 127.67511285917371,
+   "ci_low": 124.3198871408263,
+   "n": 4000,
+   "value": 125.9975
+  },
+  "sequential.k3.5.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 120.0
+  },
+  "sequential.k3.sd0.5.accept_rate": {
+   "ci_high": 0.6688347798995434,
+   "ci_low": 0.6393692318455836,
+   "n": 4000,
+   "value": 0.65425
+  },
+  "sequential.k3.sd0.5.mean_pairs": {
+   "ci_high": 147.51519194549692,
+   "ci_low": 144.13980805450305,
+   "n": 4000,
+   "value": 145.8275
+  },
+  "sequential.k3.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 160.0
+  },
+  "sequential.k3.sd1.accept_rate": {
+   "ci_high": 0.6811916756806685,
+   "ci_low": 0.651988349982216,
+   "n": 4000,
+   "value": 0.66675
+  },
+  "sequential.k3.sd1.mean_pairs": {
+   "ci_high": 146.25338370254548,
+   "ci_low": 142.85161629745454,
+   "n": 4000,
+   "value": 144.5525
+  },
+  "sequential.k3.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 160.0
+  },
+  "sequential.k3.sd2.accept_rate": {
+   "ci_high": 0.6957579407991974,
+   "ci_low": 0.6668937812866409,
+   "n": 4000,
+   "value": 0.6815
+  },
+  "sequential.k3.sd2.mean_pairs": {
+   "ci_high": 145.12417390539642,
+   "ci_low": 141.75582609460358,
+   "n": 4000,
+   "value": 143.44
+  },
+  "sequential.k3.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 150.0
+  },
+  "sequential.k4.sd0.5.accept_rate": {
+   "ci_high": 0.9158530071407415,
+   "ci_low": 0.8978655262997967,
+   "n": 4000,
+   "value": 0.90725
+  },
+  "sequential.k4.sd0.5.mean_pairs": {
+   "ci_high": 110.21156269625864,
+   "ci_low": 107.07843730374135,
+   "n": 4000,
+   "value": 108.645
+  },
+  "sequential.k4.sd0.5.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 100.0
+  },
+  "sequential.k4.sd1.accept_rate": {
+   "ci_high": 0.9315741455929326,
+   "ci_low": 0.9151127262190454,
+   "n": 4000,
+   "value": 0.92375
+  },
+  "sequential.k4.sd1.mean_pairs": {
+   "ci_high": 109.36412363909626,
+   "ci_low": 106.30087636090373,
+   "n": 4000,
+   "value": 107.8325
+  },
+  "sequential.k4.sd1.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 100.0
+  },
+  "sequential.k4.sd2.accept_rate": {
+   "ci_high": 0.9256308048185358,
+   "ci_low": 0.9085680600345636,
+   "n": 4000,
+   "value": 0.9175
+  },
+  "sequential.k4.sd2.mean_pairs": {
+   "ci_high": 108.82595906961585,
+   "ci_low": 105.72404093038416,
+   "n": 4000,
+   "value": 107.275
+  },
+  "sequential.k4.sd2.median_pairs": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4000,
+   "value": 100.0
+  }
+ },
+ "n": 256000,
+ "pass_bar": "fixed: in every cell |ACCEPT rate - (1 - Phi(z_0.95 - k))| <= 3 MC SE + 0.01; sequential: at k >= 3 mean pairs <= 0.8 x 200 in every sigma; plan: predicted_sequential_pairs within 35% of the empirical median stopping pairs of ACCEPTed sequential gates at k = 3, sigma = 1; betting: at k = 0 the betting ACCEPT rate <= alpha + 3 MC SE",
+ "passed": false,
+ "seeds": [
+  201,
+  203,
+  202
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

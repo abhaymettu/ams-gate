@@ -1,0 +1,57 @@
+{
+ "arm": "naive",
+ "run": 2,
+ "task": "dyck_languages",
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1",
+ "candidates": [
+  "2e4d7246b9f5",
+  "0a425c0dbafb",
+  "49532d1f28e5",
+  "270b071bbc19",
+  "5e86ebeae47d",
+  "95cad81b7c6a"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   1
+  ],
+  [
+   3
+  ],
+  [
+   3
+  ]
+ ],
+ "val_aggregate_scores": [
+  0.43333333333333335,
+  0.9,
+  0.9,
+  1.0,
+  0.8,
+  0.9
+ ],
+ "best_idx": 3,
+ "edits_kept": 5,
+ "gepa_metric_calls": 321,
+ "calls": {
+  "gepa": 321,
+  "reflection": 8,
+  "confirm": 0
+ },
+ "gate_verdicts": [],
+ "heldout": {
+  "gain": 0.29523809523809524,
+  "best_score": 0.9285714285714286,
+  "seed_score": 0.6333333333333333,
+  "pairs": 210
+ }
+}

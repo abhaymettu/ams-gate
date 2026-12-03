@@ -1,0 +1,349 @@
+{
+ "arm": "R1",
+ "command": "heavy-slot run --max-s 40000 -- .venv/bin/python -m bench.r1r2 all",
+ "config": {
+  "ams_finding3_published": {
+   "checked": false,
+   "noise": 0.71,
+   "note": "AMS Finding 3 logs are not public; context only",
+   "replicate": 0.22
+  },
+  "candidates": [
+   {
+    "class": "replicate",
+    "gain": 0.20476190476190476,
+    "gate_n": 40,
+    "index": 1,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.04713696626166364,
+    "verdict": "ACCEPT"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.21904761904761905,
+    "gate_n": 30,
+    "index": 2,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.04742541723043413,
+    "verdict": "ACCEPT"
+   },
+   {
+    "class": "noise",
+    "gain": 0.004761904761904762,
+    "gate_n": 200,
+    "index": 3,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.02994731755130745,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "noise",
+    "gain": 0.0,
+    "gate_n": 200,
+    "index": 4,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.03033438367955267,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "worse",
+    "gain": -0.07142857142857142,
+    "gate_n": 200,
+    "index": 5,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.04284180386493461,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.0380952380952381,
+    "gate_n": 200,
+    "index": 6,
+    "pairs": 210,
+    "run": 1,
+    "se": 0.029208449529904482,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.3047619047619048,
+    "gate_n": 30,
+    "index": 1,
+    "pairs": 210,
+    "run": 2,
+    "se": 0.04926086163217498,
+    "verdict": "ACCEPT"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.2523809523809524,
+    "gate_n": 60,
+    "index": 2,
+    "pairs": 210,
+    "run": 2,
+    "se": 0.05852088130673658,
+    "verdict": "ACCEPT"
+   },
+   {
+    "class": "noise",
+    "gain": -0.009523809523809525,
+    "gate_n": 200,
+    "index": 3,
+    "pairs": 210,
+    "run": 2,
+    "se": 0.026245315571311142,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "noise",
+    "gain": 0.004761904761904762,
+    "gate_n": 200,
+    "index": 4,
+    "pairs": 210,
+    "run": 2,
+    "se": 0.02754660784082317,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "noise",
+    "gain": -0.009523809523809525,
+    "gate_n": 200,
+    "index": 5,
+    "pairs": 210,
+    "run": 2,
+    "se": 0.0279434083955329,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.22857142857142856,
+    "gate_n": 70,
+    "index": 1,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.05145361453500313,
+    "verdict": "ACCEPT"
+   },
+   {
+    "class": "worse",
+    "gain": -0.0380952380952381,
+    "gate_n": 200,
+    "index": 2,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.02998570101901726,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.03333333333333333,
+    "gate_n": 200,
+    "index": 3,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.028090032386679478,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "noise",
+    "gain": 0.009523809523809525,
+    "gate_n": 200,
+    "index": 4,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.03250979118242736,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.0380952380952381,
+    "gate_n": 200,
+    "index": 5,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.02998570101901726,
+    "verdict": "NOISE"
+   },
+   {
+    "class": "replicate",
+    "gain": 0.03333333333333333,
+    "gate_n": 200,
+    "index": 6,
+    "pairs": 210,
+    "run": 3,
+    "se": 0.02809003238667948,
+    "verdict": "NOISE"
+   }
+  ],
+  "classification": "paired gain on the test cases x the run's 3 held-out labels vs case-clustered SE: replicate >= +1 SE, worse <= -1 SE, else noise",
+  "executor": {
+   "command": "claude -p --model claude-haiku-5-5 --output-format json --max-turns 1 --tools \"\" --setting-sources \"\"",
+   "cwd": "an empty folder",
+   "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"
+   },
+   "max_in_flight": 8,
+   "prompt": "stdin"
+  },
+  "fixed_gate_replay": {
+   "ams_gate_commit": "75f19196d227660994286b1bdd3b9be7fb880fc9",
+   "changed": [],
+   "changed_count": 0,
+   "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+   "replayed": 17
+  },
+  "gate": {
+   "alpha": 0.05,
+   "batch": 10,
+   "data": "offline, the re-score pairs in seed-major order",
+   "max_pairs": 200,
+   "min_gain": 0.0,
+   "min_pairs": 20,
+   "mode": "sequential"
+  },
+  "gate_looks": {
+   "gates": 17,
+   "gates_with_a_se_zero_look": 0,
+   "looks": 246,
+   "looks_se_zero": 0,
+   "looks_se_zero_mean_nonzero": 0,
+   "looks_under_10_cases": 0,
+   "min_cases_at_a_look": 20,
+   "stopping_looks_se_zero": 0
+  },
+  "parent_cache": "parent scores cached per (candidate, case, seed label): candidates of one run that share a parent share its scores, and a run's seed-instruction scores are those of its R2 held-out",
+  "pilot_accuracy": {
+   "date_understanding": 0.0,
+   "dyck_languages": 0.5666666666666667,
+   "logical_deduction_seven_objects": 0.0,
+   "temporal_sequences": 0.0,
+   "tracking_shuffled_objects_seven_objects": 0.0,
+   "word_sorting": 0.06666666666666667
+  },
+  "quota": [
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796309144.682
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796310944.684
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796311727.716
+   }
+  ],
+  "ran_on": [
+   {
+    "ams_gate_commit": "75f19196d227660994286b1bdd3b9be7fb880fc9",
+    "dirty": false,
+    "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+    "step": "all",
+    "ts": 1796298724.588
+   }
+  ],
+  "runs": [
+   1,
+   2,
+   3
+  ],
+  "scoring": "exact match after whitespace and case normalisation",
+  "seed_instruction": "Answer the question. Reply with only the final answer.",
+  "seed_labels": "per run r: held-out and R1 re-score pairs at 100r+1..100r+3 (shared by both arms of run r), gate pairs of run r at 1,000,000 r + the hook's fresh seed (+ the run's label_offset after a resume, past every label it scored); pilot at 0",
+  "split_seed": 20261202,
+  "split_sizes": {
+   "confirm": 70,
+   "test": 70,
+   "train": 50,
+   "val": 30
+  },
+  "task": "dyck_languages",
+  "throughput": {
+   "calls": 2940,
+   "calls_per_min": 68.29,
+   "mean_call_secs": 6.62,
+   "retried_calls": 0,
+   "wall_minutes": 43.0
+  }
+ },
+ "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+ "logs": "results/logs/R1/",
+ "metrics": {
+  "gate.ACCEPT": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 17,
+   "value": 5.0
+  },
+  "gate.NOISE": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 17,
+   "value": 12.0
+  },
+  "gate.REJECT": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 17,
+   "value": 0.0
+  },
+  "mean_gain": {
+   "ci_high": 0.1288326957352222,
+   "ci_low": 0.017385791659735805,
+   "n": 17,
+   "value": 0.07310924369747901
+  },
+  "share.noise": {
+   "ci_high": 0.5869963651478132,
+   "ci_low": 0.17309720397243744,
+   "n": 17,
+   "value": 0.35294117647058826
+  },
+  "share.replicate": {
+   "ci_high": 0.7383489355759056,
+   "ci_low": 0.30963235060004424,
+   "n": 17,
+   "value": 0.5294117647058824
+  },
+  "share.worse": {
+   "ci_high": 0.3433635059488588,
+   "ci_low": 0.03287977376379267,
+   "n": 17,
+   "value": 0.11764705882352941
+  }
+ },
+ "n": 17,
+ "pass_bar": "reported whatever it shows: shares of accepted naive candidates that replicate (paired test gain >= +1 case-clustered SE), are worse (<= -1 SE) or noise, with Wilson CIs and n; AMS published 22% / 71% / remainder beside them, unchecked",
+ "passed": null,
+ "seeds": [
+  101,
+  102,
+  103,
+  201,
+  202,
+  203,
+  301,
+  302,
+  303
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

@@ -1,0 +1,495 @@
+{
+ "arm": "R2",
+ "command": "heavy-slot run --max-s 40000 -- .venv/bin/python -m bench.r1r2 all",
+ "config": {
+  "ams_gate_arm": {
+   "hook": "ams_gate.integrations.gepa",
+   "max_pairs": 70,
+   "other": "gate defaults",
+   "seed_labels": "hook seed s of run r (fresh per gate, from r + 1): 1,000,000 r + s",
+   "split": "confirm"
+  },
+  "ci": "mean +- 1.96 SE over runs (n = runs per arm)",
+  "executor": {
+   "command": "claude -p --model claude-haiku-5-5 --output-format json --max-turns 1 --tools \"\" --setting-sources \"\"",
+   "cwd": "an empty folder",
+   "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"
+   },
+   "max_in_flight": 8,
+   "prompt": "stdin"
+  },
+  "fixed_gate_replay": {
+   "ams_gate_commit": "75f19196d227660994286b1bdd3b9be7fb880fc9",
+   "changed": [],
+   "changed_count": 0,
+   "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+   "replayed": 31,
+   "undetermined": [],
+   "unpaired": []
+  },
+  "floors": [
+   {
+    "decision": "runs [1, 2, 3]",
+    "kind": "floor",
+    "step": "r2 naive",
+    "trigger": null,
+    "ts": 1796298724.589
+   },
+   {
+    "calls_per_min": 52.23,
+    "decision": "run",
+    "kind": "floor",
+    "minutes_to_deadline": 109,
+    "per_ams_run_calls": 1733,
+    "projected_min": 89,
+    "rescore_calls": 2940,
+    "step": "r2 ams-gate run 3",
+    "trigger": null,
+    "ts": 1796305278.089
+   },
+   {
+    "accepted": 17,
+    "calls_per_min": 45.32,
+    "decision": "none",
+    "kind": "floor",
+    "minutes_to_deadline": 44,
+    "projected_min": 179,
+    "step": "r1 extra naive runs",
+    "trigger": "time",
+    "ts": 1796309144.679
+   }
+  ],
+  "gate_calls": "executor calls for the ams-gate arm's confirm pairs (fresh labels per gate: nothing reused across gates)",
+  "gate_looks": {
+   "gates": 31,
+   "gates_with_a_se_zero_look": 2,
+   "looks": 172,
+   "looks_se_zero": 2,
+   "looks_se_zero_mean_nonzero": 0,
+   "looks_under_10_cases": 0,
+   "min_cases_at_a_look": 20,
+   "not_replayed": [],
+   "replayed_to_logged_verdict": 31,
+   "stopping_looks_se_zero": 0
+  },
+  "gate_pairs": "pairs the gate used, summed over its verdicts in the run",
+  "gepa": {
+   "max_metric_calls": 300,
+   "other_options": "default",
+   "reflection_lm": "claude-haiku-5-5",
+   "task_lm": "claude-haiku-5-5",
+   "use_merge": false,
+   "version": "0.1.4"
+  },
+  "heldout": "GEPA's best (val aggregate) minus the seed instruction on the test cases x the run's 3 held-out labels; seed_instruction.test_score is its mean over runs",
+  "pilot_accuracy": {
+   "date_understanding": 0.0,
+   "dyck_languages": 0.5666666666666667,
+   "logical_deduction_seven_objects": 0.0,
+   "temporal_sequences": 0.0,
+   "tracking_shuffled_objects_seven_objects": 0.0,
+   "word_sorting": 0.06666666666666667
+  },
+  "quota": [
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 56
+    },
+    "low": false,
+    "ts": 1796298724.602
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796300524.657
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796301569.471
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796301569.476
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796303369.477
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796305169.479
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796305278.049
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796305278.09
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796307078.093
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796308878.094
+   },
+   {
+    "left": {
+     "acct1": 54,
+     "acct2": 55
+    },
+    "low": false,
+    "ts": 1796309144.613
+   }
+  ],
+  "ran_on": [
+   {
+    "ams_gate_commit": "75f19196d227660994286b1bdd3b9be7fb880fc9",
+    "dirty": false,
+    "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+    "step": "all",
+    "ts": 1796298724.588
+   }
+  ],
+  "runs": {
+   "ams-gate": [
+    {
+     "best_idx": 1,
+     "calls": {
+      "confirm": 1360,
+      "gepa": 300,
+      "reflection": 12
+     },
+     "edits_kept": 1,
+     "gate_verdicts": [
+      "ACCEPT",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE"
+     ],
+     "gepa_metric_calls": 300,
+     "heldout": {
+      "best_score": 0.9142857142857143,
+      "gain": 0.24285714285714285,
+      "pairs": 210,
+      "seed_score": 0.6714285714285714
+     },
+     "run": 1,
+     "val_aggregate_scores": [
+      0.6333333333333333,
+      0.9333333333333333
+     ]
+    },
+    {
+     "best_idx": 3,
+     "calls": {
+      "confirm": 1060,
+      "gepa": 300,
+      "reflection": 14
+     },
+     "edits_kept": 3,
+     "gate_verdicts": [
+      "ACCEPT",
+      "NOISE",
+      "ACCEPT",
+      "ACCEPT",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE"
+     ],
+     "gepa_metric_calls": 300,
+     "heldout": {
+      "best_score": 0.8952380952380953,
+      "gain": 0.2619047619047619,
+      "pairs": 210,
+      "seed_score": 0.6333333333333333
+     },
+     "run": 2,
+     "val_aggregate_scores": [
+      0.5,
+      0.9333333333333333,
+      0.9,
+      0.9666666666666667
+     ]
+    },
+    {
+     "best_idx": 3,
+     "calls": {
+      "confirm": 1640,
+      "gepa": 300,
+      "reflection": 16
+     },
+     "edits_kept": 3,
+     "gate_verdicts": [
+      "ACCEPT",
+      "NOISE",
+      "NOISE",
+      "ACCEPT",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "ACCEPT",
+      "NOISE",
+      "NOISE",
+      "NOISE",
+      "NOISE"
+     ],
+     "gepa_metric_calls": 300,
+     "heldout": {
+      "best_score": 0.9142857142857143,
+      "gain": 0.2523809523809524,
+      "pairs": 210,
+      "seed_score": 0.6619047619047619
+     },
+     "run": 3,
+     "val_aggregate_scores": [
+      0.4666666666666667,
+      0.7666666666666667,
+      0.7333333333333333,
+      0.9
+     ]
+    }
+   ],
+   "naive": [
+    {
+     "best_idx": 1,
+     "calls": {
+      "confirm": 0,
+      "gepa": 306,
+      "reflection": 9
+     },
+     "edits_kept": 6,
+     "gate_verdicts": [],
+     "gepa_metric_calls": 306,
+     "heldout": {
+      "best_score": 0.8761904761904762,
+      "gain": 0.20476190476190476,
+      "pairs": 210,
+      "seed_score": 0.6714285714285714
+     },
+     "run": 1,
+     "val_aggregate_scores": [
+      0.5666666666666667,
+      0.8666666666666667,
+      0.8333333333333334,
+      0.8666666666666667,
+      0.8333333333333334,
+      0.7666666666666667,
+      0.8666666666666667
+     ]
+    },
+    {
+     "best_idx": 3,
+     "calls": {
+      "confirm": 0,
+      "gepa": 321,
+      "reflection": 8
+     },
+     "edits_kept": 5,
+     "gate_verdicts": [],
+     "gepa_metric_calls": 321,
+     "heldout": {
+      "best_score": 0.9285714285714286,
+      "gain": 0.29523809523809524,
+      "pairs": 210,
+      "seed_score": 0.6333333333333333
+     },
+     "run": 2,
+     "val_aggregate_scores": [
+      0.43333333333333335,
+      0.9,
+      0.9,
+      1.0,
+      0.8,
+      0.9
+     ]
+    },
+    {
+     "best_idx": 4,
+     "calls": {
+      "confirm": 0,
+      "gepa": 327,
+      "reflection": 8
+     },
+     "edits_kept": 6,
+     "gate_verdicts": [],
+     "gepa_metric_calls": 327,
+     "heldout": {
+      "best_score": 0.8952380952380953,
+      "gain": 0.23333333333333334,
+      "pairs": 210,
+      "seed_score": 0.6619047619047619
+     },
+     "run": 3,
+     "val_aggregate_scores": [
+      0.5,
+      0.8666666666666667,
+      0.7666666666666667,
+      0.8333333333333334,
+      0.9333333333333333,
+      0.8333333333333334,
+      0.9
+     ]
+    }
+   ]
+  },
+  "runs_reported": "runs both arms finished: [1, 2, 3]",
+  "scoring": "exact match after whitespace and case normalisation",
+  "seed_instruction": "Answer the question. Reply with only the final answer.",
+  "seed_labels": "per run r: held-out and R1 re-score pairs at 100r+1..100r+3 (shared by both arms of run r), gate pairs of run r at 1,000,000 r + the hook's fresh seed (+ the run's label_offset after a resume, past every label it scored); pilot at 0",
+  "split_seed": 20261202,
+  "split_sizes": {
+   "confirm": 70,
+   "test": 70,
+   "train": 50,
+   "val": 30
+  },
+  "task": "dyck_languages",
+  "throughput": {
+   "calls": 7871,
+   "calls_per_min": 45.32,
+   "mean_call_secs": 7.36,
+   "retried_calls": 0,
+   "wall_minutes": 173.7
+  }
+ },
+ "git_commit": "2da2a72c916f3227babbbaa77176de8c68a0b79b",
+ "logs": "results/logs/R2/",
+ "metrics": {
+  "ams-gate.best_test_score": {
+   "ci_high": 0.9203807237113654,
+   "ci_low": 0.8954922921616505,
+   "n": 3,
+   "value": 0.9079365079365079
+  },
+  "ams-gate.edits_kept": {
+   "ci_high": 3.6399759896933697,
+   "ci_low": 1.0266906769732973,
+   "n": 3,
+   "value": 2.3333333333333335
+  },
+  "ams-gate.gate_calls": {
+   "ci_high": 1681.558223435497,
+   "ci_low": 1025.1084432311695,
+   "n": 3,
+   "value": 1353.3333333333333
+  },
+  "ams-gate.gate_pairs": {
+   "ci_high": 840.7791117177485,
+   "ci_low": 512.5542216155848,
+   "n": 3,
+   "value": 676.6666666666666
+  },
+  "ams-gate.gepa_metric_calls": {
+   "ci_high": 300.0,
+   "ci_low": 300.0,
+   "n": 3,
+   "value": 300.0
+  },
+  "ams-gate.heldout_gain": {
+   "ci_high": 0.263157959372154,
+   "ci_low": 0.24160394538975072,
+   "n": 3,
+   "value": 0.2523809523809524
+  },
+  "naive.best_test_score": {
+   "ci_high": 0.9300019177317913,
+   "ci_low": 0.8699980822682087,
+   "n": 3,
+   "value": 0.9
+  },
+  "naive.edits_kept": {
+   "ci_high": 6.319987994846685,
+   "ci_low": 5.013345338486649,
+   "n": 3,
+   "value": 5.666666666666667
+  },
+  "naive.gate_calls": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 3,
+   "value": 0.0
+  },
+  "naive.gate_pairs": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 3,
+   "value": 0.0
+  },
+  "naive.gepa_metric_calls": {
+   "ci_high": 330.2399711603856,
+   "ci_low": 305.7600288396144,
+   "n": 3,
+   "value": 318.0
+  },
+  "naive.heldout_gain": {
+   "ci_high": 0.29678047246834316,
+   "ci_low": 0.19210841642054577,
+   "n": 3,
+   "value": 0.24444444444444446
+  },
+  "seed_instruction.test_score": {
+   "ci_high": 0.6779896845851487,
+   "ci_low": 0.6331214265259621,
+   "n": 3,
+   "value": 0.6555555555555554
+  }
+ },
+ "n": 6,
+ "pass_bar": "reported whatever the sign: per arm, mean over runs with CI of final held-out gain, edits kept, GEPA metric calls and gate calls",
+ "passed": null,
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

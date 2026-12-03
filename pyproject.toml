@@ -1,0 +1,40 @@
+[project]
+name = "ams-gate"
+version = "0.1.0"
+description = "Keep only the gains that replicate: a reliability and counterfactual accept step for self-improving agent loops."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Abhay Mettu" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+gepa = ["gepa==0.1.4"]
+harness2 = [
+  "harness2 @ git+https://github.com/google-research/harness2@6868817518876de8fd170c6a8354daca273b6191 ; python_version >= '3.12'",
+]
+
+[project.scripts]
+ams-gate = "ams_gate.cli:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ams_gate"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint.isort]
+known-first-party = ["ams_gate", "bench", "report"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: Monte Carlo tests over a minute"]

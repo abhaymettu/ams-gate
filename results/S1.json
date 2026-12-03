@@ -1,0 +1,302 @@
+{
+ "arm": "S1",
+ "command": "heavy-slot run -- .venv/bin/python -m bench.s1",
+ "config": {
+  "checks": {
+   "fewer_false_keeps": true,
+   "higher_final_true": true
+  },
+  "edits": 200,
+  "effects": "0 w.p. 0.85; Uniform(0.01, 0.06) w.p. 0.10; Uniform(-0.06, -0.01) w.p. 0.05",
+  "evals": "selection: m child evals per edit; ams-gate adds the gate's evaluate calls (2 per confirm pair)",
+  "gate": {
+   "alpha": 0.05,
+   "batch": 10,
+   "max_pairs": 200,
+   "min_gain": 0.0,
+   "min_pairs": 20,
+   "mode": "sequential"
+  },
+  "minibatch": {
+   "ams-gate": 20,
+   "naive": 20,
+   "naive_matched": 87
+  },
+  "noise_sd": 0.25,
+  "pilot": {
+   "arm": "ams-gate",
+   "rule": "naive_matched minibatch = round(mean pilot evals per run / 200)",
+   "runs": 50,
+   "seed": 302
+  },
+  "replay": {
+   "arms": {
+    "ams-gate": [
+     {
+      "bar_inflation": 0.05287195315853874,
+      "evals": 16040,
+      "false_keeps": 0,
+      "final_true": 0.09948823196320339,
+      "gate_accepts": 2,
+      "gates": 31,
+      "kept": 2
+     },
+     {
+      "bar_inflation": 0.0957128358435203,
+      "evals": 26700,
+      "false_keeps": 0,
+      "final_true": 0.17592424507094562,
+      "gate_accepts": 3,
+      "gates": 59,
+      "kept": 3
+     },
+     {
+      "bar_inflation": 0.09954705524096413,
+      "evals": 14140,
+      "false_keeps": 0,
+      "final_true": 0.18371616914629596,
+      "gate_accepts": 4,
+      "gates": 27,
+      "kept": 4
+     }
+    ],
+    "naive": [
+     {
+      "bar_inflation": 0.18073500909472157,
+      "evals": 4000,
+      "false_keeps": 3,
+      "final_true": 0.0408260853480837,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 4
+     },
+     {
+      "bar_inflation": 0.1717227902728996,
+      "evals": 4000,
+      "false_keeps": 5,
+      "final_true": 0.05731566086590632,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 6
+     },
+     {
+      "bar_inflation": 0.15598632844859883,
+      "evals": 4000,
+      "false_keeps": 5,
+      "final_true": 0.20087754523478096,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 9
+     }
+    ],
+    "naive_matched": [
+     {
+      "bar_inflation": 0.04601608647300323,
+      "evals": 17400,
+      "false_keeps": 8,
+      "final_true": 0.23971481967725464,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 14
+     },
+     {
+      "bar_inflation": 0.04723864358581126,
+      "evals": 17400,
+      "false_keeps": 16,
+      "final_true": 0.32303549927780784,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 22
+     },
+     {
+      "bar_inflation": 0.0747897200245487,
+      "evals": 17400,
+      "false_keeps": 8,
+      "final_true": 0.30671072433255614,
+      "gate_accepts": 0,
+      "gates": 0,
+      "kept": 15
+     }
+    ]
+   },
+   "runs": 3
+  },
+  "rng": "edits default_rng([seed, run, 0]), selection noise [seed, run, 1] shared by all arms, confirm noise [seed, run, 2]",
+  "runs": 1000,
+  "start": "seed instruction: stored score = true score = 0"
+ },
+ "git_commit": "d4cd727cfdc5db105da6457743db3de8793ccfeb",
+ "logs": null,
+ "metrics": {
+  "ams-gate.bar_inflation": {
+   "ci_high": 0.11204170040270017,
+   "ci_low": 0.1066607451662765,
+   "n": 1000,
+   "value": 0.10935122278448833
+  },
+  "ams-gate.evals": {
+   "ci_high": 19719.033588849405,
+   "ci_low": 18728.006411150596,
+   "n": 1000,
+   "value": 19223.52
+  },
+  "ams-gate.false_keeps": {
+   "ci_high": 0.4083778039978724,
+   "ci_low": 0.3436221960021276,
+   "n": 1000,
+   "value": 0.376
+  },
+  "ams-gate.final_true": {
+   "ci_high": 0.1312233584737445,
+   "ci_low": 0.12254168259939097,
+   "n": 1000,
+   "value": 0.12688252053656773
+  },
+  "ams-gate.gate_accepts": {
+   "ci_high": 3.163388819150732,
+   "ci_low": 3.014611180849268,
+   "n": 1000,
+   "value": 3.089
+  },
+  "ams-gate.gates": {
+   "ci_high": 40.84496225968563,
+   "ci_low": 38.36303774031437,
+   "n": 1000,
+   "value": 39.604
+  },
+  "ams-gate.kept": {
+   "ci_high": 3.163388819150732,
+   "ci_low": 3.014611180849268,
+   "n": 1000,
+   "value": 3.089
+  },
+  "diff.ams-gate_minus_naive.bar_inflation": {
+   "ci_high": -0.03772355288732038,
+   "ci_low": -0.044195809124845886,
+   "n": 1000,
+   "value": -0.04095968100608313
+  },
+  "diff.ams-gate_minus_naive.evals": {
+   "ci_high": 15719.033588849405,
+   "ci_low": 14728.006411150596,
+   "n": 1000,
+   "value": 15223.52
+  },
+  "diff.ams-gate_minus_naive.false_keeps": {
+   "ci_high": -4.789316049304493,
+   "ci_low": -5.062683950695507,
+   "n": 1000,
+   "value": -4.926
+  },
+  "diff.ams-gate_minus_naive.final_true": {
+   "ci_high": 0.06819934974909218,
+   "ci_low": 0.05781259340533869,
+   "n": 1000,
+   "value": 0.06300597157721544
+  },
+  "diff.ams-gate_minus_naive_matched.bar_inflation": {
+   "ci_high": 0.051965758520037,
+   "ci_low": 0.04579763670679311,
+   "n": 1000,
+   "value": 0.04888169761341506
+  },
+  "diff.ams-gate_minus_naive_matched.evals": {
+   "ci_high": 2319.0335888494037,
+   "ci_low": 1328.0064111505963,
+   "n": 1000,
+   "value": 1823.52
+  },
+  "diff.ams-gate_minus_naive_matched.false_keeps": {
+   "ci_high": -9.653222782056087,
+   "ci_low": -10.222777217943914,
+   "n": 1000,
+   "value": -9.938
+  },
+  "diff.ams-gate_minus_naive_matched.final_true": {
+   "ci_high": -0.10609620901181978,
+   "ci_low": -0.12249153453353302,
+   "n": 1000,
+   "value": -0.1142938717726764
+  },
+  "naive.bar_inflation": {
+   "ci_high": 0.15200691455028573,
+   "ci_low": 0.14861489303085715,
+   "n": 1000,
+   "value": 0.15031090379057144
+  },
+  "naive.evals": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "naive.false_keeps": {
+   "ci_high": 5.435298034189357,
+   "ci_low": 5.168701965810643,
+   "n": 1000,
+   "value": 5.302
+  },
+  "naive.final_true": {
+   "ci_high": 0.06796547302775413,
+   "ci_low": 0.059787624890950464,
+   "n": 1000,
+   "value": 0.0638765489593523
+  },
+  "naive.kept": {
+   "ci_high": 7.146810669371462,
+   "ci_low": 6.761189330628538,
+   "n": 1000,
+   "value": 6.954
+  },
+  "naive_matched.bar_inflation": {
+   "ci_high": 0.06178680466055436,
+   "ci_low": 0.05915224568159219,
+   "n": 1000,
+   "value": 0.06046952517107328
+  },
+  "naive_matched.evals": {
+   "ci_high": 17400.0,
+   "ci_low": 17400.0,
+   "n": 1000,
+   "value": 17400.0
+  },
+  "naive_matched.false_keeps": {
+   "ci_high": 10.595335117438287,
+   "ci_low": 10.032664882561713,
+   "n": 1000,
+   "value": 10.314
+  },
+  "naive_matched.final_true": {
+   "ci_high": 0.24997019289532205,
+   "ci_low": 0.2323825917231662,
+   "n": 1000,
+   "value": 0.24117639230924412
+  },
+  "naive_matched.kept": {
+   "ci_high": 16.62058732230113,
+   "ci_low": 15.70541267769887,
+   "n": 1000,
+   "value": 16.163
+  },
+  "naive_matched.minibatch": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 50,
+   "value": 87.0
+  },
+  "pilot.ams-gate.evals": {
+   "ci_high": 19600.64308320483,
+   "ci_low": 15391.356916795168,
+   "n": 50,
+   "value": 17496.0
+  }
+ },
+ "n": 1000,
+ "pass_bar": "ams-gate versus naive, paired by run seed: fewer false keeps and higher final true score, each 95% CI of the mean paired difference excluding 0; ams-gate versus naive_matched reported whatever the sign",
+ "passed": true,
+ "seeds": [
+  301,
+  302
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

@@ -1,0 +1,26 @@
+# Phrases whose numerals may stand in report/templates/*.md prose. One per line: `phrase | reason`.
+# A numeral passes only inside one of these phrases on the same template line; the same digits elsewhere fail.
+# Every result number (n, rate, interval, gain) comes from results/*.json through a placeholder, never from here.
+150 optimizer edits | AMS Finding 3 published count, quoted as theirs and unchecked
+22% still led | AMS Finding 3 published share replicating, quoted as theirs and unchecked
+71% were noise | AMS Finding 3 published share noise, quoted as theirs and unchecked
+7% were worse | AMS Finding 3 published share worse, quoted as theirs and unchecked
+Finding 3 | citation label of the AMS finding
+Wilson 95% | confidence level of every interval, fixed in bench/STATEMENT.md (Common)
+1.96 SE | normal quantile for mean intervals, fixed in bench/STATEMENT.md (Common)
+Python 3.10+ | minimum Python version, pyproject.toml requires-python
+0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED | CLI exit codes, ams_gate/cli.py RUN_EXIT
+Claude Haiku 5.5 | model version of the executor fixed in bench/STATEMENT.md
+(1947). | citation year, Kelley
+(2001). | citation year, Brennan
+(2015). | citation year, Dwork et al.; Blum and Hardt
+(2024). | citation year, Miller; Waudby-Smith and Ramdas
+(2025). | citation year, GEPA
+(2026). | citation year, AMS; Hu and Tang; Chen and Li; Srinivasan; Harness²
+arXiv:2507.19457 | arXiv identifier, GEPA
+arXiv:2611.41071 | arXiv identifier, Chen and Li
+arXiv:2610.09239 | arXiv identifier, Hu and Tang
+arXiv:2411.00640 | arXiv identifier, Miller
+arXiv:2608.11323 | arXiv identifier, Srinivasan
+arXiv:2103.06476 | arXiv identifier, Waudby-Smith, Arbour, Sinha, Kennedy and Ramdas
+arXiv:2610.14224 | arXiv identifier, Harness²

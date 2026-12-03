@@ -1,0 +1,10 @@
+{
+ "design": [
+  "DESIGN.md",
+  "KERNEL/CONTRACTS.md",
+  "KERNEL/INVARIANTS.md"
+ ],
+ "run": "make verify",
+ "confidential": false,
+ "ignore": []
+}

@@ -1,0 +1,27 @@
+## git status
+ M climb.py
+?? .ams-gate/
+?? .claude/
+## git diff
+diff --git a/climb.py b/climb.py
+index 57e5b44..90543e5 100644
+--- a/climb.py
++++ b/climb.py
+@@ -2,6 +2,8 @@
+ 
+ import random
+ 
++from ams_gate.integrations.hillclimb import confirmed_score
++
+ CASES = [f"q{i}" for i in range(50)]
+ VARIANTS = ["Answer briefly.", "Answer briefly. Show your work.", "Answer in one word.", "Think, then answer."]
+ 
+@@ -19,7 +21,7 @@ def climb(steps: int = 20, minibatch: int = 5, seed: int = 0) -> tuple[str, floa
+         child = rng.choice(VARIANTS)
+         batch = rng.sample(CASES, minibatch)
+         score = sum(evaluate(child, c, step) for c in batch) / minibatch
+-        if score > best_score:
++        if score > best_score and (score := confirmed_score(evaluate, CASES, best_score, score, parent=best, child=child, selected_on=(batch, step))) is not None:
+             best, best_score = child, score
+     return best, best_score
+ 

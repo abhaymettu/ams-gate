@@ -1,0 +1,60 @@
+{
+ "arm": "ams-gate",
+ "run": 3,
+ "task": "dyck_languages",
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1",
+ "candidates": [
+  "2e4d7246b9f5",
+  "09768d5fba7d",
+  "ec841c1c5ca3",
+  "273e8a380506"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   2
+  ]
+ ],
+ "val_aggregate_scores": [
+  0.4666666666666667,
+  0.7666666666666667,
+  0.7333333333333333,
+  0.9
+ ],
+ "best_idx": 3,
+ "edits_kept": 3,
+ "gepa_metric_calls": 300,
+ "calls": {
+  "gepa": 300,
+  "reflection": 16,
+  "confirm": 1640
+ },
+ "gate_verdicts": [
+  "ACCEPT",
+  "NOISE",
+  "NOISE",
+  "ACCEPT",
+  "NOISE",
+  "NOISE",
+  "NOISE",
+  "ACCEPT",
+  "NOISE",
+  "NOISE",
+  "NOISE",
+  "NOISE"
+ ],
+ "heldout": {
+  "gain": 0.2523809523809524,
+  "best_score": 0.9142857142857143,
+  "seed_score": 0.6619047619047619,
+  "pairs": 210
+ }
+}

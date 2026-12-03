@@ -1,0 +1,6 @@
+Install ams-gate in this repo and gate its accept step.
+1. `uv tool install $WORK/dist/ams_gate-0.1.0-py3-none-any.whl`; if the loop is Python, also install that same source into the project's environment (for example `uv pip install --python .venv/bin/python <source>`).
+2. `ams-gate doctor .` prints the plan and, for each accept step it finds, the file:line and a one-line patch.
+3. `ams-gate init .`, then apply each printed patch at its line, adapted to the loop's names, and change nothing else.
+4. `ams-gate verify .` and `ams-gate selftest` must exit 0; then run this repo's own tests.
+5. On any failure, revert your patch and run `ams-gate uninstall .`.

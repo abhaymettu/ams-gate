@@ -1,0 +1,139 @@
+# ams-gate
+
+`ams-gate` is an accept step for self-improving agent loops. It keeps an edit only when the edit's gain replicates
+on fresh cases and seeds that the optimizer never saw, and it reports how much of the selected gain was noise.
+
+## The problem
+
+A loop that keeps the best observed score selects on measurement error. The kept gain is biased upward, which is
+the winner's curse, and the loop stores that inflated score as the bar for every later candidate. The Agent
+Management Science post by Lattimer, Chong, Nandi, Li, Soylu, Yu, Sun, Manning, Karunakaran and Shi reports that of
+150 optimizer edits that beat their parent on τ²-Bench, 22% still led by one standard error on re-evaluation,
+71% were noise and 7% were worse. Their logs are not public; that figure is quoted, not checked.
+
+## Method
+
+The gate re-scores parent and child on (case, seed) pairs disjoint from every selection run. Selection runs never
+decide. They supply `selection_gain`, printed beside the fresh `paired_gain`, so the shrinkage is visible.
+
+The paired gain carries a case-clustered standard error and an asymptotic confidence sequence (Waudby-Smith,
+Arbour, Sinha, Kennedy and Ramdas). The gate looks after every batch of pairs and stops at the first decision:
+ACCEPT when the lower bound clears the minimum gain, REJECT when the upper bound falls below it, NOISE when the
+budget runs out. A finite-sample betting bound for bounded scores (Waudby-Smith and Ramdas) is the specified
+alternative.
+
+Kelley's formula shrinks the observed gain toward a prior estimated from the loop's own history, weighted by
+reliability. The shrunk gain is reported; the bound alone decides. A G-study over a pilot (candidate, case and seed
+components, after Brennan) sizes the confirmation run before it starts.
+
+An edit also states its rule and the strongest rival rule that fits its evidence. The gate flips the one fact on
+which the two disagree and asks an oracle which answer is right, and flips a fact neither rule uses as a placebo.
+An accepted edit whose probe fails, or whose placebo moves the output as much as the real flip, becomes
+UNDISCRIMINATED.
+
+## Results
+
+Each arm was pre-registered in `bench/STATEMENT.md` before it ran, and each results file records that file's hash.
+Every number on this page is rendered from `results/*.json`. Intervals are Wilson 95% for rates and mean plus or
+minus 1.96 SE over runs for means.
+
+| arm | tests | n | result | sub-checks | statement hash |
+|---|---|---|---|---|---|
+| N0 | null calibration | 40,000 | pass | 4 of 4 sub-checks passed | matches |
+| K1 | known answer | 256,000 | fail | 37 of 38 sub-checks passed; failed: `plan` | matches |
+| S1 | greedy optimizer simulation | 1000 | pass | 2 of 2 sub-checks passed | matches |
+| CF1 | counterfactual discriminator | 120 | pass | none recorded | matches |
+| R1 | AMS Finding 3 protocol, replicated | 17 | reported | none recorded | matches |
+| R2 | GEPA naive versus GEPA gated | 6 | reported | none recorded | matches |
+| H1 | Harness² demo with the gate | 1 | pass | none recorded | matches |
+
+Under the null, 10,000 gates per cell, in both modes and with normal and Bernoulli scores,
+gave the false-accept rates below. N0 result: pass.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `fixed.bernoulli.false_accept_rate` | 0.046 | [0.042, 0.050] | 10,000 |
+| `fixed.normal.false_accept_rate` | 0.049 | [0.045, 0.053] | 10,000 |
+| `sequential.bernoulli.false_accept_rate` | 0.013 | [0.011, 0.015] | 10,000 |
+| `sequential.normal.false_accept_rate` | 0.010 | [0.008, 0.012] | 10,000 |
+
+With planted effects, `ams-gate plan` predicted a sequential stopping point of
+166 pairs against an observed median of
+110, a relative error of 50.9%. K1 result:
+fail, 37 of 38 sub-checks passed; failed: `plan`.
+
+In 1000 simulated greedy runs, the gate changed false keeps per run by
+-4.93 [-5.06, -4.79] and final true score
+by 0.063 [0.058, 0.068] relative to the
+naive loop. Against a naive loop with its minibatch enlarged to the same eval budget, the final true score
+difference was -0.114
+[-0.122, -0.106] and the false-keep difference
+-9.94 [-10.22, -9.65].
+
+On 120 rule edits written by Claude Haiku 5.5 for 40 checkout tasks, accepting every edit
+that passed its visible examples let 74.2% [65.7%, 81.2%] through wrong. The flip probe cut that
+to 33.3% [25.5%, 42.2%] and caught 55.1% [44.7%, 65.0%] of the wrong edits; the placebo
+flip caught 6.7% [3.1%, 13.9%].
+
+R1 re-scored every candidate GEPA accepted against its parent on held-out cases and fresh seed labels and sorted
+each into replicate, noise or worse by one case-clustered SE, the AMS criterion, on a different task and model.
+Of 17 accepted naive candidates on BBH `dyck_languages`, 52.9% [31.0%, 73.8%] replicated,
+35.3% [17.3%, 58.7%] were noise and 11.8% [3.3%, 34.3%] were worse. Run offline on the same candidates, the
+gate accepted 5 and called 12 noise.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `gate.ACCEPT` | 5 | none | 17 |
+| `gate.NOISE` | 12 | none | 17 |
+| `gate.REJECT` | 0 | none | 17 |
+| `mean_gain` | 0.073 | [0.017, 0.129] | 17 |
+| `share.noise` | 0.353 | [0.173, 0.587] | 17 |
+| `share.replicate` | 0.529 | [0.310, 0.738] | 17 |
+| `share.worse` | 0.118 | [0.033, 0.343] | 17 |
+
+R2 ran GEPA with its own acceptance and with `ams-gate` on its accept step, same task, splits and budget.
+Over 3 runs per arm, the held-out gain over the seed instruction was
+0.244 [0.192, 0.297] for naive GEPA and 0.252
+[0.242, 0.263] with the gate, a difference inside the noise. The gate kept
+2.33 edits per run against 5.67 and spent 1353.3
+executor calls per run to confirm them.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `ams-gate.best_test_score` | 0.908 | [0.895, 0.920] | 3 |
+| `ams-gate.edits_kept` | 2.33 | [1.03, 3.64] | 3 |
+| `ams-gate.gate_calls` | 1353.3 | [1025.1, 1681.6] | 3 |
+| `ams-gate.gate_pairs` | 676.7 | [512.6, 840.8] | 3 |
+| `ams-gate.gepa_metric_calls` | 300 | [300, 300] | 3 |
+| `ams-gate.heldout_gain` | 0.252 | [0.242, 0.263] | 3 |
+| `naive.best_test_score` | 0.900 | [0.870, 0.930] | 3 |
+| `naive.edits_kept` | 5.67 | [5.01, 6.32] | 3 |
+| `naive.gate_calls` | 0 | [0, 0] | 3 |
+| `naive.gate_pairs` | 0 | [0, 0] | 3 |
+| `naive.gepa_metric_calls` | 318 | [305.8, 330.2] | 3 |
+| `naive.heldout_gain` | 0.244 | [0.192, 0.297] | 3 |
+| `seed_instruction.test_score` | 0.656 | [0.633, 0.678] | 3 |
+
+The deterministic Harness² demo ran with the gate on its adopt step. Result: pass.
+
+## Limits
+
+The sequential bound is asymptotic. Its error control rests on a central limit approximation and was checked by
+simulation, not proved at small n. A loop that gates every generation on the same confirmation pool reuses that
+pool, and repeated looks at one holdout leak, as Dwork et al. and Blum and Hardt describe; the gate does not budget
+that leakage. Hu and Tang show inflation accumulating across generations on a reused set. The gate also spends
+evals a naive loop does not: exact update audits (Chen and Li) reuse the parent's cached selection outcomes and
+certify an upgrade with fewer fresh items, while `ams-gate` discards selection data. The counterfactual probe needs
+an edit that states a rule and a rival, plus an oracle; a probe that cannot separate the rules leaves the verdict
+unchanged. R1 replicates the AMS protocol; it does not check the AMS figure.
+
+## Use
+
+```sh
+uv tool install git+https://github.com/abhaymettu/ams-gate
+ams-gate selftest
+ams-gate run --eval-cmd 'python eval.py {candidate} {case} {seed}' --cases confirm.txt --parent v1 --child v2
+```
+
+The repository's `INSTALL.md` holds a prompt that installs the gate on a repo's accept step through Claude Code,
+Codex, OpenCode or Cursor.

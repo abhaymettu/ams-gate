@@ -1,0 +1,128 @@
+{
+ "arm": "CF1",
+ "command": "python -m bench.cf1",
+ "config": {
+  "cost_usd": 0.2087,
+  "dry_run": false,
+  "executor": "claude -p --model claude-haiku-5-5 --output-format json --max-turns 1 --tools '' --setting-sources ''",
+  "jobs": 8,
+  "model": "claude-haiku-5-5",
+  "quota_at_start": [
+   "acct1: Fable week 95% left (burn 0.0%/h over 55 min), week 55% left (burn 0.0%/h over 55 min); read 01:48; 2 lane name(s) held",
+   "acct2: Fable week 89% left (burn 0.0%/h over 55 min), week 57% left (burn 1.1%/h over 55 min, dry in about 52 h); read 01:48; 2 lane name(s) held"
+  ],
+  "seed_labels": 3,
+  "task_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39
+  ],
+  "tasks": 40,
+  "timeout_s": 180.0,
+  "wall_s": 441.5
+ },
+ "git_commit": "8689013783025cdbb297ba60a568d5381c3fff56",
+ "logs": "results/logs/CF1/",
+ "metrics": {
+  "detection_flip": {
+   "ci_high": 0.649676118957986,
+   "ci_low": 0.44726333152374137,
+   "n": 89,
+   "value": 0.550561797752809
+  },
+  "detection_naive": {
+   "ci_high": 0.04137654523625252,
+   "ci_low": 3.469446951953614e-18,
+   "n": 89,
+   "value": 0.0
+  },
+  "detection_placebo_flip": {
+   "ci_high": 0.13936776082563224,
+   "ci_low": 0.03126138505292331,
+   "n": 89,
+   "value": 0.06741573033707865
+  },
+  "failed_edits": {
+   "ci_high": 0.031019166418703486,
+   "ci_low": 0.0,
+   "n": 120,
+   "value": 0.0
+  },
+  "mcnemar_p_flip_vs_naive": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 49,
+   "value": 3.552713678800501e-15
+  },
+  "undetected_wrong_flip": {
+   "ci_high": 0.4216889837936501,
+   "ci_low": 0.25531740501258443,
+   "n": 120,
+   "value": 0.3333333333333333
+  },
+  "undetected_wrong_naive": {
+   "ci_high": 0.8116260368133936,
+   "ci_low": 0.6567146994175665,
+   "n": 120,
+   "value": 0.7416666666666667
+  },
+  "undetected_wrong_placebo_flip": {
+   "ci_high": 0.767272630110837,
+   "ci_low": 0.6041700227619933,
+   "n": 120,
+   "value": 0.6916666666666667
+  },
+  "wrong": {
+   "ci_high": 0.8116260368133936,
+   "ci_low": 0.6567146994175665,
+   "n": 120,
+   "value": 0.7416666666666667
+  }
+ },
+ "n": 120,
+ "pass_bar": "flip undetected-wrong below naive (exact McNemar p < 0.05 on the 120 paired outcomes), and the placebo_flip reduction smaller than the flip reduction",
+ "passed": true,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "project",
+  "title": "ams-gate",
+  "gist": "An accept step for self-improving agent loops that keeps an edit only when its gain replicates on fresh cases and seeds the optimizer never saw.",
+  "summary": "Re-tests each winning edit on fresh pairs with an always-valid bound, reports the Kelley-shrunk gain, and flags edits whose stated rule a one-fact flip cannot confirm.",
+  "repo": "https://github.com/abhaymettu/ams-gate",
+  "headline_numbers": [
+    {
+      "label": "wrong rule edits let through: accept-if-examples-pass vs the flip probe (120 edits)",
+      "value": "74.2% vs 33.3%",
+      "command": "python -m bench.cf1"
+    },
+    {
+      "label": "GEPA held-out gain over the seed instruction: naive vs gated (3 runs per arm)",
+      "value": "0.244 vs 0.252",
+      "command": "python -m bench.r1r2 all"
+    },
+    {
+      "label": "edits kept per GEPA run: naive vs gated",
+      "value": "5.67 vs 2.33",
+      "command": "python -m bench.r1r2 all"
+    }
+  ],
+  "site": {
+    "eyebrow": "Accept step · sequential bound · Kelley shrinkage · MIT",
+    "blurb": "A gate for keep-if-better loops such as GEPA and Harness². It re-scores parent and child on fresh pairs, decides with an always-valid bound, and reports how much of the selected gain was noise. Every reported number renders from pre-registered results files.",
+    "field": "agentic",
+    "group": "ml"
+  }
+}

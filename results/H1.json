@@ -1,0 +1,104 @@
+{
+ "arm": "H1",
+ "command": "python -m bench.h1",
+ "config": {
+  "accept_step": "harness2.core.selection.reflect_adoption",
+  "confirm_cases": 40,
+  "control": "positive-only confirm ledgers: parent and child agree, the gate must not accept",
+  "demo_args": [
+   "--output",
+   "<tmp>/demo"
+  ],
+  "gate": {
+   "alpha": 0.05,
+   "batch": 10,
+   "max_pairs": 200,
+   "min_pairs": 20,
+   "mode": "sequential"
+  }
+ },
+ "git_commit": "75f19196d227660994286b1bdd3b9be7fb880fc9",
+ "logs": "results/logs/H1/",
+ "metrics": {
+  "control_accept_rate": {
+   "ci_high": 0.4898908364545973,
+   "ci_low": 0.0,
+   "n": 4,
+   "value": 0.0
+  },
+  "control_demo_tasks_failed": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2,
+   "value": 0.0
+  },
+  "control_independent_comparisons": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  },
+  "demo_checks_passed": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  },
+  "demo_tasks_done": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2,
+   "value": 2.0
+  },
+  "gate_accept_rate": {
+   "ci_high": 1.0,
+   "ci_low": 0.5101091635454027,
+   "n": 4,
+   "value": 1.0
+  },
+  "gate_verdicts_logged": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4,
+   "value": 4.0
+  },
+  "independent_comparisons": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  },
+  "mean_paired_gain": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4,
+   "value": 0.9041666666666667
+  }
+ },
+ "n": 1,
+ "pass_bar": "the demo's own checks pass with the hook installed, and the gate's verdicts are logged in results/H1.json",
+ "passed": true,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "statement_sha256": "b2c4f6573832af2a616182eba909c0e430d99211594b6ff88a81a3134cbc90e1"
+}

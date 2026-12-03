@@ -1,0 +1,147 @@
+"""GEPA (`gepa==0.1.4`) hook. The accept step is `GEPAEngine._run_reflective_batch`, which admits reflective proposals
+that beat their parent on the minibatch. The patched step runs the engine's own criterion first (cheap minibatch
+pre-filter), then the gate on fresh pairs from a confirm split the caller supplies, never GEPA's minibatch.
+
+Two equivalent uses:
+
+    gepa.optimize(..., seed=s, acceptance_criterion=AmsGateAcceptance(evaluate, confirm, seed=s))  # no patch
+    ams_gate.integrations.gepa.patch(evaluate=evaluate, confirm=confirm)               # every engine in the process
+
+`evaluate(candidate: dict[str, str], example, seed: int) -> float` scores one candidate on one confirm example.
+Selection records name GEPA's trainset example ids and its run seed (`seed=`, the engine's own under `patch()`), so the
+gate's fresh seeds start above it (I2); confirm cases are named `confirm:<i>` and never share a name with them (I1).
+Each gated iteration of a run draws seeds no earlier iteration used, so no two verdicts share a (case, seed) pair.
+Merge proposals keep GEPA's own merge rule: they do not pass through `_run_reflective_batch`.
+"""
+
+from __future__ import annotations
+
+import functools
+import math
+import weakref
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from ams_gate.contracts import EvalRecord, Verdict
+from ams_gate.gate import gate
+from ams_gate.integrations import OnVerdict, stderr_verdict
+
+UPSTREAM_MODULES: list[str] = ["gepa.core.engine"]
+ACCEPT_STEP = "gepa.core.engine.GEPAEngine._run_reflective_batch"
+_CLASS, _METHOD = "GEPAEngine", "_run_reflective_batch"
+
+CandidateEval = Callable[[dict[str, str], Any, int], float]
+
+verdicts: list[Verdict] = []  # every verdict the patched step produced since the last patch()
+_original: Callable | None = None
+_config: dict[str, Any] = {}
+_criteria: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()  # engine -> its criterion, kept across iterations
+
+
+class AmsGateAcceptance:
+    """A GEPA `AcceptanceCriterion`: `inner` (default: GEPA's strict minibatch improvement) must pass first, then the
+    gate must return ACCEPT on fresh pairs from `confirm`. The minibatch scores enter as selection records under
+    their trainset ids and `seed` (pass the `seed` given to `gepa.optimize`): they give `selection_gain` only."""
+
+    def __init__(self, evaluate: CandidateEval, confirm: Sequence[Any], *, seed: int = 0, inner: Any = None,
+                 on_verdict: OnVerdict | None = None, **gate_kwargs: Any):
+        if not confirm:
+            raise ValueError("AmsGateAcceptance needs a non-empty confirm split")
+        if "seeds" in gate_kwargs or "selection" in gate_kwargs:
+            raise ValueError("AmsGateAcceptance sets seeds= and selection= itself (fresh seeds per iteration, the "
+                             "minibatch as selection)")
+        if inner is None:
+            from gepa.strategies.acceptance import StrictImprovementAcceptance
+
+            inner = StrictImprovementAcceptance()
+        self.evaluate, self.confirm, self.inner, self.seed = evaluate, list(confirm), inner, int(seed)
+        self.on_verdict = on_verdict if on_verdict is not None else stderr_verdict("gepa")
+        self.gate_kwargs = gate_kwargs
+        self.verdicts: list[Verdict] = []
+        self._next_seed = self.seed + 1  # first fresh seed the next gated iteration may use
+        self._by_proposal: dict[int, Verdict | None] = {}
+
+    def should_accept(self, proposal: Any, state: Any) -> bool:
+        if not self.inner.should_accept(proposal, state):
+            self._by_proposal[id(proposal)] = None
+            return False
+        parent = state.program_candidates[proposal.parent_program_ids[0]]
+        child = proposal.candidate
+        before = proposal.subsample_scores_before or []
+        after = proposal.subsample_scores_after or []
+        ids = list(proposal.subsample_indices or range(len(before)))
+        selection = [EvalRecord(name, str(i), self.seed, "selection", float(s))
+                     for name, scores in (("parent", before), ("child", after)) for i, s in zip(ids, scores)]
+
+        def evaluate(candidate: str, case: str, seed: int) -> float:
+            example = self.confirm[int(case.removeprefix("confirm:"))]
+            return float(self.evaluate(child if candidate == "child" else parent, example, seed))
+
+        cases = [f"confirm:{i}" for i in range(len(self.confirm))]
+        n_seeds = math.ceil(self.gate_kwargs.get("max_pairs", 200) / len(cases))
+        first, self._next_seed = self._next_seed, self._next_seed + n_seeds
+        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), selection=selection, **self.gate_kwargs)
+        self._by_proposal[id(proposal)] = v
+        self.verdicts.append(v)
+        self.on_verdict(f"iteration {state.i + 1} parent {proposal.parent_program_ids[0]}", v)
+        return v.verdict == "ACCEPT"
+
+    def reject_reason(self, proposal: Any, state: Any) -> str:
+        v = self._by_proposal.get(id(proposal))
+        if v is None:
+            return (f"minibatch: subsample score {sum(proposal.subsample_scores_after or [])} not better than "
+                    f"{sum(proposal.subsample_scores_before or [])}")
+        return f"ams-gate {v.summary()}"
+
+
+def patch(*, evaluate: CandidateEval | None = None, confirm: Sequence[Any] = (), on_verdict: OnVerdict | None = None,
+          **gate_kwargs: Any) -> None:
+    """Gate every GEPA engine's accept step. Idempotent; a second call only replaces the configuration."""
+    global _original
+    from gepa.core import engine
+
+    _config.clear()
+    _config.update(evaluate=evaluate, confirm=list(confirm), on_verdict=on_verdict, gate_kwargs=gate_kwargs)
+    verdicts.clear()
+    _criteria.clear()
+    if _original is not None:
+        return
+    cls = getattr(engine, _CLASS)
+    original = vars(cls)[_METHOD]
+
+    @functools.wraps(original)
+    def _run_reflective_batch(self, proposals, state):
+        own = self.acceptance_criterion
+        if isinstance(own, AmsGateAcceptance):
+            return original(self, proposals, state)
+        if _config.get("evaluate") is None or not _config.get("confirm"):
+            raise RuntimeError("ams_gate.integrations.gepa: call patch(evaluate=..., confirm=[...]) before optimizing")
+        sink = _config["on_verdict"] or stderr_verdict("gepa")
+
+        def record(label: str, v: Verdict) -> None:
+            verdicts.append(v)
+            sink(label, v)
+
+        crit = _criteria.get(self)
+        if crit is None or crit.inner is not own:
+            crit = _criteria[self] = AmsGateAcceptance(_config["evaluate"], _config["confirm"], seed=self.seed,
+                                                       inner=own, on_verdict=record, **_config["gate_kwargs"])
+        self.acceptance_criterion = crit
+        try:
+            return original(self, proposals, state)
+        finally:
+            self.acceptance_criterion = own
+
+    setattr(cls, _METHOD, _run_reflective_batch)
+    _original = original
+
+
+def unpatch() -> None:
+    """Restore GEPA's original accept step. Idempotent."""
+    global _original
+    if _original is None:
+        return
+    from gepa.core import engine
+
+    setattr(getattr(engine, _CLASS), _METHOD, _original)
+    _original = None

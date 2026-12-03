@@ -1,0 +1,3 @@
+{"decision": "runs [1, 2, 3]", "kind": "floor", "step": "r2 naive", "trigger": null, "ts": 1796298724.589}
+{"calls_per_min": 52.23, "decision": "run", "kind": "floor", "minutes_to_deadline": 109, "per_ams_run_calls": 1733, "projected_min": 89, "rescore_calls": 2940, "step": "r2 ams-gate run 3", "trigger": null, "ts": 1796305278.089}
+{"accepted": 17, "calls_per_min": 45.32, "decision": "none", "kind": "floor", "minutes_to_deadline": 44, "projected_min": 179, "step": "r1 extra naive runs", "trigger": "time", "ts": 1796309144.679}
