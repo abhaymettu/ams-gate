@@ -141,8 +141,8 @@ ACCEPT the +3 SE edit and REJECT the selection-only winner, else exit non-zero.
 
 Pre-registered in `bench/STATEMENT.md` (frozen, hashed into every results file) before any arm runs: N0 null, K1
 known answer, S1 optimizer simulation, CF1 counterfactual, R1 replication of AMS Finding 3's protocol, R2 GEPA naive vs
-GEPA with ams-gate, H1 Harness² demo. Every number in `README.md` and `site/writeup.md` is rendered from
-`results/*.json` (I6).
+GEPA with ams-gate, H1 Harness² demo. Every number in `README.md`, `docs/BENCHMARKS.md`, `site/writeup.md` and the
+`docs/assets/` figures is rendered from `results/*.json` (I6).
 
 ## 7. Out of scope
 

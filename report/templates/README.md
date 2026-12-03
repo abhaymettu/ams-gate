@@ -3,37 +3,35 @@
 The accept step for self-improving agent loops: an edit is kept only when its gain replicates on fresh cases and
 seeds the optimizer never saw.
 
-## Problem
+[Install](INSTALL.md) · [Benchmarks](docs/BENCHMARKS.md) · [Design](DESIGN.md) · [For coding agents](AGENTS.md)
 
-A loop that keeps the best observed score is selecting on measurement error.
-The kept gain is biased upward, the winner's curse, and regresses toward the mean on re-test.
-The loop stores that inflated score as the new best, so every later candidate faces an inflated bar.
-AMS reports the outcome: of 150 optimizer edits that beat their parent on τ²-Bench, 22% still led by one standard
-error on re-evaluation, 71% were noise and 7% were worse (their figure; their logs are not public, so it is not
-checked here).
+## The problem
 
-## Method
+An optimizer loop (GEPA, Harness², a hill-climb) keeps an edit when it scores higher than its parent on a few runs.
+That is selection on measurement error. The kept gain is inflated, the winner's curse, and the inflated score
+becomes the bar every later candidate must beat. AMS reports the outcome: of 150 optimizer edits that beat their
+parent on τ²-Bench, 22% still led by one standard error on re-evaluation, 71% were noise and 7% were worse (their
+figure; their logs are not public, so it is not checked here).
 
-- **Fresh disjoint pairs.** Parent and child are re-scored on (case, seed) pairs disjoint from every selection run.
-  Selection runs never decide; they report `selection_gain` beside the fresh `paired_gain`, so the shrinkage shows.
-- **Always-valid sequential bound.** The paired gain carries a case-clustered SE and an asymptotic confidence
-  sequence (Waudby-Smith, Arbour, Sinha, Kennedy and Ramdas). The gate looks after every batch and stops at the first
-  decision: ACCEPT when the lower bound clears `min_gain`, REJECT when the upper bound falls below it, NOISE when the
-  budget runs out. Looking after every batch keeps the error rate at `alpha`, asymptotically. Fixed mode spends the budget and applies one Student-t
-  bound. A finite-sample betting bound for bounded scores (Waudby-Smith and Ramdas) is specified in `DESIGN.md`.
-- **Kelley shrinkage.** `reliability = tau2 / (tau2 + se²)` and `shrunk_gain = mu0 + reliability (paired_gain - mu0)`,
-  with the prior `(mu0, tau2)` estimated from the loop's own history of gains. Shrinkage is reported and never
-  decides; the bound alone decides.
-- **G-study and D-study.** `ams-gate plan` decomposes a pilot into candidate, case and seed variance components
-  (design `p x (s:c)`, Brennan) and returns the cases and seeds that reach a target power at a minimum effect, with
-  the predicted sequential stopping point.
-- **Counterfactual and placebo.** An edit states its rule and the strongest rival rule that fits its evidence. The
-  flip-one-fact probe changes the one fact on which the two disagree and asks an oracle which answer is right. A
-  placebo flip changes a fact neither rule uses. An ACCEPT whose probe fails, or whose placebo moves the output as
-  much as the real flip, becomes UNDISCRIMINATED.
+## How it works
 
-Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`, `reliability`, `shrunk_gain`,
-`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only, MIT.
+`ams-gate` re-tests each winning edit before the loop keeps it, then checks that a rule edit is right for the right
+reason.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png">
+  <img alt="Two-stage gate. A candidate edit enters stage one, a fresh-pair sequential gate that re-scores parent and child on unseen case and seed pairs and drops the edit as REJECT or NOISE; Kelley shrinkage is reported beside it and never decides. Survivors enter stage two, a counterfactual flip probe with a placebo flip, which drops the edit as UNDISCRIMINATED. What passes both is ACCEPT." src="docs/assets/architecture-light.png">
+</picture>
+
+- **Fresh pairs.** Parent and child are re-scored on (case, seed) pairs disjoint from every selection run. The
+  selection gain is printed beside the fresh `paired_gain` and never decides.
+- **Always-valid bound.** A confidence sequence is checked after every batch: ACCEPT when its lower bound clears
+  `min_gain`, REJECT when its upper bound falls below it, NOISE when the budget runs out. Looking often does not
+  inflate the error rate past `alpha`.
+- **Kelley shrinkage.** The fresh gain is shrunk toward the loop's own history of gains and reported as
+  `shrunk_gain`. The bound alone decides.
+- **Flip probe.** A rule edit names its rule and the strongest rival. The gate flips the one fact the two disagree
+  on, and a placebo fact neither uses. An ACCEPT that fails the probe becomes UNDISCRIMINATED.
 
 ## Quickstart
 
@@ -43,163 +41,55 @@ ams-gate selftest
 ams-gate run --eval-cmd 'python eval.py {candidate} {case} {seed}' --cases confirm.txt --parent v1 --child v2
 ```
 
-`eval.py` prints one score on its last stdout line. `run` prints a one-line human verdict on stderr and the full
-verdict as JSON on stdout; the exit code is 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED.
-`selftest` runs the golden vectors: the null edit is not accepted, a planted effect is accepted, and a winner that
-exists only in its selection runs is rejected.
-
-From Python:
+`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict on stderr and the full verdict as
+JSON on stdout; the exit code is 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED.
 
 ```python
-from ams_gate import gate, plan, prior_from
+from ams_gate import gate
 
 v = gate(evaluate, parent="v1", child="v2", cases=confirm_cases, selection=selection_records)
 if v.verdict == "ACCEPT":
     best_score += v.paired_gain  # incumbent score plus the fresh gain, never the selection score
 ```
 
+Python 3.10+, numpy only, MIT.
+
 ## Hand this repo to your agent
 
 Paste into Claude Code, Codex, OpenCode or Cursor at the root of the repo whose loop should keep only the gains
-that replicate. The full script is `INSTALL.md`.
+that replicate. The full script is [INSTALL.md](INSTALL.md).
 
 {{install_prompt}}
 
-A cold Claude Code session given only this prompt installed `ams-gate` into a fixture hill-climb repo, applied the
-printed patch, and passed `verify`, `selftest` and the repo's own tests. Transcript and diff:
-`results/logs/install/run3-*`.
+## Results
 
-## Evidence
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-summary-dark.png">
+  <img alt="Three bar charts with intervals. GEPA edits kept per run: naive {{R2:naive.edits_kept}}, gated {{R2:ams-gate.edits_kept}}. Held-out gain: naive {{R2:naive.heldout_gain}}, gated {{R2:ams-gate.heldout_gain}}. Wrong rule edits let through: examples-pass {{CF1:undetected_wrong_naive|pct}}, with the flip probe {{CF1:undetected_wrong_flip|pct}}." src="docs/assets/results-summary-light.png">
+</picture>
 
-Every arm was pre-registered in `bench/STATEMENT.md` before it ran; each results file records that file's sha256,
-and a bar that was missed is reported as missed. Every number below is rendered from `results/*.json` by
-`python -m report.render`. Intervals are Wilson 95% for rates and mean plus or minus 1.96 SE over runs for means.
+| | naive accept step | with `ams-gate` |
+|---|---|---|
+| GEPA edits kept per run | {{R2:naive.edits_kept}} {{R2:naive.edits_kept|ci}} | {{R2:ams-gate.edits_kept}} {{R2:ams-gate.edits_kept|ci}} |
+| GEPA held-out gain over the seed | {{R2:naive.heldout_gain}} {{R2:naive.heldout_gain|ci}} | {{R2:ams-gate.heldout_gain}} {{R2:ams-gate.heldout_gain|ci}} |
+| Wrong rule edits let through | {{CF1:undetected_wrong_naive|pctci}} | {{CF1:undetected_wrong_flip|pctci}} |
 
-{{summary}}
+Gated GEPA kept fewer edits, and its held-out gain fell inside the naive interval ({{R2:naive.edits_kept|n}} runs per arm). On {{CF1@n}} rule edits written by
+Claude Haiku 5.5, the flip probe caught {{CF1:detection_flip|pct}} of the wrong ones (exact McNemar
+p = {{CF1:mcnemar_p_flip_vs_naive}}).
 
-### N0: null calibration
-
-{{#arm N0}}
-{{N0@config.gates_per_cell}} null gates per cell, {{N0@config.cases}} cases, both modes, normal and Bernoulli
-scores. Bar: {{N0@pass_bar}}. Result: {{N0@status}}.
-
-{{table:N0:*.false_accept_rate}}
-
-<details><summary>All N0 metrics</summary>
-
-{{table:N0}}
-
-</details>
-{{/arm}}
-
-### K1: known answer
-
-{{#arm K1}}
-Planted effects of k fixed-n standard errors at n = {{K1@config.n}}, {{K1@config.gates_per_cell}} gates per cell.
-Bar: {{K1@pass_bar}}. Result: {{K1@status}}, {{K1@checks}}.
-
-The plan check compares `ams-gate plan`'s predicted sequential stopping point with the empirical median stopping
-point of accepted gates: predicted {{K1:plan.predicted_sequential_pairs}} pairs, observed
-{{K1:plan.empirical_median_accept_pairs}}, relative error {{K1:plan.relative_error|pct}}.
-
-{{table:K1:sequential.k3.*,sequential.k4.*}}
-
-<details><summary>All K1 metrics</summary>
-
-{{table:K1}}
-
-</details>
-{{/arm}}
-
-### S1: greedy optimizer simulation
-
-{{#arm S1}}
-{{S1@config.runs}} runs of {{S1@config.edits}} proposed edits each; most edits do nothing, a few help, a few hurt.
-`naive` keeps a child whose minibatch mean beats the stored score and stores that selection mean. `ams-gate` gates
-each selection win on fresh pairs. `naive_matched` is `naive` with its minibatch enlarged to spend the same evals as
-`ams-gate`. Bar: {{S1@pass_bar}}. Result: {{S1@status}}.
-
-Against `naive`, `ams-gate` changed false keeps per run by {{S1:diff.ams-gate_minus_naive.false_keeps}}
-{{S1:diff.ams-gate_minus_naive.false_keeps|ci}} and final true score by {{S1:diff.ams-gate_minus_naive.final_true}}
-{{S1:diff.ams-gate_minus_naive.final_true|ci}}, at {{S1:diff.ams-gate_minus_naive.evals}} more evals per run.
-
-{{table:S1:naive.*,ams-gate.*,naive_matched.*}}
-
-<details><summary>All S1 metrics</summary>
-
-{{table:S1}}
-
-</details>
-{{/arm}}
-
-### CF1: counterfactual discriminator
-
-{{#arm CF1}}
-{{CF1@n}} rule edits written by Claude Haiku 5.5 for {{CF1@config.tasks}} checkout tasks, each with a hidden
-discount rule and visible examples that a rival rule also fits. An edit is wrong when it disagrees with the hidden
-rule on any fact combination. Bar: {{CF1@pass_bar}}. Result: {{CF1@status}}.
-
-Accepting every edit that passes its visible examples let {{CF1:undetected_wrong_naive|pctci}} of edits through
-wrong. Adding the flip probe cut that to {{CF1:undetected_wrong_flip|pctci}} and caught
-{{CF1:detection_flip|pctci}} of the wrong edits (exact McNemar p = {{CF1:mcnemar_p_flip_vs_naive}}). The placebo
-flip caught {{CF1:detection_placebo_flip|pctci}}.
-
-{{table:CF1}}
-{{/arm}}
-
-### R1: AMS Finding 3 protocol, replicated
-
-{{#arm R1}}
-Every candidate GEPA accepted, re-scored against its parent on held-out cases and fresh seed labels, then sorted
-into replicate, noise and worse by one case-clustered SE, the AMS criterion. This is our replication of their
-protocol on a different task and model; the AMS figure above remains theirs. Bar: {{R1@pass_bar}}.
-
-{{table:R1}}
-{{/arm}}
-
-### R2: GEPA naive versus GEPA gated
-
-{{#arm R2}}
-GEPA's own acceptance against GEPA with `ams-gate` on its accept step, same task, splits and budget. Bar:
-{{R2@pass_bar}}.
-
-{{table:R2}}
-{{/arm}}
-
-### H1: Harness² demo with the gate
-
-{{#arm H1}}
-The deterministic Harness² demo with the `ams-gate` hook on its adopt step. Bar: {{H1@pass_bar}}. Result:
-{{H1@status}}.
-
-{{table:H1}}
-{{/arm}}
+Every arm was pre-registered in `bench/STATEMENT.md` before it ran, and every number on this page renders from
+`results/*.json`. Null calibration, known-answer power, the optimizer simulation, the AMS protocol replication and
+the Harness² demo are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), with every metric and interval.
 
 ## Limits
 
-- The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
-  simulation (N0, K1), not proved at small n. The betting bound is the finite-sample option for bounded scores.
-- Fresh pairs need a confirmation pool the optimizer never selected on. A loop that gates every generation on the
-  same pool reuses it, and repeated looks at one holdout leak (Dwork et al.; Blum and Hardt); the gate does not
-  budget that leakage. Hu and Tang show inflation accumulating across generations on a reused set.
-- `alpha` holds per decision, not per run. A loop that sends many no-gain edits to the gate keeps about `alpha` of
-  them; S1 counts those false keeps per run against the naive loop.
-- The gate spends evals that a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached
-  selection outcomes to certify an upgrade with fewer fresh items; `ams-gate` discards selection data.
-- Kelley shrinkage needs a prior. With no history the prior is estimated from the one contrast, and reliability is
-  then a weak correction.
-- The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
-  probe that cannot separate the two rules leaves the verdict unchanged.
-- R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
+- The sequential bound is asymptotic; its error control is checked by simulation, not proved at small n.
+- Fresh pairs need a confirmation pool the optimizer never selected on. Reusing one pool across generations leaks,
+  and the gate does not budget that leakage.
+- `alpha` holds per decision, not per run, and the gate spends evals a naive loop does not.
 
-## Related work
-
-Kelley's regressed true score supplies the shrinkage. Brennan's generalizability theory supplies the variance
-decomposition, applied to agent evaluations by Srinivasan. Waudby-Smith, Arbour, Sinha, Kennedy and Ramdas give the
-asymptotic confidence sequence; Waudby-Smith and Ramdas the betting bound. Miller sets out paired and clustered SEs
-for model evals. Hu and Tang measure the winner's curse in keep-if-better loops, including GEPA. Chen and Li give
-exact update audits after model selection. Dwork et al. and Blum and Hardt bound holdout reuse. GEPA and Harness²
-are the two hosts `ams-gate` hooks.
+The full list, related work and references are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#limits).
 
 ## Citation
 
@@ -210,26 +100,3 @@ are the two hosts `ams-gate` hooks.
   url    = {https://github.com/abhaymettu/ams-gate}
 }
 ```
-
-- Agrawal, L. A., et al. (2025). *GEPA: Reflective prompt evolution can outperform reinforcement learning*.
-  arXiv:2507.19457.
-- Blum, A., and Hardt, M. (2015). *The Ladder: A reliable leaderboard for machine learning competitions*. ICML.
-- Brennan, R. L. (2001). *Generalizability Theory*. Springer.
-- Chen, Q., and Li, B. (2026). *When the winner's curse protects: Exact update audits after LLM model selection*.
-  arXiv:2611.41071.
-- Dwork, C., Feldman, V., Hardt, M., Pitassi, T., Reingold, O., and Roth, A. (2015). *The reusable holdout:
-  Preserving validity in adaptive data analysis*. Science.
-- Hu, L., and Tang, Y. (2026). *The winner's curse in LLM self-improvement loops: Selection noise, lock-in, and acceptance
-  rules*. arXiv:2610.09239.
-- Kelley, T. L. (1947). *Fundamentals of Statistics*. Harvard University Press.
-- Lattimer, B., Chong, D., Nandi, A., Li, X., Soylu, D., Yu, S., Sun, J., Manning, C. D., Karunakaran, A., and
-  Shi, W. (2026). *Agent Management Science: The new science of managing agents*. Agent Sciences Research Initiative,
-  agent-sciences.org/blog/ams.
-- Miller, E. (2024). *Adding error bars to evals: A statistical approach to language model evaluations*.
-  arXiv:2411.00640.
-- Srinivasan, V. (2026). *Deployment decision reliability: A generalizability-theory framework for sizing long-horizon
-  agent evaluations*. arXiv:2608.11323.
-- Waudby-Smith, I., Arbour, D., Sinha, R., Kennedy, E. H., and Ramdas, A. *Time-uniform central limit theory and
-  asymptotic confidence sequences*. arXiv:2103.06476.
-- Waudby-Smith, I., and Ramdas, A. (2024). *Estimating means of bounded random variables by betting*. JRSS-B.
-- Xu, R., et al. (2026). *Harness²: Recursive agent harnessing for an open world*. arXiv:2610.14224.

@@ -15,7 +15,7 @@ Composition suite: tests/composition
 - S5: counterfactual and placebo, checkout domain, CF1 runner | owner: P2 | files: ams_gate/counterfactual/, bench/cf1.py, results/CF1.json, results/logs/CF1/
 - S6: host hooks, installer, H1 runner | owner: P3 | files: ams_gate/integrations/, ams_gate/install/, AGENTS.md, INSTALL.md, skills/ams_gate/SKILL.md, bench/h1.py, results/H1.json, results/logs/H1/, results/logs/install/
 - S7: bench arms N0 K1 S1 R1 R2, shared bench helpers, results JSON | owner: P4 | files: bench/n0.py, bench/k1.py, bench/s1.py, bench/r1r2/, results/N0.json, results/K1.json, results/S1.json, results/R1.json, results/R2.json, results/logs/R1/, results/logs/R2/
-- S8: report rendering | owner: P5 | files: report/, README.md, site/
+- S8: report rendering | owner: P5 | files: report/, README.md, docs/, site/
 
 ## Hub files
 
@@ -92,9 +92,11 @@ A metric with no interval carries nulls. `passed` is null for arms reported what
 
 ## S8 report (P5)
 
-`python -m report.render` writes README.md and site/writeup.md from `report/templates/*.md` and `results/*.json`;
-`--check` exits 1 when either file differs from a fresh render or a template holds a numeral outside
+`python -m report.render` writes README.md, docs/BENCHMARKS.md and site/writeup.md from `report/templates/*.md` and
+`results/*.json`; `--check` exits 1 when any of them differs from a fresh render or a template holds a numeral outside
 `report/allowed_numerals.txt` (versions, years, citation numbers, each with a reason).
+`python -m report.figures` draws the README figures in `docs/assets/` from `results/*.json` and stamps each PNG
+with the sha256 of its source; `--check` exits 1 when a PNG is missing or its stamp differs from a fresh build.
 
 ## Golden vectors (S3)
 

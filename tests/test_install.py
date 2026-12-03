@@ -202,7 +202,8 @@ def test_cli_entry_point_subprocess_lifecycle(tmp_path):
 
 
 def test_entry_files_are_the_installer_text():
-    assert (ROOT / "AGENTS.md").read_text() == install.AGENTS_BLOCK
+    agents = (ROOT / "AGENTS.md").read_text()
+    assert agents.endswith("\n\n" + install.AGENTS_BLOCK) and agents.count(install.BEGIN) == 1
     assert (ROOT / "skills" / "ams_gate" / "SKILL.md").read_text() == install.SKILL_TEXT
     steps = [line for line in install.INSTRUCTIONS.splitlines() if line.strip()]
     assert len(steps) == 5

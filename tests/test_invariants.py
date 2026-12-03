@@ -149,6 +149,12 @@ def test_i6_readme_numbers_from_results():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_i6_figures_from_results():
+    cmd = [sys.executable, "-m", "report.figures", "--check"]
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 @pytest.mark.parametrize("kind", ["bernoulli", "uniform"])
 def test_i4_betting_null_false_accept_within_alpha(kind):
     if importlib.util.find_spec("ams_gate.stats.betting") is None:

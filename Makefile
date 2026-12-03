@@ -19,6 +19,7 @@ selftest:
 
 numbers:
 	$(PY) -m report.render --check --require-all
+	$(PY) -m report.figures --check
 
 verify: venv lint test selftest numbers
 	@echo "make verify: ok"

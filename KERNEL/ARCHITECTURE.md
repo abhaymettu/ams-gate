@@ -10,7 +10,7 @@ Method and formulas: `DESIGN.md` (sections cited as D2.5 etc.). This file: compo
 - P2 `ams_gate/counterfactual/`: flip-one-fact, placebo, `discriminate` (D4); checkout reference domain.
 - P3 `ams_gate/integrations/`, `ams_gate/install/`, `AGENTS.md`, `INSTALL.md`, `skills/ams_gate/`: hooks and installer (D5).
 - P4 `bench/`, `results/`: STATEMENT.md and arms N0 K1 S1 CF1 R1 R2 H1 (D6).
-- P5 `report/`, `README.md`, `site/`: rendered from `results/*.json` only (I6).
+- P5 `report/`, `README.md`, `docs/`, `site/`: rendered from `results/*.json` only (I6).
 
 ## Data flow
 
@@ -18,7 +18,8 @@ host loop -> candidate wins on selection data -> `gate(evaluate, cases, selectio
 (I1, I2) -> confidence sequence decides (I4) -> `Verdict` (I3) -> optional `discriminate(verdict, cf)` -> host keeps
 child only on ACCEPT and stores the fresh `paired_gain` as its best.
 
-bench arm -> `results/<ARM>.json` (schema in CONTRACTS.md) -> `report.render` -> README.md, site/writeup.md.
+bench arm -> `results/<ARM>.json` (schema in CONTRACTS.md) -> `report.render` -> README.md, docs/BENCHMARKS.md, site/writeup.md;
+`report.figures` -> docs/assets/*.png.
 
 ## Decisions
 

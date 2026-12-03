@@ -1,4 +1,5 @@
-"""report.render (CONTRACTS S8): numbers come only from results/*.json; --check catches drift and stray numerals.
+"""report.render and report.figures (CONTRACTS S8): numbers come only from results/*.json; --check catches drift
+and stray numerals.
 
 Claims: C25 C26 (README and writeup byte-for-byte from results), C27 (results are the sole number source),
 C28 (a changed result changes the render; no result number without provenance), C79 (render and --check
@@ -19,7 +20,8 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE_NAMES = ("README.md", "writeup.md")
+TEMPLATE_NAMES = ("README.md", "BENCHMARKS.md", "writeup.md")
+OUTPUT_PATHS = ("README.md", "docs/BENCHMARKS.md", "site/writeup.md")
 
 CF1: dict[str, Any] = {
     "arm": "CF1", "statement_sha256": "0" * 64, "git_commit": "abc1234", "command": "python -m bench.cf1",
@@ -55,17 +57,17 @@ def write_result(work: Path, doc: dict) -> None:
 
 
 def outputs(work: Path) -> str:
-    return (work / "README.md").read_text(encoding="utf-8") + (work / "site" / "writeup.md").read_text(encoding="utf-8")
+    return "".join((work / p).read_text(encoding="utf-8") for p in OUTPUT_PATHS)
 
 
 def test_c79_render_writes_both_and_check_is_clean_with_json_stdout(work: Path) -> None:
     r = run(work)
     assert r.returncode == 0, r.stderr
     doc = json.loads(r.stdout)
-    assert doc["ok"] and set(doc["outputs"]) == {"README.md", "site/writeup.md"}
-    assert (work / "README.md").is_file() and (work / "site" / "writeup.md").is_file()
+    assert doc["ok"] and set(doc["outputs"]) == set(OUTPUT_PATHS)
+    assert all((work / p).is_file() for p in OUTPUT_PATHS)
     c = run(work, "--check")
-    assert c.returncode == 0 and json.loads(c.stdout)["outputs"] == {"README.md": "matches", "site/writeup.md": "matches"}
+    assert c.returncode == 0 and json.loads(c.stdout)["outputs"] == dict.fromkeys(OUTPUT_PATHS, "matches")
 
 
 def test_c79_missing_arms_render_as_not_yet_run(work: Path) -> None:
@@ -216,3 +218,31 @@ def test_c77_c79_require_all_fails_on_missing_arms(work: Path) -> None:
     assert r.returncode == 1 and doc["missing"] == ["N0", "K1", "S1", "R1", "R2", "H1"]
     assert "N0" in r.stderr
     # The passing side runs in `make verify` on the repo once every pre-registered arm has a results file.
+
+
+def test_c25_c28_figures_change_with_results_and_carry_their_numbers() -> None:
+    """A figure's source is built from results/*.json: its numbers appear in it and a changed result changes it."""
+    from report import figures
+
+    results = figures.load_results()
+    before = figures.build(results)
+    page = before["results-summary-light.png"][0]
+    for token in ("74.2%", "33.3%", "5.67", "2.33", "0.244", "0.252"):
+        assert token in page, token
+    changed = json.loads(json.dumps(results))
+    changed["CF1"]["metrics"]["undetected_wrong_flip"]["value"] = 0.2999
+    after = figures.build(changed)
+    assert "30.0%" in after["results-summary-light.png"][0]
+    assert figures.sha(after["results-summary-dark.png"][0]) != figures.sha(before["results-summary-dark.png"][0])
+    assert after["architecture-light.png"] == before["architecture-light.png"]
+
+
+def test_c79_figure_stamp_round_trips_and_mismatch_is_drift(tmp_path: Path, monkeypatch) -> None:
+    from report import figures
+
+    png = (ROOT / "docs" / "assets" / "architecture-light.png").read_bytes()
+    assert figures.read_stamp(figures.stamp(png, "f" * 64)) is not None
+    monkeypatch.setattr(figures, "ASSETS", tmp_path)
+    for name in figures.build(figures.load_results()):
+        (tmp_path / name).write_bytes(png)
+    assert figures.main(["--check"]) == 1
