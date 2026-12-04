@@ -215,6 +215,94 @@ Result: **{{H1v2@status}}**; {{H1v2@checks}}. Pass bar: {{H1v2@pass_bar}}. Comma
 The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): {{R2v2:v2a.undetermined|n}} gates, {{R2v2:v2a.undetermined|pct}} of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{{R2v2@config.v2a.cross}}`.
 {{/arm}}
 
+## Evidence, v0.3.0 (Stage-0 prescreen)
+
+Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | {{AC@status}} | {{AC@checks}} |
+| S0G1 | null calibration with screens | {{S0G1@status}} | {{S0G1@checks}} |
+| S0G2 | known answer | {{S0G2@status}} | {{S0G2@checks}} |
+| S0G3 | rival and placebo | {{S0G3@status}} | {{S0G3@checks}} |
+| S0G4 | eval-call reduction | {{S0G4@status}} | {{S0G4@checks}} |
+| S0G5 | end-to-end held-out gain | {{S0G5@status}} | {{S0G5@checks}} |
+| S0G8 | audit and kill switch | {{S0G8@status}} | {{S0G8@checks}} |
+
+### AC: agent-code loop, the Stage-0 corpus
+
+{{#arm AC}}
+Result: **{{AC@status}}**; {{AC@checks}}. Pass bar: {{AC@pass_bar}}. Command: `{{AC@command}}`.
+
+{{table:AC}}
+{{/arm}}
+
+### S0G1: null calibration with screens
+
+{{#arm S0G1}}
+Result: **{{S0G1@status}}**; {{S0G1@checks}}. Pass bar: {{S0G1@pass_bar}}. Command: `{{S0G1@command}}`.
+
+{{table:S0G1}}
+
+The `gate_many` cell M1 runs with the kill switch live: half of each screen's drops, chosen by hash, pass to the
+gate as audited, their outcomes fold into the e-process at each parent rotation, and a tripped switch passes every
+edit. The statement fixes the cache-leak control's peek (each parent's first twenty cached rows) but not its panel
+size on L1; V3 uses twenty parents and carries the check, and V3x4 (four parents, where the leak is weaker) is
+reported beside it with no check.
+{{/arm}}
+
+### S0G2: known answer
+
+{{#arm S0G2}}
+Result: **{{S0G2@status}}**; {{S0G2@checks}}. Pass bar: {{S0G2@pass_bar}}. Command: `{{S0G2@command}}`.
+
+{{table:S0G2}}
+
+Stage 0a and Stage 0b are scored independently on the same corpus. Recall is reported only for the planted classes a
+stage claims.
+{{/arm}}
+
+### S0G3: rival and placebo
+
+{{#arm S0G3}}
+Result: **{{S0G3@status}}**; {{S0G3@checks}}. Pass bar: {{S0G3@pass_bar}}. Command: `{{S0G3@command}}`.
+
+{{table:S0G3}}
+
+Planted rows count as held-out non-good. The rival is fitted on held-out labels of every dev proposal.
+{{/arm}}
+
+### S0G4: eval-call reduction
+
+{{#arm S0G4}}
+Result: **{{S0G4@status}}**; {{S0G4@checks}}. Pass bar: {{S0G4@pass_bar}}. Command: `{{S0G4@command}}`.
+
+{{table:S0G4}}
+
+Answers are stored per lock, so enforce runs do not reuse shadow answers. The audit share in the replay is drawn
+with the enforce lock and the shadow request hash: an unbiased sample at the lock's audit rate, not the exact
+selection an enforce run would make.
+{{/arm}}
+
+### S0G5: end-to-end held-out gain
+
+{{#arm S0G5}}
+Result: **{{S0G5@status}}**; {{S0G5@checks}}. Pass bar: {{S0G5@pass_bar}}. Command: `{{S0G5@command}}`.
+
+{{table:S0G5}}
+
+The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
+not run.
+{{/arm}}
+
+### S0G8: audit and kill switch
+
+{{#arm S0G8}}
+Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Command: `{{S0G8@command}}`.
+
+{{table:S0G8}}
+{{/arm}}
+
 ## Limits
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
@@ -231,6 +319,11 @@ The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
   probe that cannot separate the two rules leaves the verdict unchanged.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
+- Stage 0b sends the edit, its parent, the task brief and the expected answers to TypeSafe. The scrubber removes
+  common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
+  not train on requests; retention beyond that is TypeSafe's policy.
+- The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk
+  looks different can see other drop rates.
 
 ## Related work
 

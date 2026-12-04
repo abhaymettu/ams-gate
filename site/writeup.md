@@ -67,6 +67,13 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
 | H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| AC | agent-code loop, the Stage-0 corpus | | not yet run | | |
+| S0G1 | Stage-0 null calibration with screens | | not yet run | | |
+| S0G2 | Stage-0 known answer | | not yet run | | |
+| S0G3 | Stage-0 rival and placebo | | not yet run | | |
+| S0G4 | Stage-0 eval-call reduction | | not yet run | | |
+| S0G5 | Stage-0 end-to-end held-out gain | | not yet run | | |
+| S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ## False accepts under the null
 

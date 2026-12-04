@@ -236,9 +236,10 @@ def test_c77_c79_require_all_fails_on_missing_arms(work: Path) -> None:
     assert run(work, "--check").returncode == 0
     r = run(work, "--check", "--require-all")
     doc = json.loads(r.stdout)
-    # every pre-registered arm, v0.1.0 and v0.2 (U1 of design-gate check 2)
+    # every pre-registered arm, v0.1.0, v0.2 and v0.3 (U1 of design-gate check 2)
     assert r.returncode == 1 and doc["missing"] == ["N0", "K1", "S1", "R1", "R2", "H1", "N0v2", "K1v2", "S1v2", "G2",
-                                                    "CF2", "R2v2", "H1v2"]
+                                                    "CF2", "R2v2", "H1v2", "AC", "S0G1", "S0G2", "S0G3", "S0G4",
+                                                    "S0G5", "S0G8"]
     assert "N0" in r.stderr
     # The passing side runs in `make verify` on the repo once every pre-registered arm has a results file.
 

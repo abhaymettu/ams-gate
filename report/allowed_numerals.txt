@@ -30,3 +30,10 @@ v0.1.0 | release version label
 v0.2 | release version label
 v0.1 | release version label
 Llama-3.1-8B-Instruct (Q4_K_M) | local model fixed for R2v2 (results/logs/R2v2/pilot_tasks.json)
+v0.3.0 | release version label
+v0.3 | release version label
+Stage-0 | stage name (DESIGN-V03)
+Stage 0 | stage name (DESIGN-V03), also Stage 0a and Stage 0b
+jev-1.14.0 | pinned TypeSafe model id
+(exit 16) | CLI exit code for SCREENED, fixed in code
+v030-stage-0-prescreen | anchor of the v0.3.0 evidence heading

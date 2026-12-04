@@ -54,7 +54,7 @@ if v.verdict == "ACCEPT":
     best_score += v.stored_gain  # incumbent score plus the fresh gain, corrected for stopping early
 ```
 
-Python 3.10+, numpy only, MIT.
+Python 3.10+, numpy only unless you opt into Stage 0, MIT.
 
 ## Hand this repo to your agent
 
@@ -113,6 +113,42 @@ ones, futility stops for null edits, and a parent-score cache. Each arm below wa
 | H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
 
 Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
+
+## v0.3: Stage-0 prescreen
+
+v0.3 adds an optional screen in front of the gate that drops junk edits before they cost eval calls. It reads the
+edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
+kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
+
+- **Stage 0a, `--prescreen lint`.** Local rules for no-op edits, comment-only rewrites, pasted expected answers and
+  off-task appends. Nothing leaves the machine.
+- **Stage 0b, `--prescreen jev`.** Asks TypeSafe's Jev (`jev-1.14.0`) whether the edit is junk, only with
+  `--allow-egress typesafe` on that run and `TYPESAFE_API_KEY` set. Every failure passes the edit to the gate.
+- **Shadow, then enforce.** `--prescreen-mode shadow` (the default) only logs what the screen would drop.
+  `enforce` drops under a frozen lock, sends a share of drops through the gate anyway, and turns the screen off when
+  those audited drops keep winning.
+
+```sh
+ams-gate run --eval-cmd '...' --cases confirm.txt --parent v1 --child v2 \
+  --prescreen lint --prescreen-mode enforce --candidate-text v2.py --parent-text v1.py
+```
+
+With `jev`, the edit, its parent, the task brief and the expected answers leave your machine. TypeSafe states it
+does not train on requests; anything beyond that is TypeSafe's policy. The secret scrubber is a floor, not a
+guarantee.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | (not yet run) | (not yet run) |
+| S0G1 | null calibration with screens | (not yet run) | (not yet run) |
+| S0G2 | known answer | (not yet run) | (not yet run) |
+| S0G3 | rival and placebo | (not yet run) | (not yet run) |
+| S0G4 | eval-call reduction | (not yet run) | (not yet run) |
+| S0G5 | end-to-end held-out gain | (not yet run) | (not yet run) |
+| S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
+
+Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits
 

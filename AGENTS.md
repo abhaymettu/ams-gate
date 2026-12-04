@@ -13,13 +13,14 @@ skip to the block at the end, which is the text `ams-gate init` writes.
 | `ams_gate/counterfactual/` | flip-one-fact probe, placebo flip, `discriminate()`, the checkout reference domain |
 | `ams_gate/integrations/` | GEPA, Harness² and hill-climb hooks; each changes only the host's accept step |
 | `ams_gate/install/` | `doctor`, `init`, `verify`, `uninstall`, and the entry-file text below |
-| `ams_gate/prescreen/` | optional Stage-0 drop-only prescreen, local lint and frozen lock |
+| `ams_gate/prescreen/` | optional Stage-0 drop-only prescreen: local lint (0a), the Jev client (0b) with scrubber, answer store, spend cap and circuit, the frozen lock, the audit kill switch |
 | `ams_gate/golden/` | golden vectors that `ams-gate selftest` runs |
 | `bench/` | `STATEMENT.md` (v0.2 pre-registration, frozen; `STATEMENT-v0.1.md` for v0.1.0) and one module per arm: N0 K1 S1 CF1 R1 R2 H1, v0.2 N0v2 K1v2 S1v2 G2 CF2 R2v2 H1v2; `parity.py` replays logged arms on the current tree |
+| `bench/STATEMENT-V03.md`, `bench/ac/`, `bench/g1.py`, `bench/s0.py`, `bench/g8.py` | v0.3 pre-registration (frozen); the agent-code loop AC (units, labels, planted junk, shadow, freeze, enforce, margin); arms S0G1, S0G2 to S0G5, S0G8 |
 | `results/` | `<ARM>.json` per arm, plus raw logs; the only source of reported numbers |
 | `report/` | `render.py` (README, docs/BENCHMARKS.md, site/writeup.md from `templates/`) and `figures.py` (docs/assets) |
 | `tests/` | unit, invariant and composition tests; claim IDs (`C25`) map to `.design-gate/CLAIMS.lock.md` |
-| `DESIGN.md`, `DESIGN-V02.md`, `KERNEL/` | v0.1 design, v0.2 design (auto mode), contracts (S1 to S8), invariants (I1 to I9) |
+| `DESIGN.md`, `DESIGN-V02.md`, `DESIGN-V03.md`, `KERNEL/` | v0.1 design, v0.2 design (auto mode), v0.3 design (Stage-0 prescreen, I10 to I14), contracts (S1 to S8), invariants (I1 to I9) |
 
 ## Commands
 
@@ -60,6 +61,13 @@ the LLM arms call a live model and are not part of `make verify`.
 - **The cache is EXACT-only and in contract.** Parent scores are reused only on the EXACT route, from the parent's
   own stream, in hooked loops with one-bit feedback and rotation on ACCEPT (DESIGN-V02 section 6, I7).
 - **Integrations touch only the accept step,** and unpatching restores the host exactly (I5).
+- **Stage 0 only drops, and fails open.** A screen reads `PreScreenInput` alone, never rows, cache or ledger (I10);
+  it returns PASS or DROP, never an accept signal (I12); every error, timeout, missing key or missing egress flag is
+  PASS with a status (I13). With `--prescreen none` the gate is byte-identical to v0.2.0 (G0).
+- **Egress is per invocation.** Stage 0b sends text only with `--allow-egress typesafe` (or `allow_egress=` in
+  Python); never add an environment-variable opt-in. `TYPESAFE_API_KEY` is read from the environment and never
+  written to `.ams-gate/`, a verdict, a ledger or a log.
+- **CI makes no network call.** Jev answers replay from the store in `tests/fixtures/jev/` and `results/logs/AC/`.
 
 ## Edit boundaries
 

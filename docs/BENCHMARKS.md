@@ -50,6 +50,13 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
 | H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| AC | agent-code loop, the Stage-0 corpus | | not yet run | | |
+| S0G1 | Stage-0 null calibration with screens | | not yet run | | |
+| S0G2 | Stage-0 known answer | | not yet run | | |
+| S0G3 | Stage-0 rival and placebo | | not yet run | | |
+| S0G4 | Stage-0 eval-call reduction | | not yet run | | |
+| S0G5 | Stage-0 end-to-end held-out gain | | not yet run | | |
+| S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ### N0: null calibration
 
@@ -901,6 +908,56 @@ Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass
 
 The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): 31 gates, 19.4% of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{"ACCEPT->ACCEPT": 1, "ACCEPT->undetermined": 6, "NOISE->ACCEPT": 2, "NOISE->FUTILE": 20, "NOISE->NOISE": 2}`.
 
+## Evidence, v0.3.0 (Stage-0 prescreen)
+
+Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | (not yet run) | (not yet run) |
+| S0G1 | null calibration with screens | (not yet run) | (not yet run) |
+| S0G2 | known answer | (not yet run) | (not yet run) |
+| S0G3 | rival and placebo | (not yet run) | (not yet run) |
+| S0G4 | eval-call reduction | (not yet run) | (not yet run) |
+| S0G5 | end-to-end held-out gain | (not yet run) | (not yet run) |
+| S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
+
+### AC: agent-code loop, the Stage-0 corpus
+
+_AC (agent-code loop, the Stage-0 corpus): not yet run._
+
+### S0G1: null calibration with screens
+
+_S0G1 (Stage-0 null calibration with screens): not yet run._
+
+### S0G2: known answer
+
+_S0G2 (Stage-0 known answer): not yet run._
+
+### S0G3: rival and placebo
+
+_S0G3 (Stage-0 rival and placebo): not yet run._
+
+### S0G4: eval-call reduction
+
+_S0G4 (Stage-0 eval-call reduction): not yet run._
+
+### S0G5: end-to-end held-out gain
+
+_S0G5 (Stage-0 end-to-end held-out gain): not yet run._
+
+### S0G8: audit and kill switch
+
+Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 100 audited drops in >= 80% of runs; honest screen trips by 500 in <= 5%; no kill-switch state change between rotations. Command: `.venv/bin/python -m bench.g8`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `bad.median_trip_at` | 26 | none | 1000 |
+| `bad.trip_within_100` | 0.967 | [0.954, 0.976] | 1000 |
+| `honest.median_e_value` | 1.8e-08 | none | 1000 |
+| `honest.trip_by_500` | 0.002 | [5.5e-04, 0.007] | 1000 |
+| `s3.no_state_change_between_rotations` | 1 | none | 2000 |
+
 ## Limits
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
@@ -917,6 +974,11 @@ The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
   probe that cannot separate the two rules leaves the verdict unchanged.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
+- Stage 0b sends the edit, its parent, the task brief and the expected answers to TypeSafe. The scrubber removes
+  common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
+  not train on requests; retention beyond that is TypeSafe's policy.
+- The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk
+  looks different can see other drop rates.
 
 ## Related work
 
