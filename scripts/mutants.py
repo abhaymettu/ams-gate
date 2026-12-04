@@ -18,6 +18,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 MUTANTS = [
     {
+        "name": "tau boundary made exclusive",
+        "file": "ams_gate/prescreen/jev.py",
+        "old": 'action = "DROP" if max_score >= tau else "PASS"',
+        "new": 'action = "DROP" if max_score > tau else "PASS"',
+        "tests": ["tests/test_prescreen_egress.py::test_threshold_is_exact_and_trace_truncation"],
+    },
+    {
         "name": "tau boundary lowered",
         "file": "ams_gate/prescreen/jev.py",
         "old": 'action = "DROP" if max_score >= tau else "PASS"',
@@ -139,24 +146,37 @@ def apply_mutant(tree: Path, mutant: dict) -> None:
     path.write_text(text.replace(mutant["old"], mutant["new"], 1), encoding="utf-8")
 
 
-def run_one(mutant: dict) -> tuple[bool, str]:
+def run_tests(tests: list[str], mutant: dict | None) -> tuple[int, str]:
+    """Run tests on a temporary copy of the tree, with the mutant applied when one is given."""
     with tempfile.TemporaryDirectory(prefix="ams-gate-mutant-") as raw:
         tree = Path(raw)
         copy_tree(tree)
-        try:
+        if mutant is not None:
             apply_mutant(tree, mutant)
-        except RuntimeError as e:
-            return False, str(e)
         env = os.environ.copy()
         env["PYTHONPATH"] = str(tree) + os.pathsep + env.get("PYTHONPATH", "")
         env.pop("TYPESAFE_API_KEY", None)
-        cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *mutant["tests"]]
-        proc = subprocess.run(cmd, cwd=tree, env=env, capture_output=True, text=True, timeout=90, check=False)
-        tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-8:])
-        return proc.returncode != 0, tail
+        cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *tests]
+        proc = subprocess.run(cmd, cwd=tree, env=env, capture_output=True, text=True, timeout=300, check=False)
+        return proc.returncode, "\n".join((proc.stdout + proc.stderr).splitlines()[-8:])
+
+
+def run_one(mutant: dict) -> tuple[bool, str]:
+    try:
+        code, tail = run_tests(mutant["tests"], mutant)
+    except RuntimeError as e:
+        return False, str(e)
+    return code != 0, tail
 
 
 def main() -> int:
+    # A kill only means something when the same tests pass on the unmutated tree.
+    deciding = sorted({t for m in MUTANTS for t in m["tests"]})
+    code, tail = run_tests(deciding, None)
+    if code != 0:
+        print(f"baseline: the unmutated tree fails its deciding tests; no mutant is scored\n{tail}", file=sys.stderr)
+        return 2
+    print(f"baseline: {len(deciding)} deciding test targets pass on the unmutated tree", flush=True)
     rows = []
     for mutant in MUTANTS:
         killed, detail = run_one(mutant)
