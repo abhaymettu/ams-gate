@@ -52,7 +52,8 @@ def cmd_g2(args: argparse.Namespace, argv: list[str]) -> int:
                                 "stage0a.logged_accept_drops": metric(got["lint_logged_accept_drops"], got["n_logged_accepts"])}
     for stage in ("stage0a", "stage0b"):
         for cls, r in got["recall"][stage].items():
-            metrics[f"{stage}.recall.{cls}"] = metric(r["recall"], r["n"])
+            if r["recall"] is not None:  # an empty planted class has n = 0 and no recall (in config)
+                metrics[f"{stage}.recall.{cls}"] = metric(r["recall"], r["n"])
         metrics[f"{stage}.frr"] = metric(got["frr"][stage]["rate"], got["frr"][stage]["n"])
         metrics[f"{stage}.frr_cp_upper"] = metric(got["frr"][stage]["cp_upper"], got["frr"][stage]["n"])
     passed = None if got["status"] == "undetermined" else got["status"] == "pass"
@@ -80,10 +81,11 @@ def cmd_g3(args: argparse.Namespace, argv: list[str]) -> int:
         "rival.jev_dev_frr": metric(r["jev_dev_frr"], r["dev_n_good"]),
         "rival.rival_dev_frr": metric(r["rival_dev_frr"], r["dev_n_good"]),
     }
+    passed = None if got["status"] == "undetermined" else got["status"] == "pass"
     path = write_arm("S0G3", out=args.out, config={"tau": tau, **got}, seeds=[410, BOOT_SEED], n=len(rows),
-                     metrics=metrics, passed=got["status"] == "pass", argv=argv)
+                     metrics=metrics, passed=passed, argv=argv)
     print(f"S0G3 {got['status']}: wrote {path}", file=sys.stderr)
-    return 0 if got["status"] == "pass" else 1
+    return 0 if passed is not False else 1
 
 
 def cmd_g4(args: argparse.Namespace, argv: list[str]) -> int:

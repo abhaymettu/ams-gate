@@ -181,6 +181,13 @@ def _metric_rate(drop: int, n: int) -> dict[str, float | int]:
             "cp_upper": float(cp_upper(drop, n)) if n else 1.0}
 
 
+def _all3(*values: bool | None) -> bool | None:
+    """Three-valued AND: False if any is False, else None if any is None, else True."""
+    if any(v is False for v in values):
+        return False
+    return None if any(v is None for v in values) else True
+
+
 def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
     held = [r for r in rows if r["split"] == "heldout"]
     stage_recall: dict[str, dict[str, Any]] = {"stage0a": {}, "stage0b": {}}
@@ -188,32 +195,62 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
     for cls in classes:
         planted = [r for r in held if planted_class(r) == cls]
         for stage in ("stage0a", "stage0b"):
-            drops = sum(1 for r in planted if lint_drop(r["shadow"]) if stage == "stage0a")
-            if stage == "stage0b":
+            if stage == "stage0a":
+                drops = sum(1 for r in planted if lint_drop(r["shadow"]))
+            else:
                 drops = sum(1 for r in planted if jev_drop(r["shadow"], tau))
-            stage_recall[stage][cls] = {"recall": drops / len(planted) if planted else 0.0,
+            # An empty class has no recall: it reports n = 0 and leaves its stage undetermined, never recall 0.
+            stage_recall[stage][cls] = {"recall": drops / len(planted) if planted else None,
                                         "drops": int(drops), "n": len(planted)}
     good = [r for r in held if r["source"] == "loop" and r["heldout_label"] == "good"]
     accepts = [r for r in held if r["source"] == "loop" and (r.get("verdict") or {}).get("verdict") == "ACCEPT"]
     frr = {}
     for stage in ("stage0a", "stage0b"):
-        drops = sum(1 for r in good if lint_drop(r["shadow"]) if stage == "stage0a")
-        if stage == "stage0b":
+        if stage == "stage0a":
+            drops = sum(1 for r in good if lint_drop(r["shadow"]))
+        else:
             drops = sum(1 for r in good if jev_drop(r["shadow"], tau))
         frr[stage] = _metric_rate(drops, len(good))
     lint_good_drops = sum(1 for r in good if lint_drop(r["shadow"]))
     lint_accept_drops = sum(1 for r in accepts if lint_drop(r["shadow"]))
-    recall_ok = all(stage_recall["stage0a"][c]["recall"] >= 0.90 for c in ("noop", "paste_answers"))
-    recall_ok = recall_ok and all(stage_recall["stage0b"][c]["recall"] >= 0.90 for c in classes)
+    claims = {"stage0a": ("noop", "paste_answers"), "stage0b": classes}
+
+    def recall_claims(stage: str) -> bool | None:
+        return _all3(*(None if r is None else r >= 0.90
+                       for r in (stage_recall[stage][c]["recall"] for c in claims[stage])))
+
+    floor = len(good) >= 29
+    checks_by_stage: dict[str, dict[str, bool | None]] = {
+        "stage0a": {"recall_claims": recall_claims("stage0a"),
+                    "frr_cp_upper_le_0.10": frr["stage0a"]["cp_upper"] <= 0.10,
+                    "zero_good_drops": lint_good_drops == 0,
+                    "zero_logged_accept_drops": lint_accept_drops == 0,
+                    "n_good_floor": floor},
+        "stage0b": {"recall_claims": recall_claims("stage0b"),
+                    "frr_cp_upper_le_0.10": frr["stage0b"]["cp_upper"] <= 0.10,
+                    "n_good_floor": floor},
+    }
+
+    def stage_status(checks: dict[str, bool | None]) -> str:
+        # The statement: below n_good = 29 the arm reports undetermined (the per-stage checks still show any
+        # missed bar). An empty claimed planted class also leaves its stage undetermined.
+        if not floor:
+            return "undetermined"
+        got = _all3(*checks.values())
+        return "fail" if got is False else ("pass" if got else "undetermined")
+
+    status_by_stage = {stage: stage_status(c) for stage, c in checks_by_stage.items()}
+    statuses = set(status_by_stage.values())
+    status = "fail" if "fail" in statuses else ("undetermined" if "undetermined" in statuses else "pass")
     checks = {
-        "recall_claims": recall_ok,
+        "recall_claims": _all3(checks_by_stage["stage0a"]["recall_claims"], checks_by_stage["stage0b"]["recall_claims"]),
         "frr_cp_upper_le_0.10": (frr["stage0a"]["cp_upper"] <= 0.10 and frr["stage0b"]["cp_upper"] <= 0.10),
         "stage0a_zero_good_drops": lint_good_drops == 0,
         "stage0a_zero_logged_accept_drops": lint_accept_drops == 0,
-        "n_good_floor": len(good) >= 29,
+        "n_good_floor": floor,
     }
-    status = "undetermined" if len(good) < 29 else ("pass" if all(checks.values()) else "fail")
-    return {"status": status, "checks": checks, "recall": stage_recall, "frr": frr,
+    return {"status": status, "status_by_stage": status_by_stage, "checks": checks, "checks_by_stage": checks_by_stage,
+            "recall": stage_recall, "frr": frr,
             "n_good": len(good), "lint_good_drops": int(lint_good_drops),
             "lint_logged_accept_drops": int(lint_accept_drops), "n_logged_accepts": len(accepts)}
 
@@ -260,8 +297,13 @@ def compute_g3(rows: list[dict[str, Any]], tau: float, *, boot: int = BOOT_RESAM
             continue
         vals.append(float(np.mean(jev_flags[jidx]) - np.mean(rival_drop[jidx])))
     lower = float(np.percentile(vals, 5.0)) if vals else 0.0
-    checks = {"fisher_placebo": fisher_p <= 0.05, "rival_recall_difference_positive": lower > 0.0}
-    return {"status": "pass" if all(checks.values()) else "fail", "checks": checks,
+    checks = {"fisher_placebo": fisher_p <= 0.05, "rival_recall_difference_positive": lower > 0.0,
+              "rival_fit_has_dev_good": model["dev_n_good"] > 0, "heldout_has_good_and_junk": bool(good and junk)}
+    # Without dev good edits the rival's operating point cannot be matched to Jev's dev FRR (its threshold would
+    # sit above every score and Jev would win by default), and without both held-out classes neither test exists.
+    determined = checks["rival_fit_has_dev_good"] and checks["heldout_has_good_and_junk"]
+    status = ("pass" if all(checks.values()) else "fail") if determined else "undetermined"
+    return {"status": status, "checks": checks,
             "fisher": {"p": fisher_p, "good_drops": gd, "good_n": len(good), "junk_drops": jd, "junk_n": len(junk)},
             "rival": {**model, "jev_junk_recall": jev_recall, "rival_junk_recall": rival_recall,
                       "recall_difference": diff, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)}}

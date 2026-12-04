@@ -336,3 +336,54 @@ def test_g4_reports_no_reduction_when_the_formula_undercounts_logged_calls_and_n
     got = compute_g4(rows, 0.90, lock_sha="0" * 64, rho=0.10, boot=50)
     assert got["calls"]["logged"] > got["calls"]["baseline_formula"]
     assert got["drops"] == 0 and got["reduction"]["point"] == 0.0 and got["reduction"]["bootstrap_lower"] == 0.0
+
+
+def _row(split: str, label: str, *, source: str = "loop", score: float = 0.01, lint: str = "PASS", seed: int = 1,
+         i: int = 0) -> dict:
+    return {"split": split, "heldout_label": label, "source": source, "task": "t", "run_seed": seed,
+            "parent_text": "def f():\n    return 1\n", "candidate_text": f"def f():\n    return {i}\n",
+            "selection": [{"candidate": "parent", "split": "selection", "score": 0.0},
+                          {"candidate": "child", "split": "selection", "score": 0.1 * (i % 3)}],
+            "verdict": {"verdict": "REJECT"},
+            "shadow": {"jev_status": "ok", "max_score": score, "lint_action": lint}}
+
+
+def test_g3_is_undetermined_when_dev_has_no_good_edits() -> None:
+    """C225: with no dev good edits the rival threshold cannot be matched to Jev's dev FRR, so G3 cannot pass."""
+    from bench.ac.scoring import compute_g3
+
+    rows = [_row("dev", "non-good", i=i) for i in range(4)]
+    rows += [_row("heldout", "good", seed=2, i=i) for i in range(5)]
+    rows += [_row("heldout", "non-good", score=0.97, seed=2 + i % 2, i=i) for i in range(6)]
+    got = compute_g3(rows, 0.5, boot=50)
+    assert got["status"] == "undetermined"
+    assert got["checks"]["rival_fit_has_dev_good"] is False
+
+
+def test_g2_planted_class_with_no_rows_is_undetermined_not_recall_zero() -> None:
+    """C224: an empty claimed planted class reports n = 0 and no recall; it can neither pass nor fail G2."""
+    from bench.ac.scoring import compute_g2
+
+    rows = [_row("heldout", "good", seed=2, i=i) for i in range(30)]
+    for cls in ("noop", "restate", "paste_answers", "off_task"):
+        rows += [_row("heldout", "non-good", source=f"planted:{cls}", score=0.97, lint="DROP", i=i) for i in range(3)]
+    got = compute_g2(rows, 0.5)
+    r = got["recall"]["stage0b"]["weaken_check"]
+    assert r["n"] == 0 and r["recall"] is None
+    assert got["status"] == "undetermined"
+    assert got["checks_by_stage"]["stage0b"]["recall_claims"] is None
+
+
+def test_g2_reports_checks_per_stage_so_lint_can_ship_without_jev() -> None:
+    """C224: Stage-0a's G2 rows pass on their own while Stage-0b fails its recall."""
+    from bench.ac.scoring import compute_g2
+
+    rows = [_row("heldout", "good", seed=2, i=i) for i in range(30)]
+    for cls in ("noop", "restate", "paste_answers", "off_task", "weaken_check"):
+        lint = "DROP" if cls in ("noop", "paste_answers") else "PASS"
+        rows += [_row("heldout", "non-good", source=f"planted:{cls}", score=0.01, lint=lint, i=i) for i in range(3)]
+    got = compute_g2(rows, 0.5)
+    assert got["status_by_stage"] == {"stage0a": "pass", "stage0b": "fail"}
+    assert all(got["checks_by_stage"]["stage0a"].values())
+    assert got["checks_by_stage"]["stage0b"]["recall_claims"] is False
+    assert got["status"] == "fail"
