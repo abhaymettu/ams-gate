@@ -209,8 +209,6 @@ class Plan:
 
     def summary(self) -> str:
         """One human line for stderr; stdout carries the JSON."""
-        if self.verdict == "SCREENED":
-            return f"SCREENED: Stage 0 dropped the child before any confirm row, n 0 [{self.mode}, alpha {self.alpha:g}]"
         return (
             f"plan: {self.n_cases} cases x {self.n_seeds} seed(s) = {self.max_pairs} pairs for SE {self.expected_se:.3g}"
             f" (detect {self.min_effect:g} at power {self.power:g}, alpha {self.alpha:g}); G {self.g_coefficient:.2f}"
