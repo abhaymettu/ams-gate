@@ -129,7 +129,8 @@ ams-gate run --eval-cmd '...' --cases confirm.txt --parent v1 --child v2 \
 
 With `jev`, the edit or its diff, its parent, the task brief and the selection traces leave your machine. TypeSafe states it
 does not train on requests; anything beyond that is TypeSafe's policy. The secret scrubber is a floor, not a
-guarantee.
+guarantee. Globs in `.ams-gate/prescreen.deny` withhold whole files; with a deny list, `jev` sends only a diff and
+never whole-file text, and an edit it cannot check against the list passes unscreened.
 
 | arm | tests | result | sub-checks |
 |---|---|---|---|

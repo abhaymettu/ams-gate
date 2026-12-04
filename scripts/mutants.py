@@ -125,8 +125,8 @@ MUTANTS = [
     {
         "name": "traces not truncated",
         "file": "ams_gate/prescreen/jev.py",
-        "old": "traces.append(clean(str(trace)[:TRACE_CHARS]))",
-        "new": "traces.append(clean(str(trace)))",
+        "old": "traces.append(cleaned[:TRACE_CHARS])",
+        "new": "traces.append(cleaned)",
         "tests": ["tests/test_prescreen_egress.py::test_threshold_is_exact_and_trace_truncation"],
     },
 ]
