@@ -1,4 +1,9 @@
-"""Shared bench helpers. Owner: lead. Every arm writes results/<ARM>.json through write_result (CONTRACTS S7)."""
+"""Shared bench helpers. Owner: lead. Every arm writes results/<ARM>.json through write_result (CONTRACTS S7).
+
+v0.1 arm files are hashed against `bench/STATEMENT-v0.1.md` (byte-identical to v0.1.0's statement). v0.2 arm files
+also carry `code_tree` and `dirty: false` (DESIGN-V02 13) and are hashed against `bench/STATEMENT.md`; a v0.2 arm
+refuses to write from a dirty tree.
+"""
 
 from __future__ import annotations
 
@@ -10,14 +15,37 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ams_gate import parity
+
 ROOT = Path(__file__).resolve().parent.parent
 STATEMENT = ROOT / "bench" / "STATEMENT.md"
+STATEMENT_V01 = ROOT / "bench" / "STATEMENT-v0.1.md"
 RESULTS = ROOT / "results"
-ARMS = ("N0", "K1", "S1", "CF1", "R1", "R2", "H1")
+ARMS_V01 = ("N0", "K1", "S1", "CF1", "R1", "R2", "H1")
+SIM_ARMS_V02 = ("N0v2", "K1v2", "S1v2", "G2", "H1v2")  # rerun on the exit tree: code_tree must match (J1)
+LIVE_ARMS_V02 = ("CF2", "R2v2")  # replayed from their logs: 0 changed, 0 undetermined (J2)
+ARMS_V02 = (*SIM_ARMS_V02, *LIVE_ARMS_V02)
+ARMS = (*ARMS_V01, *ARMS_V02)
 
 
 def statement_sha256() -> str:
+    """Hash of the current statement (v0.2)."""
     return hashlib.sha256(STATEMENT.read_bytes()).hexdigest()
+
+
+def is_v02(doc: dict) -> bool:
+    """A v0.2 results file is told apart by its parity fields; v0.1.0 files have none."""
+    return "code_tree" in doc
+
+
+def expected_statement_sha(doc: dict) -> str:
+    """The statement a results file must match: STATEMENT.md for v0.2 files, STATEMENT-v0.1.md for v0.1 files."""
+    return hashlib.sha256((STATEMENT if is_v02(doc) else STATEMENT_V01).read_bytes()).hexdigest()
+
+
+def require_clean() -> None:
+    """Call before a v0.2 arm spends anything: refuses uncommitted changes under ams_gate/ and bench/."""
+    parity.require_clean(ROOT)
 
 
 def git_commit() -> str:
@@ -46,12 +74,16 @@ def rate_metric(k: int, n: int) -> dict:
 
 
 def write_result(arm: str, *, config: dict[str, Any], seeds: list[int], n: int, metrics: dict[str, dict],
-                 pass_bar: str, passed: bool | None, logs: str | None = None, command: str | None = None) -> Path:
+                 pass_bar: str, passed: bool | None, logs: str | None = None, command: str | None = None,
+                 allow_dirty: bool = False) -> Path:
+    """`allow_dirty` is for dry runs to a scratch directory: the file records `dirty: true` and fails parity."""
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm}")
+    v02 = parity.stamp(ROOT, STATEMENT, allow_dirty=allow_dirty) if arm in ARMS_V02 else {}
     doc = {
         "arm": arm,
-        "statement_sha256": statement_sha256(),
+        "statement_sha256": hashlib.sha256(STATEMENT_V01.read_bytes()).hexdigest(),
+        **v02,
         "git_commit": git_commit(),
         "command": command or " ".join([Path(sys.executable).name, *sys.argv]),
         "config": config,

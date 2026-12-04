@@ -3,7 +3,7 @@ and stray numerals.
 
 Claims: C25 C26 (README and writeup byte-for-byte from results), C27 (results are the sole number source),
 C28 (a changed result changes the render; no result number without provenance), C79 (render and --check
-semantics), C80 (the AMS figure is never claimed as checked), C96 (docs/BENCHMARKS.md from results), C97 (figures
+semantics), C80 (the AMS figure is never claimed as checked), C150 (docs/BENCHMARKS.md from results), C151 (figures
 from results, stamped).
 """
 
@@ -78,7 +78,7 @@ def test_c79_missing_arms_render_as_not_yet_run(work: Path) -> None:
         assert f"_{arm} (" in text and "not yet run" in text
 
 
-def test_c25_c26_c96_c28_result_numbers_flow_through_and_stale_output_fails_check(work: Path) -> None:
+def test_c25_c26_c150_c28_result_numbers_flow_through_and_stale_output_fails_check(work: Path) -> None:
     write_result(work, CF1)
     assert run(work).returncode == 0
     text = outputs(work)
@@ -178,10 +178,29 @@ def test_c79_numeral_scan_catches_decimals_exponents_italics_and_unscoped_ints(w
 def test_c28_stale_statement_hash_fails_check(work: Path) -> None:
     (work / "bench").mkdir()
     (work / "bench" / "STATEMENT.md").write_text("frozen\n", encoding="utf-8")
+    (work / "bench" / "STATEMENT-v0.1.md").write_text("frozen v0.1\n", encoding="utf-8")
     write_result(work, CF1)  # statement_sha256 is "0" * 64, not the hash of this statement
     r = run(work)
     assert r.returncode == 1 and json.loads(r.stdout)["stale"] == ["CF1"]
     assert run(work, "--check").returncode == 1
+
+
+# Claims: C141
+def test_c141_v01_files_match_the_v01_statement_v02_files_the_current_one(work: Path) -> None:
+    import hashlib
+
+    (work / "bench").mkdir()
+    (work / "bench" / "STATEMENT.md").write_text("v0.2 statement\n", encoding="utf-8")
+    (work / "bench" / "STATEMENT-v0.1.md").write_text("v0.1 statement\n", encoding="utf-8")
+    v01 = hashlib.sha256(b"v0.1 statement\n").hexdigest()
+    v02 = hashlib.sha256(b"v0.2 statement\n").hexdigest()
+    write_result(work, {**CF1, "statement_sha256": v01})
+    assert json.loads(run(work).stdout)["stale"] == []
+    tree = {"code_tree": {"ams_gate": "a" * 40, "bench": "b" * 40}, "dirty": False}
+    write_result(work, {**CF1, **tree, "statement_sha256": v01})  # a v0.2 file under the v0.1 statement
+    assert json.loads(run(work).stdout)["stale"] == ["CF1"]
+    write_result(work, {**CF1, **tree, "statement_sha256": v02})
+    assert json.loads(run(work).stdout)["stale"] == []
 
 
 @pytest.mark.parametrize("bad", [
@@ -217,12 +236,15 @@ def test_c77_c79_require_all_fails_on_missing_arms(work: Path) -> None:
     assert run(work, "--check").returncode == 0
     r = run(work, "--check", "--require-all")
     doc = json.loads(r.stdout)
-    assert r.returncode == 1 and doc["missing"] == ["N0", "K1", "S1", "R1", "R2", "H1"]
+    # every pre-registered arm, v0.1.0 and v0.2 (U1 of design-gate check 2)
+    assert r.returncode == 1 and doc["missing"] == ["N0", "K1", "S1", "R1", "R2", "H1", "N0v2", "K1v2", "S1v2", "G2",
+                                                    "CF2", "R2v2", "H1v2"]
     assert "N0" in r.stderr
     # The passing side runs in `make verify` on the repo once every pre-registered arm has a results file.
 
 
-def test_c97_c28_figures_change_with_results_and_carry_their_numbers() -> None:
+# Claims: C151, C28
+def test_c151_c28_figures_change_with_results_and_carry_their_numbers() -> None:
     """A figure's source is built from results/*.json: its numbers appear in it and a changed result changes it."""
     from report import figures
 
@@ -239,7 +261,8 @@ def test_c97_c28_figures_change_with_results_and_carry_their_numbers() -> None:
     assert after["architecture-light.png"] == before["architecture-light.png"]
 
 
-def test_c97_figure_stamp_round_trips_and_mismatch_is_drift(tmp_path: Path, monkeypatch) -> None:
+# Claims: C151
+def test_c151_figure_stamp_round_trips_and_mismatch_is_drift(tmp_path: Path, monkeypatch) -> None:
     from report import figures
 
     png = (ROOT / "docs" / "assets" / "architecture-light.png").read_bytes()

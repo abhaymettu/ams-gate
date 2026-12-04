@@ -148,3 +148,84 @@ class QuotaWatch:
     def stop(self) -> None:
         self._stop.set()
         self.check(self._executor)
+
+
+class LocalExecutor:
+    """A local model behind an OpenAI-compatible `llama-server` (STATEMENT Common): POST {url}/v1/chat/completions,
+    temperature 0.7, the replicate label passed as the sampling seed. The GGUF's sha256 is recorded; a `<think>`
+    block a reasoning model prints before its answer is dropped from the scored output. Starts no server."""
+
+    TEMPERATURE = 0.7
+
+    def __init__(self, url: str, *, gguf: Path | None = None, gguf_sha256: str | None = None,
+                 max_in_flight: int = MAX_IN_FLIGHT, timeout_s: float = 600.0) -> None:
+        if (gguf is None) == (gguf_sha256 is None):
+            raise ValueError("give exactly one of gguf (a local file to hash) or gguf_sha256")
+        self.url = url.rstrip("/")
+        self.gguf_sha256 = gguf_sha256 or file_sha256(Path(gguf))  # type: ignore[arg-type]
+        self.timeout_s = timeout_s
+        self._slots = threading.BoundedSemaphore(max_in_flight)
+        self._lock = threading.Lock()
+        self.calls = 0
+        self.busy_s = 0.0
+        self.t0 = time.time()
+
+    def request(self, text: str, seed: int) -> dict:
+        return {"messages": [{"role": "user", "content": text}], "temperature": self.TEMPERATURE, "seed": int(seed)}
+
+    def _once(self, text: str, seed: int) -> str:
+        import urllib.error
+        import urllib.request
+
+        body = json.dumps(self.request(text, seed)).encode("utf-8")
+        req = urllib.request.Request(f"{self.url}/v1/chat/completions", data=body,
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                doc = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            raise ExecutorError(f"local model: {e}") from None
+        try:
+            out = doc["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            raise ExecutorError(f"local model: unexpected reply {str(doc)[-300:]}") from None
+        if not isinstance(out, str):
+            raise ExecutorError("local model: content is not text")
+        return strip_think(out)
+
+    def complete(self, text: str, seed: int = 0) -> tuple[str, float, int]:
+        """(output, seconds, attempts); retries with backoff, then raises ExecutorError."""
+        out, attempt = "", 0
+        with self._slots:
+            start = time.time()
+            for attempt, wait in enumerate((*RETRY_WAIT_S, None), start=1):
+                try:
+                    out = self._once(text, seed)
+                    break
+                except ExecutorError as e:
+                    if wait is None:
+                        raise ExecutorError(f"failed after {attempt} attempts: {e}") from e
+                    time.sleep(wait)
+            secs = time.time() - start
+        with self._lock:
+            self.calls += 1
+            self.busy_s += secs
+        return out, secs, attempt
+
+    def throughput(self) -> float:
+        return self.calls / max(1e-9, (time.time() - self.t0) / 60)
+
+
+_THINK = re.compile(r"^\s*<think>.*?</think>\s*", re.DOTALL)
+
+
+def strip_think(text: str) -> str:
+    return _THINK.sub("", text, count=1)
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()

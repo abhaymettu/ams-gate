@@ -46,14 +46,19 @@ def test_c38_defaults_match_contract():
         "seeds": None,
         "records": None,
         "selection": (),
-        "mode": "sequential",
+        "mode": "auto",
         "alpha": 0.05,
+        "alpha_f": 0.20,
         "min_gain": 0.0,
         "max_pairs": 200,
         "batch": 10,
         "min_pairs": 20,
         "prior": None,
         "plan": None,
+        "bounds": None,
+        "outcome": None,
+        "min_effect": None,
+        "cache": False,
     }
     for k, v in want.items():
         assert sig.parameters[k].default == v, k
@@ -74,28 +79,28 @@ def test_c39_c41_c2_validation_errors():
     with pytest.raises(ValueError):
         gate(records=conf, mode="bogus", max_pairs=25)
     with pytest.raises(ValueError):
-        gate()
+        gate(mode="sequential")
     with pytest.raises(ValueError):
-        gate(fn, cases=None)
+        gate(fn, cases=None, mode="sequential")
     with pytest.raises(ValueError):
-        gate(fn, cases=["a", "a"])
+        gate(fn, cases=["a", "a"], mode="sequential")
     with pytest.raises(ValueError):
-        gate(fn, cases=["a"], seeds=[1, 1])
+        gate(fn, cases=["a"], seeds=[1, 1], mode="sequential")
     with pytest.raises(ValueError):  # finite schedule shorter than min_pairs
-        gate(fn, cases=["a", "b"], seeds=[1, 2, 3])
+        gate(fn, cases=["a", "b"], seeds=[1, 2, 3], mode="sequential")
     with pytest.raises(ValueError):  # C41
-        gate(fn, cases=[f"c{i}" for i in range(30)], seeds=[7, 8], selection=pairs([0.1], seed=8, split="selection"))
+        gate(fn, cases=[f"c{i}" for i in range(30)], seeds=[7, 8], selection=pairs([0.1], seed=8, split="selection"), mode="sequential")
     clash = pairs([0.3], seed=100, split="selection", cases=["c0"])
     with pytest.raises(ValueError):  # C2
-        gate(records=clash + conf, max_pairs=25)
+        gate(records=clash + conf, max_pairs=25, mode="sequential")
     with pytest.raises(ValueError):  # unpaired confirm record
-        gate(records=conf + [EvalRecord("parent", "zz", 100, "confirm", 0.1)], max_pairs=25)
+        gate(records=conf + [EvalRecord("parent", "zz", 100, "confirm", 0.1)], max_pairs=25, mode="sequential")
     with pytest.raises(ValueError):  # duplicate confirm record
-        gate(records=conf + conf[:1], max_pairs=25)
+        gate(records=conf + conf[:1], max_pairs=25, mode="sequential")
     bad_priors: list[Any] = [(0.0,), (0.0, -1.0), (math.nan, 0.1)]
     for bad in bad_priors:
         with pytest.raises(ValueError):
-            gate(records=conf, max_pairs=25, prior=bad)
+            gate(records=conf, max_pairs=25, prior=bad, mode="sequential")
 
 
 def test_c43_offline_reads_confirm_in_order_ignores_other_splits():
@@ -145,7 +150,7 @@ def test_c49_sequential_radius_formula():
     hand = math.sqrt(2 * (t * r2 + 1) / (t * t * r2) * math.log(math.sqrt(t * r2 + 1) / (2 * alpha)))
     assert cs_radius_factor(t, alpha, t_star) == pytest.approx(hand, rel=1e-12)
     d = alternating(40, 0.01, 0.1)
-    v = gate(records=pairs(d), max_pairs=200, min_pairs=40)
+    v = gate(records=pairs(d), max_pairs=200, min_pairs=40, mode="sequential")
     sd = float(np.std(d, ddof=1))  # CR1 with no repeats
     # DESIGN 2.5: the z boundary sqrt(t) * hand is mapped to Student-t with C - 1 = 39 df at the same tail probability
     k = math.sqrt(t) * hand
@@ -208,7 +213,7 @@ def test_c50_sequential_looks_every_batch_from_min_pairs(monkeypatch):
         return real(d, case_idx, **kw)
 
     monkeypatch.setitem(BOUNDS, "sequential", spy)
-    gate(records=pairs(alternating(97, 0.0, 0.1)), max_pairs=97, min_pairs=25, batch=10)
+    gate(records=pairs(alternating(97, 0.0, 0.1)), max_pairs=97, min_pairs=25, batch=10, mode="sequential")
     assert looks == [25, 35, 45, 55, 65, 75, 85, 95, 97]
     looks.clear()
     calls = []
@@ -217,7 +222,7 @@ def test_c50_sequential_looks_every_batch_from_min_pairs(monkeypatch):
         calls.append(cand)
         return (0.7 + 0.01 * (int(case[1:]) % 3)) if cand == "child" else 0.5  # spread keeps se > 0 (C93)
 
-    v = gate(evaluate, cases=[f"q{i}" for i in range(50)], max_pairs=200, min_pairs=20, batch=10)
+    v = gate(evaluate, cases=[f"q{i}" for i in range(50)], max_pairs=200, min_pairs=20, batch=10, mode="sequential")
     assert looks == [20] and v.n == 20 and v.evals == 40 == len(calls)  # stops at the first decision
 
 
@@ -246,15 +251,15 @@ def test_c3_selection_seeds_of_any_candidate_block_caller_seeds():
     # Claims: C3
     sel = [EvalRecord("rival", "a", 3, "selection", 0.1)]
     with pytest.raises(ValueError):
-        gate(lambda c, k, s: 0.0, cases=["a", "b"], seeds=[3, 4], selection=sel, max_pairs=4, min_pairs=2)
+        gate(lambda c, k, s: 0.0, cases=["a", "b"], seeds=[3, 4], selection=sel, max_pairs=4, min_pairs=2, mode="sequential")
 
 
 def test_c44_c1_selection_gain_reported_never_decides():
     # Claims: C44, C1
     conf = pairs(alternating(60, 0.0, 0.1), seed=100)
     sel = pairs([0.5] * 20, seed=0, split="selection")
-    base = gate(records=conf, max_pairs=60)
-    with_sel = gate(records=sel + conf, max_pairs=60)
+    base = gate(records=conf, max_pairs=60, mode="sequential")
+    with_sel = gate(records=sel + conf, max_pairs=60, mode="sequential")
     assert base.selection_gain is None and with_sel.selection_gain == pytest.approx(0.5)
     for k in ("verdict", "n", "paired_gain", "se", "ci_low", "ci_high", "reliability", "shrunk_gain", "stop_reason"):
         assert getattr(base, k) == getattr(with_sel, k), k
@@ -284,7 +289,7 @@ def test_c53_c54_c11_c10_shrinkage_sources_and_precedence():
     from ams_gate.contracts import Plan, VarianceComponents
 
     vc = VarianceComponents(p=0.01, c=0.0, s_c=0.0, pc=0.02, ps_c_e=0.03)
-    pl = Plan(vc, 2, 4, 2, 0.1, 0.05, 0.8, 10, 1, 0.1, 0.5, 10, 30)
+    pl = Plan(vc, 2, 4, 2, 0.1, 0.05, 0.8, 10, 1, 0.1, 0.5, 10)
     recs = pairs(alternating(40, 0.05, 0.1))
     self_v = gate(records=recs, mode="fixed", max_pairs=40)
     plan_v = gate(records=recs, mode="fixed", max_pairs=40, plan=pl)
@@ -371,6 +376,9 @@ def test_c33_core_imports_no_scipy():
 
 
 def run_cli(*args):
+    """v0.1 CLI checks: `run` without --mode means the v0.1 sequential mode here (the CLI default is now auto)."""
+    if args and args[0] == "run" and "--mode" not in args and len(args) > 1:
+        args = ("run", "--mode", "sequential", *args[1:])
     return subprocess.run([sys.executable, "-m", "ams_gate.cli", *args], capture_output=True, text=True, check=False)
 
 
@@ -468,7 +476,7 @@ def test_c39_offline_non_finite_score_raises(split, bad):
     target = conf if split == "confirm" else sel
     target[1] = EvalRecord(target[1].candidate, target[1].case, target[1].seed, target[1].split, bad)
     with pytest.raises(ValueError):
-        gate(records=sel + conf, max_pairs=30)
+        gate(records=sel + conf, max_pairs=30, mode="sequential")
 
 
 # Claims: C91. Neon plain #2 (P3-fix round): one case gave clustered_se 0, and the gate false-accepted about half the time.
@@ -477,19 +485,19 @@ def test_gate_refuses_fewer_than_two_distinct_cases_single_case_se():
 
     assert clustered_se(np.array([0.1, 0.2, 0.3]), np.array([0, 0, 0])) == math.inf  # undefined, never 0 or NaN
     with pytest.raises(ValueError, match="2 distinct cases"):
-        gate(lambda c, k, s: float(c == "child") * 0.1, cases=["only"], max_pairs=40)
+        gate(lambda c, k, s: float(c == "child") * 0.1, cases=["only"], max_pairs=40, mode="sequential")
     one_case = pairs([0.1] * 30, seed=0, cases=["only"] * 30)
     one_case = [EvalRecord(r.candidate, r.case, i // 2, r.split, r.score) for i, r in enumerate(one_case)]
     with pytest.raises(ValueError, match="2 distinct cases"):
-        gate(records=one_case, max_pairs=30)
+        gate(records=one_case, max_pairs=30, mode="sequential")
     # the first look must span 2 cases even when later records add more (file order decides offline looks)
     late = one_case + pairs([0.1] * 10, seed=0, cases=[f"o{i}" for i in range(10)])
     with pytest.raises(ValueError, match="2 distinct cases"):
-        gate(records=late, max_pairs=40)
+        gate(records=late, max_pairs=40, mode="sequential")
     # negative control: two cases pass the check
     two = pairs([0.1, 0.2] * 15, seed=0, cases=["a", "b"] * 15)
     two = [EvalRecord(r.candidate, r.case, i // 4, r.split, r.score) for i, r in enumerate(two)]
-    assert gate(records=two, max_pairs=30).n >= 20
+    assert gate(records=two, max_pairs=30, mode="sequential").n >= 20
 
 
 def test_c46_c51_few_cases_cr1_and_cluster_df():
@@ -617,9 +625,9 @@ def test_c16_cluster_critical_finite_past_normal_underflow(k):
 
 def test_c16_gate_with_large_max_pairs_finite_bound_and_decides_with_many_cases():
     # Claims: C16. max_pairs 100000 puts k near 60 at early looks, where 0.5 * erfc underflowed and the gate raised.
-    v = gate(records=pairs(alternating(40, 1.0, 0.01)), max_pairs=100000, min_pairs=20)
+    v = gate(records=pairs(alternating(40, 1.0, 0.01)), max_pairs=100000, min_pairs=20, mode="sequential")
     assert math.isfinite(v.ci_low) and math.isfinite(v.ci_high)  # 19 df at z ~ 60: finite, very wide, no decision
-    v = gate(records=pairs(alternating(2000, 1.0, 0.01)), max_pairs=100000, min_pairs=400, batch=400)
+    v = gate(records=pairs(alternating(2000, 1.0, 0.01)), max_pairs=100000, min_pairs=400, batch=400, mode="sequential")
     assert v.verdict == "ACCEPT" and v.n == 400  # many cases: the t mapping tends to z and a large gain decides
 
 
@@ -647,3 +655,13 @@ def test_c93_committed_results_are_standard_json():
         for line in p.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 json.loads(line, parse_constant=refuse)
+
+
+def test_c51_fixed_mode_horizon_is_the_fresh_pairs_available():
+    # Claims: C51, C149. Fewer fresh pairs than max_pairs: the fixed horizon is the count available, set before any score.
+    from ams_gate.contracts import EvalRecord
+
+    recs = [EvalRecord(cand, f"c{i}", 0, "confirm", float(i % 5) / 5 + (0.1 if cand == "child" else 0.0))
+            for i in range(40) for cand in ("parent", "child")]
+    v = gate(records=recs, mode="fixed", max_pairs=200)
+    assert v.n == 40

@@ -328,7 +328,7 @@ def _patch_ams_gate(scorer: Scorer, confirm: list[Example]):
         verdict_log.write(arm=arm, run=run, label=text, label_offset=offset.get(run or 0, 0), verdict=v.to_dict())
         log(f"R2 {arm} run {run} {text}: {v.summary()}")
 
-    hook.patch(evaluate=evaluate, confirm=confirm, on_verdict=on_verdict, max_pairs=CONFIRM_MAX_PAIRS)
+    hook.patch(evaluate=evaluate, confirm=confirm, on_verdict=on_verdict, max_pairs=CONFIRM_MAX_PAIRS, mode="sequential")
     return hook
 
 

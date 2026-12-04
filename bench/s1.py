@@ -58,7 +58,7 @@ def run_one(task: tuple[int, int, str, int]) -> dict[str, float]:
             continue
         if arm == "ams-gate":
             d = delta + NOISE_SD * confirm_rng.standard_normal(CONFIRM_PAIRS)
-            v = gate_arrays(zero, d)
+            v = gate_arrays(zero, d, mode="sequential")
             evals += v.evals
             gates += 1
             if v.verdict != "ACCEPT":
