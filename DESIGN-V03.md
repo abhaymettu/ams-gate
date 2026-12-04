@@ -112,9 +112,11 @@ Stage 2  counterfactual flip probe on ACCEPT         ACCEPT | UNDISCRIMINATED
 3.1 Stage-0a, deterministic, run first whenever `--prescreen` is not `none`:
 
 - `noop`: child text equals parent text after Unicode NFKC, whitespace collapse and case fold; or the diff is empty
-  after the same normalization. For `kind = "code"` the comparison is the Python token stream after NFKC, without
-  comments and blank-line tokens, with case and indentation kept (a case change or a re-indented statement changes
-  behaviour); text that does not tokenize compares line by line with trailing space and blank lines removed.
+  after the same normalization. For `kind = "code"` (lint-3) the comparison is the Python AST, which drops comments
+  and layout but keeps string literals exactly, case and nesting (a case change of a free name or a re-indented
+  statement changes behaviour), with each function's local names renamed to their first-occurrence index, so a
+  consistent rename of locals is a noop and a rename that captures another name is not. Text that does not parse as
+  Python, or holds no statement, compares by its exact lines with trailing space and blank lines removed.
 - `answer_leak`: the child contains a string from `case_targets` that the parent does not, where the string has at
   least 8 characters, at least one non-digit character, and matches on token boundaries (not inside a longer word or
   number). **Case ids are never matched** (referee S4: GEPA names selection cases by bare integers, so any numbered list
@@ -208,7 +210,9 @@ tripping at `E >= 1/0.05`. A fixed-sample CP bound looked at after every audited
 at `d = eps_drop = 0.10` it trips in 12.4% of runs by 40 audited drops and 26.7% by 500; at `eps_drop = 0.05` an honest
 EXACT screen trips 7.0% by 40). On trip the screen reverts to shadow for the rest of the run, at the next stream
 rotation (I10), and says so (`disabled:shadow_revert`). A gate with no cached parent stream (cache off, a non-EXACT
-route, the v0.1 modes) is its own epoch: its audited outcome folds as soon as its verdict is final. Audited edits count toward the eval spend in G4.
+route, the v0.1 modes, the `Gate` step API) is its own epoch: its audited outcome folds as soon as its verdict is
+final. An audited outcome is always recorded in the kill-switch state the screen itself reads (the screen's
+`state_dir`), whatever directory the gate call names. Audited edits count toward the eval spend in G4.
 **What the switch is and is not.** At `rho = 0.10`, 40 audited drops need about 400 drops; R2 had 31 gates a run. The
 switch is a slow backstop for long loops. The protection that carries the claim is the shadow stage and G2.
 
@@ -226,7 +230,9 @@ switch is a slow backstop for long loops. The protection that carries the claim 
    `--prescreen-mode enforce`): Stage-0 runs, logs, drops nothing; every edit goes to
    the gate. This gives the exact false-drop count on logs with no extra evals. Stage-0b enforce
    (`--prescreen jev --prescreen-mode enforce`) is not selectable until the lock records a shadow run with `n_good >= 29` held-out-confirmed good edits (raw gate ACCEPTs include false ACCEPTs and
-   do not count). Target `n_good >= 59`: zero false drops then bounds FRR at 0.050, one at 0.078, two at 0.103.
+   do not count; a good edit Jev never answered (any status but `ok`) was not screened and does not count either, nor
+   does it enter Stage-0b's FRR or G3's good-edit drop rate, while unanswered non-good edits stay as junk Jev
+   missed). Target `n_good >= 59`: zero false drops then bounds FRR at 0.050, one at 0.078, two at 0.103.
    Stage-0a enforce needs no per-user shadow run: it has no fitted threshold, its evidence is G2's Stage-0a rows (zero
    confirmed-good drops, zero logged-ACCEPT drops), and its drops are audited under I14 like Stage-0b's.
 4. **Freeze.** `tau`, `eps_drop` and `rho` are chosen on dev, then locked (I11) before the held-out arms run.
@@ -244,10 +250,14 @@ switch is a slow backstop for long loops. The protection that carries the claim 
   not sent), and selection traces truncated to 2,000 characters each; plus the frozen questions. `--no-traces` sends no
   traces. Never sent: confirm rows, cached parent rows, eval commands, environment. Absolute paths inside the repo are
   made repo-relative; absolute paths outside it become `<path>`. `.ams-gate/prescreen.deny` globs withhold whole files
-  from `diff` and `candidate_text` sources; they do not clean secrets inside text, which is the scrubber's job.
-- The scrubber runs first. Patterns: key-like assignments, JSON fields named token, secret, password or key; prefixes
+  from the diff; they do not clean secrets inside text, which is the scrubber's job. With a deny list, fail closed:
+  only a diff is sent, never parent or candidate whole-file text, and a diff with any hunk whose file cannot be named
+  (git-quoted path, no header, empty names) sends nothing (PASS, reason `deny_unverifiable`).
+- The scrubber runs first. Patterns: key-like assignments and JSON fields whose name has a part (split at `.`, `_`,
+  `-` and camelCase humps) that is token, secret, password, passwd, pwd, auth, credential(s) or key, or runs such words
+  together (apikey, accesskey); `Authorization: Token|Key` headers; prefixes
   `sk-`, `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `AKIA`, `ASIA`, `AIza`, `xoxb-`, `xoxp-`, `hf_`, `npm_`,
-  `pypi-`; JWTs; PEM blocks; `Bearer` and `Basic` auth headers; credentialed URIs (`scheme://user:pass@host`); home
+  `pypi-`, `xoxa-`, `xoxr-`, `xoxs-`; JWTs; PEM blocks; `Bearer` and `Basic` auth headers; credentialed URIs (`scheme://user:pass@host`); home
   paths. A scrub hit that cannot be removed cleanly makes the edit PASS (nothing sent). The scrubber is a floor, not a
   guarantee, and the README says so.
 - Transport: the TypeSafe URL is fixed in code, redirects are off (a 30x must not carry the Bearer header), the key is

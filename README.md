@@ -120,8 +120,8 @@ v0.3 adds an optional screen in front of the gate that drops junk edits before t
 edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
 kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
 
-- **Stage 0a, `--prescreen lint`.** Local rules for no-op edits (for code: the same tokens once comments are set
-  aside) and pasted expected answers. Nothing leaves the machine.
+- **Stage 0a, `--prescreen lint`.** Local rules for no-op edits (for Python: the same syntax tree once comments,
+  layout and a consistent renaming of locals are set aside) and pasted expected answers. Nothing leaves the machine.
 - **Stage 0b, `--prescreen jev`.** Asks TypeSafe's Jev (`jev-1.14.0`) whether the edit is junk, only with
   `--allow-egress typesafe` on that run and `TYPESAFE_API_KEY` set. Every failure passes the edit to the gate.
 - **Shadow, then enforce.** `--prescreen-mode shadow` (the default) only logs what the screen would drop.
