@@ -42,7 +42,8 @@ def is_v02(doc: dict) -> bool:
 
 def expected_statement_sha(doc: dict) -> str:
     """The statement a results file must match: STATEMENT.md for v0.2 files, STATEMENT-v0.1.md for v0.1 files."""
-    return hashlib.sha256((STATEMENT if is_v02(doc) else STATEMENT_V01).read_bytes()).hexdigest()
+    statement = STATEMENT_V03 if doc.get("arm") in ARMS_V03 else STATEMENT if is_v02(doc) else STATEMENT_V01
+    return hashlib.sha256(statement.read_bytes()).hexdigest()
 
 
 def require_clean() -> None:
