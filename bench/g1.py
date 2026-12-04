@@ -724,7 +724,7 @@ def main(argv: list[str] | None = None) -> int:
     failed = [k for k, v in r["checks"].items() if not v]
     print(f"G1 {'PASS' if passed else 'FAIL'}: {len(r['checks']) - len(failed)} of {len(r['checks'])} checks"
           + (f"; failed {failed}" if failed else "") + f"; {elapsed:.1f}s; wrote {path}", file=sys.stderr)
-    return 0
+    return 0 if passed else 1
 
 
 if __name__ == "__main__":

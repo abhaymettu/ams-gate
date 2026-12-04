@@ -39,7 +39,7 @@ sims:
 
 # v0.3 simulation arms, from a clean tree of the exit commit
 sims-v03:
-	heavy-slot run -- $(PY) -m bench.g1
+	-heavy-slot run -- $(PY) -m bench.g1  # reported whatever it shows (STATEMENT-V03 ship rule)
 	$(PY) -m bench.g8
 
 verify: venv lint test selftest mutants numbers parity
