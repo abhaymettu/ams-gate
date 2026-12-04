@@ -112,56 +112,55 @@ def read_deny_globs(state_dir: str | Path) -> list[str]:
     return [ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")]
 
 
-def _header_paths(line: str) -> list[str]:
-    """Paths named by a unified-diff file header line, without the a/ and b/ prefixes."""
+def _header_paths(line: str) -> list[str] | None:
+    """Paths named by a unified-diff file header line, without a/, b/ or ./ prefixes. None when the line is a file
+    header whose path cannot be read (git-quoted, empty); [] for /dev/null and for lines that are not headers."""
     if line.startswith("diff --git "):
         parts = line.split()
-        return [p[2:] for p in parts[2:4] if p.startswith(("a/", "b/"))]
+        if len(parts) != 4 or any(p.startswith('"') for p in parts[2:]):
+            return None
+        return [_strip_prefix(p) for p in parts[2:4]]
     if line.startswith(("--- ", "+++ ")):
-        path = line[4:].strip().split("\t", 1)[0]
-        if path.startswith(("a/", "b/")):
-            path = path[2:]
-        return [] if path == "/dev/null" else [path]
+        raw = line[4:].rstrip("\r\n").split("\t", 1)[0].strip()
+        raw = re.sub(r"\s+\((?:revision \d+|working copy|nonexistent)\)$", "", raw)
+        if not raw or raw.startswith('"'):
+            return None
+        return [] if raw == "/dev/null" else [_strip_prefix(raw)]
     return []
 
 
-def _denied(line: str, patterns: list[str]) -> bool:
-    return any(fnmatch.fnmatch(path, pat) for pat in patterns for path in _header_paths(line))
+def _strip_prefix(path: str) -> str:
+    for prefix in ("a/", "b/", "./"):
+        if path.startswith(prefix):
+            return path[len(prefix):]
+    return path
 
 
-def filter_diff(diff: str, patterns: list[str]) -> str:
-    """Withhold whole files whose diff headers match a deny glob. Text outside file sections is kept."""
+def filter_diff(diff: str, patterns: list[str]) -> str | None:
+    """Withhold whole files whose diff headers match a deny glob. Fail closed: None (send nothing) when any hunk
+    sits outside a file section whose path can be read, so a denied file can never pass unrecognised."""
     if not diff or not patterns:
         return diff
     lines = diff.splitlines(keepends=True)
-    sections: list[list[str]] = []
-    current: list[str] = []
-    for line in lines:
-        if line.startswith("diff --git ") and current:
-            sections.append(current)
-            current = [line]
+    git_style = any(line.startswith("diff --git ") for line in lines)
+    sections: list[list[str]] = [[]]
+    for index, line in enumerate(lines):
+        if git_style:
+            starts = line.startswith("diff --git ")
         else:
-            current.append(line)
-    if current:
-        sections.append(current)
-    if any(x and x[0].startswith("diff --git ") for x in sections):
-        file_sections = sections
-    else:
-        file_sections = []
-        current = []
-        for index, line in enumerate(lines):
-            starts_file = line.startswith("--- ") and index + 1 < len(lines) and lines[index + 1].startswith("+++ ")
-            if starts_file and current:
-                file_sections.append(current)
-                current = [line]
-            else:
-                current.append(line)
-        if current:
-            file_sections.append(current)
+            starts = line.startswith("--- ") and index + 1 < len(lines) and lines[index + 1].startswith("+++ ")
+        if starts and sections[-1]:
+            sections.append([line])
+        else:
+            sections[-1].append(line)
     kept: list[str] = []
-    for section in file_sections:
+    for section in sections:
         headers = [ln for ln in section if ln.startswith(("diff --git ", "--- ", "+++ "))]
-        deny = any(_denied(ln, patterns) for ln in headers)
-        if not deny:
-            kept.extend(section)
+        paths = [_header_paths(ln) for ln in headers]
+        has_hunk = any(ln.startswith("@@") for ln in section)
+        if any(p is None for p in paths) or (has_hunk and not any(p for p in paths)):
+            return None
+        if any(fnmatch.fnmatch(path, pat) for p in paths for path in (p or []) for pat in patterns):
+            continue
+        kept.extend(section)
     return "".join(kept)

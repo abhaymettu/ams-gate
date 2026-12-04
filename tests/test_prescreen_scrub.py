@@ -165,3 +165,39 @@ def test_camel_case_and_unseparated_secret_names_are_redacted_and_ordinary_names
     for clean in ("monkey = banana_split", "author = 'Ada Lovelace'", "for key, value in d.items():",
                   "keyboard_layout = 'dvorak'"):
         assert not has_hit(clean), clean
+
+
+def test_deny_list_blocks_diffs_whose_files_cannot_be_named(tmp_path, monkeypatch):
+    """C212: with a deny list, a hunk whose file cannot be read (git-quoted path, no header, difflib's empty names)
+    sends nothing; readable headers, svn revision suffixes and ./ prefixes are still filtered by glob."""
+    import json
+
+    from ams_gate.prescreen.jev import prepare_request
+    from ams_gate.prescreen.lock import lock_document
+    from ams_gate.prescreen.types import PreScreenInput
+
+    (tmp_path / "prescreen.deny").write_text("secrets/*\n*.env\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    canary = "CANARY_denied_file_line"
+    hunk = f"@@ -1 +1 @@\n-old\n+{canary}\n"
+    blocked = (
+        '--- "a/secrets/caf\\303\\251.env"\n+++ "b/secrets/caf\\303\\251.env"\n' + hunk,
+        'diff --git "a/secrets/caf\\303\\251.env" "b/secrets/caf\\303\\251.env"\n' + hunk,
+        hunk,
+        "--- \n+++ \n" + hunk,
+    )
+    filtered = (
+        "Index: secrets/prod.env\n--- secrets/prod.env (revision 4)\n+++ secrets/prod.env (working copy)\n" + hunk,
+        "diff --git ./secrets/prod.env ./secrets/prod.env\n--- ./secrets/prod.env\n+++ ./secrets/prod.env\n" + hunk,
+        "diff --git a/secrets/prod.env b/secrets/prod.env\n--- a/secrets/prod.env\n+++ b/secrets/prod.env\n" + hunk,
+    )
+    doc = lock_document("jev", "shadow")
+    for diff in blocked:
+        req, _t, why = prepare_request(PreScreenInput(candidate_text="", parent_text="", diff=diff), doc, tmp_path)
+        assert req is None and why == "deny_unverifiable", diff
+    for diff in filtered:
+        req, _t, why = prepare_request(PreScreenInput(candidate_text="", parent_text="", diff=diff), doc, tmp_path)
+        assert canary not in json.dumps(req), diff
+    ok = "diff --git a/src/app.py b/src/app.py\n--- a/src/app.py\n+++ b/src/app.py\n" + hunk
+    req, _t, why = prepare_request(PreScreenInput(candidate_text="", parent_text="", diff=ok), doc, tmp_path)
+    assert why is None and canary in json.dumps(req)

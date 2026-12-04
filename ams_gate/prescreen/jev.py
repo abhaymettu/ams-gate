@@ -216,7 +216,8 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
     max_chars = int(lock_doc["max_chars"])
     deny_patterns = read_deny_globs(state_dir)
     diff = filter_diff(inp.diff, deny_patterns) if inp.diff is not None else None
-    if deny_patterns and ((diff is None) or bool(inp.parent_text)):
+    # with a deny list only a diff whose every file can be named is sent; whole-file text cannot be checked
+    if deny_patterns and (diff is None or bool(inp.parent_text)):
         return None, False, "deny_unverifiable"
     if len(inp.candidate_text) > max_chars or len(inp.parent_text) > max_chars or (
         diff is not None and len(diff) > max_chars
