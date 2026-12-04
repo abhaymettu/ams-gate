@@ -140,7 +140,7 @@ def test_changed_lock_config_writes_new_segment(tmp_path) -> None:
     assert s1 is not None
     base = tmp_path / "prescreen.lock.json"
     before = base.read_bytes()
-    s2 = make_screen("jev", state_dir=tmp_path, model_id="placeholder")
+    s2 = make_screen("jev", state_dir=tmp_path, tau=0.91)
     assert s2 is not None
     segments = sorted(tmp_path.glob("prescreen.lock.*.json"))
     assert segments and base.read_bytes() == before

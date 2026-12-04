@@ -1,0 +1,33 @@
+"""G8 arm: seeded smoke properties plus the committed full-run results bars."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from bench import common, g8
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_g8_one_run_is_seeded_and_rotation_only() -> None:
+    a = g8.one_run(g8.BAD_D, 3, g8.CELLS["bad"])
+    b = g8.one_run(g8.BAD_D, 3, g8.CELLS["bad"])
+    c = g8.one_run(g8.BAD_D, 4, g8.CELLS["bad"])
+    assert a == b != c and a["s3"] is True
+
+
+def test_g8_smoke_writes_v03_result(tmp_path: Path) -> None:
+    assert g8.main(["--smoke", "5", "--out", str(tmp_path)]) in (0, 1)
+    doc = json.loads((tmp_path / "G8.json").read_text(encoding="utf-8"))
+    assert doc["arm"] == "G8" and doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
+    assert {"code_tree", "dirty", "git_commit"} <= set(doc)
+
+
+def test_g8_committed_results_meet_preregistered_bars() -> None:
+    doc = json.loads((ROOT / "results" / "G8.json").read_text(encoding="utf-8"))
+    assert doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
+    assert doc["passed"] is True
+    assert doc["metrics"]["bad.trip_within_100"]["value"] >= 0.80
+    assert doc["metrics"]["honest.trip_by_500"]["value"] <= 0.05
+    assert doc["metrics"]["s3.no_state_change_between_rotations"]["value"] == 1.0
