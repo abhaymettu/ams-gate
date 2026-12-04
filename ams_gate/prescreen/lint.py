@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import ast
 import time
 import unicodedata
 
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 
-LINT_VERSION = "lint-2"
+LINT_VERSION = "lint-3"
 
 
 def _normal(text: str) -> str:
@@ -15,25 +16,80 @@ def _normal(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split()).casefold()
 
 
-def _code_tokens(text: str) -> tuple[tuple[int, str], ...] | str:
-    """A code edit's behaviour-bearing form: the Python token stream without comments and blank-line tokens, case and
-    indentation kept (whitespace and case can change what code does). Text that does not tokenize compares by its
-    lines with trailing space and blank lines removed."""
-    import io
-    import tokenize
+def _locals(fn: ast.AST) -> list[str]:
+    """A function's own local names in first-occurrence order: its arguments, then names it binds, without names
+    declared global or nonlocal and without anything bound inside a nested function or class."""
+    declared: set[str] = set()
+    found: list[str] = []
+    args = fn.args  # type: ignore[attr-defined]
+    for a in [*args.posonlyargs, *args.args, args.vararg, *args.kwonlyargs, args.kwarg]:
+        if a is not None and a.arg not in found:
+            found.append(a.arg)
+    stack = list(reversed(fn.body)) if isinstance(fn.body, list) else [fn.body]  # type: ignore[attr-defined]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            declared.update(node.names)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.id not in found:
+            found.append(node.id)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            if not isinstance(node, ast.Lambda) and node.name not in found:
+                found.append(node.name)
+            continue
+        stack.extend(reversed(list(ast.iter_child_nodes(node))))
+    return [n for n in found if n not in declared]
 
-    text = unicodedata.normalize("NFKC", text)
+
+def _canonical(tree: ast.AST) -> str:
+    """The AST with every function's locals renamed to their first-occurrence index, so a consistent rename of
+    locals compares equal while a rename that captures another name, or any other change, does not."""
+
+    def visit(node: ast.AST, env: dict[str, str]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            for d in getattr(node, "decorator_list", []):
+                visit(d, env)
+            for default in [*node.args.defaults, *[d for d in node.args.kw_defaults if d is not None]]:
+                visit(default, env)
+            inner = dict(env)
+            inner.update({name: f"_l{len(env)}_{i}" for i, name in enumerate(_locals(node))})
+            for a in [*node.args.posonlyargs, *node.args.args, node.args.vararg, *node.args.kwonlyargs,
+                      node.args.kwarg]:
+                if a is not None:
+                    a.arg = inner.get(a.arg, a.arg)
+                    a.annotation = None
+            body = node.body if isinstance(node.body, list) else [node.body]
+            for child in body:
+                visit(child, inner)
+            return
+        if isinstance(node, ast.Name):
+            node.id = env.get(node.id, node.id)
+        for child in ast.iter_child_nodes(node):
+            visit(child, env)
+
+    visit(tree, {})
+    return ast.dump(tree, annotate_fields=True, include_attributes=False)
+
+
+def _code_form(text: str) -> str:
+    """A code edit's behaviour-bearing form: the Python AST (comments, layout and blank lines gone; string literals,
+    case and nesting kept) with function locals canonically renamed. Text that does not parse as Python, or holds no
+    statement, compares by its exact lines with trailing space and blank lines removed."""
+    lines = "\n".join(line.rstrip() for line in text.splitlines() if line.strip())
     try:
-        toks = tokenize.generate_tokens(io.StringIO(text).readline)
-        return tuple((t.type, t.string) for t in toks
-                     if t.type not in (tokenize.COMMENT, tokenize.NL, tokenize.ENCODING, tokenize.ENDMARKER))
-    except (tokenize.TokenError, IndentationError, SyntaxError):
-        return "\n".join(line.rstrip() for line in text.splitlines() if line.strip())
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return "text:" + lines
+    if not tree.body:  # only comments or blank lines (a C #define reads so): there is no code to compare
+        return "text:" + lines
+    try:
+        return "ast:" + _canonical(tree)
+    except RecursionError:
+        return "text:" + lines
 
 
 def _noop(inp: PreScreenInput) -> bool:
     if inp.kind == "code":
-        return _code_tokens(inp.candidate_text) == _code_tokens(inp.parent_text)
+        return _code_form(inp.candidate_text) == _code_form(inp.parent_text)
     return _normal(inp.candidate_text) == _normal(inp.parent_text)
 
 

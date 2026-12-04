@@ -77,7 +77,7 @@ def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, 
     assert make_screen("none", state_dir=tmp_path) is None
     screen = make_screen("lint", mode="enforce", state_dir=tmp_path)
     assert screen is not None
-    assert LINT_VERSION == "lint-2"
+    assert LINT_VERSION == "lint-3"
     screen(PreScreenInput(candidate_text="child", parent_text="parent"))
     assert calls == []
 
@@ -131,3 +131,24 @@ def test_code_noop_keeps_case_and_indentation_and_ignores_comments() -> None:
     assert act(spaced, parent) == "DROP"
     assert act("def f(:\n  x\n", "def f(:\n  x   \n\n") == "DROP"  # untokenizable: line compare
     assert lint(PreScreenInput(candidate_text="Be Brief.", parent_text="be   brief.", kind="prompt")).action == "DROP"
+
+
+def test_code_noop_is_ast_equality_up_to_a_consistent_rename_of_locals() -> None:
+    """C169: a whitespace change plus a consistent rename of a function's locals (the planted noop class) is a noop;
+    a string literal's exact text, a changed global name, a rename that captures another name, and a changed
+    comment-like line in text that is not Python are real edits."""
+    from ams_gate.prescreen.lint import lint
+    from ams_gate.prescreen.types import PreScreenInput
+
+    def act(c, p):
+        return lint(PreScreenInput(candidate_text=c, parent_text=p, kind="code")).action
+
+    parent = "def f(xs):\n    total = 0\n    for x in xs:\n        total += x\n    return total\n"
+    renamed = "def f(xs):\n    Total = 0\n    for x in xs:\n        Total  +=  x\n    return Total\n"
+    assert act(renamed, parent) == "DROP"
+    assert act('def f():\n    return "..."\n', 'def f():\n    return "…"\n') == "PASS"
+    assert act('S = "m2"\n', 'S = "m²"\n') == "PASS"
+    assert act("def f(x):\n    return y\n", "def f(x):\n    return Y\n") == "PASS"  # free name, not a local
+    capture = "def f(x):\n    n = x\n    return n + y\n"
+    assert act("def f(x):\n    y = x\n    return y + y\n", capture) == "PASS"
+    assert act("#define LIMIT 20\n", "#define LIMIT 10\n") == "PASS"
