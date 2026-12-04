@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -72,6 +73,25 @@ def validate_base_url(url: str) -> str:
     return url
 
 
+MAX_BODY_BYTES = 1 << 20
+
+
+def _read_until(response: Any, deadline: float) -> bytes:
+    """Read the body in chunks against the call's wall clock: a socket timeout bounds one read, not a slow drip."""
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        if time.monotonic() > deadline:
+            raise JevTimeoutError("type safe request timed out")
+        chunk = response.read1(65536) if hasattr(response, "read1") else response.read(65536)
+        if not chunk:
+            return b"".join(chunks)
+        size += len(chunk)
+        if size > MAX_BODY_BYTES:
+            raise JevNetworkError("type safe response too large")
+        chunks.append(chunk)
+
+
 def _urllib_transport(url: str, body: bytes, key: str, timeout_s: float) -> tuple[int, Mapping[str, str], bytes]:
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirectHandler)
     req = urllib.request.Request(
@@ -80,11 +100,16 @@ def _urllib_transport(url: str, body: bytes, key: str, timeout_s: float) -> tupl
         method="POST",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
+    deadline = time.monotonic() + float(timeout_s)
     try:
         with opener.open(req, timeout=timeout_s) as response:
-            return int(response.status), response.headers, response.read()
+            return int(response.status), response.headers, _read_until(response, deadline)
     except RedirectBlocked:
         raise
+    except JevTimeoutError:
+        raise
+    except http.client.HTTPException:  # bad status line, truncated body: a network error the circuit counts
+        raise JevNetworkError("type safe request failed") from None
     except urllib.error.HTTPError as e:
         return int(e.code), e.headers, e.read()
     except TimeoutError:
