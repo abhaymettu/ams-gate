@@ -1,0 +1,67 @@
+{
+ "model": "llama-3.1-8b-instruct-q4_k_m",
+ "task": "formal_fallacies",
+ "arm": "naive",
+ "run": 1,
+ "heldout_gain": 0.004761904761904762,
+ "edits_kept": 4,
+ "gepa_metric_calls": 303,
+ "executor_calls": 1797,
+ "gate_calls": 0,
+ "cached_parent_calls": 0,
+ "verdicts": [],
+ "classes": [
+  {
+   "edit": 1,
+   "gain": 0.0761904761904762,
+   "se": 0.06111133517924738,
+   "class": "replicate"
+  },
+  {
+   "edit": 2,
+   "gain": -0.009523809523809525,
+   "se": 0.05074618209811695,
+   "class": "noise"
+  },
+  {
+   "edit": 3,
+   "gain": -0.014285714285714285,
+   "se": 0.03863064067755927,
+   "class": "noise"
+  },
+  {
+   "edit": 4,
+   "gain": -0.0761904761904762,
+   "se": 0.06720672507737513,
+   "class": "worse"
+  }
+ ],
+ "candidates": [
+  "2e4d7246b9f5",
+  "2339b78c2f47",
+  "2952c3b87b35",
+  "138cc9dadb9a",
+  "07af07355fb6"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   1
+  ],
+  [
+   1
+  ],
+  [
+   1
+  ]
+ ],
+ "wall_s": 9748.1,
+ "max_metric_calls": 300,
+ "test_cases": 70,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

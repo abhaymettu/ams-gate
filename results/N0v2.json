@@ -1,0 +1,1109 @@
+{
+ "arm": "N0v2",
+ "code_tree": {
+  "ams_gate": "d0a3b3c298a22d337dfcb057d29f51f42dc3702c",
+  "bench": "bff75973217441fbe00a64a557ecf96d6b40606d"
+ },
+ "command": "heavy-slot run -- .venv/bin/python -m bench.n0v2",
+ "config": {
+  "b2_true_delta": -0.024,
+  "bar": 0.05436,
+  "cache_cells": {
+   "L1": {
+    "gated": 10006,
+    "streams_or_runs": 1100
+   },
+   "L2": {
+    "gated": 10000,
+    "streams_or_runs": 250
+   },
+   "L3": {
+    "gated": 10008,
+    "streams_or_runs": 1096
+   }
+  },
+  "cells": [
+   "B1",
+   "B1-cold",
+   "B2",
+   "B3",
+   "U1",
+   "U2",
+   "U3",
+   "F1",
+   "K5",
+   "L1",
+   "L2",
+   "L3",
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "B1_mde",
+   "C1_mde",
+   "B1-cold_mde"
+  ],
+  "checks": {
+   "B1-cold.false_accept_le_bar": true,
+   "B1.false_accept_le_bar": true,
+   "B1_mde.false_futile_le_bar": true,
+   "B2.false_accept_le_bar": true,
+   "B3.false_accept_le_bar": true,
+   "C1.false_accept_le_bar": true,
+   "C1_mde.false_futile_le_bar": true,
+   "C2.false_accept_le_bar": true,
+   "F1.false_accept_le_bar": true,
+   "K5.false_futile_le_bar": true,
+   "L1.false_accept_per_gated_le_bar": true,
+   "L1.pr_accept_jge2_le_bar": true,
+   "L2.false_accept_per_gated_le_bar": true,
+   "L2.pr_accept_jge2_le_bar": true,
+   "L3.false_accept_per_gated_le_bar": true,
+   "L3.pr_accept_jge2_le_bar": true,
+   "U1.false_accept_le_bar": true,
+   "U2.false_accept_le_bar": true,
+   "U3.false_accept_le_bar": true
+  },
+  "discordance": {
+   "B1": 0.5,
+   "B2": 0.03,
+   "B3": 0.4,
+   "F1": 0.5,
+   "L1": 0.5,
+   "L2": 0.5,
+   "L3": 0.5
+  },
+  "futility_bar": 0.208,
+  "gates_per_cell": 10000,
+  "l": {
+   "horizon": 70,
+   "l2_parents": 4,
+   "l2_proposals": 40,
+   "pool": 200,
+   "siblings": 10
+  },
+  "max_pairs": 200,
+  "mde": {
+   "B1": 0.1282634735107422,
+   "B1-cold": null,
+   "B1-cold_mde": 0.1282634735107422,
+   "B1_mde": 0.1282634735107422,
+   "B2": null,
+   "B3": 0.11506423950195314,
+   "C1": 0.24864748605243858,
+   "C1_mde": 0.24864748605243858,
+   "C2": 0.17582032351266683,
+   "C3": 0.37998242883741384,
+   "C4": 0.37998242883741384,
+   "F1": 0.2165508270263672,
+   "K5": 0.37913708496093745,
+   "L1": 0.2165508270263672,
+   "L2": 0.2165508270263672,
+   "L3": 0.2165508270263672,
+   "U1": 0.0549986572265625,
+   "U2": 0.04213311767578125,
+   "U3": 0.04213311767578125
+  },
+  "mde_source": "planner MDE of the known law, planner seed 305 (EXACT pi_n; BET-FIXED and T make_plan)",
+  "rng": "numpy default_rng([301, cell_index, gate_index]), cell order as in cells",
+  "route": {
+   "B1": "EXACT",
+   "B1-cold": "EXACT",
+   "B1-cold_mde": "EXACT",
+   "B1_mde": "EXACT",
+   "B2": "EXACT",
+   "B3": "EXACT",
+   "C1": "T",
+   "C1_mde": "T",
+   "C2": "T",
+   "C3": "T",
+   "C4": "T",
+   "F1": "EXACT",
+   "K5": "BET-FIXED",
+   "L1": "EXACT",
+   "L2": "EXACT",
+   "L3": "EXACT",
+   "U1": "BET-FIXED",
+   "U2": "BET-FIXED",
+   "U3": "BET-FIXED"
+  },
+  "sd": {
+   "C1": 1.4142135623730951,
+   "C2": 1.0,
+   "C3": 2.1611974158950877,
+   "C4": 2.1611974158950877,
+   "K5": 0.6633249580710799,
+   "U1": 0.23328473740792172,
+   "U2": 0.1649572197684645,
+   "U3": 0.1649572197684645
+  },
+  "smoke": false
+ },
+ "dirty": false,
+ "git_commit": "9dce20f2288d73207308f967de9397c6c70cce62",
+ "logs": null,
+ "metrics": {
+  "B1-cold.false_accept_rate": {
+   "ci_high": 0.04443885986655398,
+   "ci_low": 0.03671411143577194,
+   "n": 10000,
+   "value": 0.0404
+  },
+  "B1-cold.futile_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B1-cold.mean_calls": {
+   "ci_high": 379.79324589937715,
+   "ci_low": 379.3911541006228,
+   "n": 10000,
+   "value": 379.5922
+  },
+  "B1-cold.mean_pairs": {
+   "ci_high": 189.89662294968858,
+   "ci_low": 189.6955770503114,
+   "n": 10000,
+   "value": 189.7961
+  },
+  "B1-cold.noise_rate": {
+   "ci_high": 0.9279673300340984,
+   "ci_low": 0.9175078841439833,
+   "n": 10000,
+   "value": 0.9229
+  },
+  "B1-cold.reject_rate": {
+   "ci_high": 0.04056669857014922,
+   "ci_low": 0.033189114320119714,
+   "n": 10000,
+   "value": 0.0367
+  },
+  "B1-cold_mde.accept_rate": {
+   "ci_high": 0.8087088855353626,
+   "ci_low": 0.7930599474454902,
+   "n": 10000,
+   "value": 0.801
+  },
+  "B1-cold_mde.futile_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B1-cold_mde.mean_calls": {
+   "ci_high": 383.07082264424474,
+   "ci_low": 382.5987773557552,
+   "n": 10000,
+   "value": 382.8348
+  },
+  "B1-cold_mde.mean_pairs": {
+   "ci_high": 191.53541132212237,
+   "ci_low": 191.2993886778776,
+   "n": 10000,
+   "value": 191.4174
+  },
+  "B1-cold_mde.noise_rate": {
+   "ci_high": 0.2069400525545098,
+   "ci_low": 0.19129111446463748,
+   "n": 10000,
+   "value": 0.199
+  },
+  "B1-cold_mde.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B1.false_accept_rate": {
+   "ci_high": 0.03836459828547208,
+   "ci_low": 0.031192827397953683,
+   "n": 10000,
+   "value": 0.0346
+  },
+  "B1.futile_rate": {
+   "ci_high": 0.7429650201642432,
+   "ci_low": 0.7256549613995836,
+   "n": 10000,
+   "value": 0.7344
+  },
+  "B1.mean_calls": {
+   "ci_high": 199.699486752555,
+   "ci_low": 194.019713247445,
+   "n": 10000,
+   "value": 196.8596
+  },
+  "B1.mean_pairs": {
+   "ci_high": 99.8497433762775,
+   "ci_low": 97.0098566237225,
+   "n": 10000,
+   "value": 98.4298
+  },
+  "B1.noise_rate": {
+   "ci_high": 0.23936306290357395,
+   "ci_low": 0.22284352821985004,
+   "n": 10000,
+   "value": 0.231
+  },
+  "B1.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B1_mde.accept_rate": {
+   "ci_high": 0.7405907281001393,
+   "ci_low": 0.7232310966558667,
+   "n": 10000,
+   "value": 0.732
+  },
+  "B1_mde.futile_rate": {
+   "ci_high": 0.13479332975114075,
+   "ci_low": 0.12169228823696845,
+   "n": 10000,
+   "value": 0.1281
+  },
+  "B1_mde.mean_calls": {
+   "ci_high": 344.4652879146646,
+   "ci_low": 340.1643120853354,
+   "n": 10000,
+   "value": 342.3148
+  },
+  "B1_mde.mean_pairs": {
+   "ci_high": 172.2326439573323,
+   "ci_low": 170.0821560426677,
+   "n": 10000,
+   "value": 171.1574
+  },
+  "B1_mde.noise_rate": {
+   "ci_high": 0.14683716543262215,
+   "ci_low": 0.1332393901939391,
+   "n": 10000,
+   "value": 0.1399
+  },
+  "B1_mde.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.false_accept_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.futile_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.mean_calls": {
+   "ci_high": 397.53609203516004,
+   "ci_low": 397.4247079648399,
+   "n": 10000,
+   "value": 397.4804
+  },
+  "B2.mean_pairs": {
+   "ci_high": 198.76804601758002,
+   "ci_low": 198.71235398241996,
+   "n": 10000,
+   "value": 198.7402
+  },
+  "B2.noise_rate": {
+   "ci_high": 0.5537430455313462,
+   "ci_low": 0.5342231626120343,
+   "n": 10000,
+   "value": 0.544
+  },
+  "B2.reject_rate": {
+   "ci_high": 0.46577683738796577,
+   "ci_low": 0.4462569544686537,
+   "n": 10000,
+   "value": 0.456
+  },
+  "B3.false_accept_rate": {
+   "ci_high": 0.03331743271942335,
+   "ci_low": 0.026643679348360923,
+   "n": 10000,
+   "value": 0.0298
+  },
+  "B3.futile_rate": {
+   "ci_high": 0.7467236452510865,
+   "ci_low": 0.729493417925123,
+   "n": 10000,
+   "value": 0.7382
+  },
+  "B3.mean_calls": {
+   "ci_high": 200.8365001043449,
+   "ci_low": 195.20229989565507,
+   "n": 10000,
+   "value": 198.0194
+  },
+  "B3.mean_pairs": {
+   "ci_high": 100.41825005217245,
+   "ci_low": 97.60114994782754,
+   "n": 10000,
+   "value": 99.0097
+  },
+  "B3.noise_rate": {
+   "ci_high": 0.24037514732421897,
+   "ci_low": 0.2238306758024637,
+   "n": 10000,
+   "value": 0.232
+  },
+  "B3.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C1.false_accept_rate": {
+   "ci_high": 0.05361494143042977,
+   "ci_low": 0.045131271500572244,
+   "n": 10000,
+   "value": 0.0492
+  },
+  "C1.futile_rate": {
+   "ci_high": 0.6905601827085994,
+   "ci_low": 0.6723004258828449,
+   "n": 10000,
+   "value": 0.6815
+  },
+  "C1.mean_calls": {
+   "ci_high": 280.41027731751143,
+   "ci_low": 276.03732268248854,
+   "n": 10000,
+   "value": 278.2238
+  },
+  "C1.mean_pairs": {
+   "ci_high": 140.20513865875571,
+   "ci_low": 138.01866134124427,
+   "n": 10000,
+   "value": 139.1119
+  },
+  "C1.noise_rate": {
+   "ci_high": 0.27808169437853003,
+   "ci_low": 0.2606954824697001,
+   "n": 10000,
+   "value": 0.2693
+  },
+  "C1.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C1_mde.accept_rate": {
+   "ci_high": 0.8024042912163212,
+   "ci_low": 0.7865694569436761,
+   "n": 10000,
+   "value": 0.7946
+  },
+  "C1_mde.futile_rate": {
+   "ci_high": 0.04161416261533149,
+   "ci_low": 0.034140882278196075,
+   "n": 10000,
+   "value": 0.0377
+  },
+  "C1_mde.mean_calls": {
+   "ci_high": 394.097710946292,
+   "ci_low": 392.619089053708,
+   "n": 10000,
+   "value": 393.3584
+  },
+  "C1_mde.mean_pairs": {
+   "ci_high": 197.048855473146,
+   "ci_low": 196.309544526854,
+   "n": 10000,
+   "value": 196.6792
+  },
+  "C1_mde.noise_rate": {
+   "ci_high": 0.17514972746377241,
+   "ci_low": 0.16050547785337924,
+   "n": 10000,
+   "value": 0.1677
+  },
+  "C1_mde.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C2.false_accept_rate": {
+   "ci_high": 0.051533137437148754,
+   "ci_low": 0.04321461148733595,
+   "n": 10000,
+   "value": 0.0472
+  },
+  "C2.futile_rate": {
+   "ci_high": 0.7324761309429301,
+   "ci_low": 0.714951991386355,
+   "n": 10000,
+   "value": 0.7238
+  },
+  "C2.mean_calls": {
+   "ci_high": 262.6533532834955,
+   "ci_low": 258.1146467165045,
+   "n": 10000,
+   "value": 260.384
+  },
+  "C2.mean_pairs": {
+   "ci_high": 131.32667664174775,
+   "ci_low": 129.05732335825226,
+   "n": 10000,
+   "value": 130.192
+  },
+  "C2.noise_rate": {
+   "ci_high": 0.2373386975850806,
+   "ci_low": 0.22086942953182612,
+   "n": 10000,
+   "value": 0.229
+  },
+  "C2.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C3.false_accept_rate": {
+   "ci_high": 0.02548899965383812,
+   "ci_low": 0.01967779558983216,
+   "n": 10000,
+   "value": 0.0224
+  },
+  "C3.futile_rate": {
+   "ci_high": 0.7984623684590348,
+   "ci_low": 0.7825144516879279,
+   "n": 10000,
+   "value": 0.7906
+  },
+  "C3.mean_calls": {
+   "ci_high": 201.65822970477623,
+   "ci_low": 196.3509702952238,
+   "n": 10000,
+   "value": 199.0046
+  },
+  "C3.mean_pairs": {
+   "ci_high": 100.82911485238812,
+   "ci_low": 98.1754851476119,
+   "n": 10000,
+   "value": 99.5023
+  },
+  "C3.noise_rate": {
+   "ci_high": 0.19476179487456138,
+   "ci_low": 0.17947858810548215,
+   "n": 10000,
+   "value": 0.187
+  },
+  "C3.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C4.false_accept_rate": {
+   "ci_high": 0.09813072267873021,
+   "ci_low": 0.08678238959271947,
+   "n": 10000,
+   "value": 0.0923
+  },
+  "C4.futile_rate": {
+   "ci_high": 0.6888737381198059,
+   "ci_low": 0.6705881760660987,
+   "n": 10000,
+   "value": 0.6798
+  },
+  "C4.mean_calls": {
+   "ci_high": 306.01704951126226,
+   "ci_low": 302.4577504887377,
+   "n": 10000,
+   "value": 304.2374
+  },
+  "C4.mean_pairs": {
+   "ci_high": 153.00852475563113,
+   "ci_low": 151.22887524436885,
+   "n": 10000,
+   "value": 152.1187
+  },
+  "C4.noise_rate": {
+   "ci_high": 0.2362251842954157,
+   "ci_low": 0.21978378761790648,
+   "n": 10000,
+   "value": 0.2279
+  },
+  "C4.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "F1.false_accept_rate": {
+   "ci_high": 0.03563326443077679,
+   "ci_low": 0.028726158044176497,
+   "n": 10000,
+   "value": 0.032
+  },
+  "F1.futile_rate": {
+   "ci_high": 0.7266352945972442,
+   "ci_low": 0.7089973589128148,
+   "n": 10000,
+   "value": 0.7179
+  },
+  "F1.mean_calls": {
+   "ci_high": 71.31473356836491,
+   "ci_low": 69.49446643163509,
+   "n": 10000,
+   "value": 70.4046
+  },
+  "F1.mean_pairs": {
+   "ci_high": 35.65736678418246,
+   "ci_low": 34.747233215817545,
+   "n": 10000,
+   "value": 35.2023
+  },
+  "F1.noise_rate": {
+   "ci_high": 0.2586828981627253,
+   "ci_low": 0.24170902422293875,
+   "n": 10000,
+   "value": 0.2501
+  },
+  "F1.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "K5.accept_rate": {
+   "ci_high": 0.7966881223438911,
+   "ci_low": 0.7806900801972059,
+   "n": 10000,
+   "value": 0.7888
+  },
+  "K5.futile_rate": {
+   "ci_high": 0.13938836139329658,
+   "ci_low": 0.12609380060947656,
+   "n": 10000,
+   "value": 0.1326
+  },
+  "K5.mean_calls": {
+   "ci_high": 211.231772399766,
+   "ci_low": 207.46022760023402,
+   "n": 10000,
+   "value": 209.346
+  },
+  "K5.mean_pairs": {
+   "ci_high": 105.615886199883,
+   "ci_low": 103.73011380011701,
+   "n": 10000,
+   "value": 104.673
+  },
+  "K5.noise_rate": {
+   "ci_high": 0.0840378125611021,
+   "ci_low": 0.07348582126570413,
+   "n": 10000,
+   "value": 0.0786
+  },
+  "K5.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "L1.cached_parent_share": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10006,
+   "value": 0.387772171748004
+  },
+  "L1.false_accept_per_gated": {
+   "ci_high": 0.02142601693532753,
+   "ci_low": 0.016121177030417225,
+   "n": 10006,
+   "value": 0.01858884669198481
+  },
+  "L1.false_accept_rate": {
+   "ci_high": 0.02142601693532753,
+   "ci_low": 0.016121177030417225,
+   "n": 10006,
+   "value": 0.01858884669198481
+  },
+  "L1.futile_rate": {
+   "ci_high": 0.7436143305628783,
+   "ci_low": 0.7263231823689399,
+   "n": 10006,
+   "value": 0.7350589646212272
+  },
+  "L1.mean_calls": {
+   "ci_high": 41.50857765969128,
+   "ci_low": 40.276151502811224,
+   "n": 10006,
+   "value": 40.89236458125125
+  },
+  "L1.mean_pairs": {
+   "ci_high": 33.83362902601381,
+   "ci_low": 32.95909533936697,
+   "n": 10006,
+   "value": 33.39636218269039
+  },
+  "L1.noise_rate": {
+   "ci_high": 0.25489115069663887,
+   "ci_low": 0.23800791060397566,
+   "n": 10006,
+   "value": 0.24635218868678793
+  },
+  "L1.pr_accept_j10_given_gated": {
+   "ci_high": 0.027763461620798943,
+   "ci_low": 0.010617206191868815,
+   "n": 930,
+   "value": 0.017204301075268817
+  },
+  "L1.pr_accept_j2_given_gated": {
+   "ci_high": 0.04315538331698769,
+   "ci_low": 0.022126680903706883,
+   "n": 1066,
+   "value": 0.03095684803001876
+  },
+  "L1.pr_accept_j3_given_gated": {
+   "ci_high": 0.028548503163088823,
+   "ci_low": 0.011806228473785247,
+   "n": 1033,
+   "value": 0.018393030009680542
+  },
+  "L1.pr_accept_j4_given_gated": {
+   "ci_high": 0.023041376774304522,
+   "ci_low": 0.008241942002655819,
+   "n": 1014,
+   "value": 0.013806706114398421
+  },
+  "L1.pr_accept_j5_given_gated": {
+   "ci_high": 0.02336203411753566,
+   "ci_low": 0.00835757513042392,
+   "n": 1000,
+   "value": 0.014
+  },
+  "L1.pr_accept_j6_given_gated": {
+   "ci_high": 0.022426582210042758,
+   "ci_low": 0.007721133421354917,
+   "n": 986,
+   "value": 0.013184584178498986
+  },
+  "L1.pr_accept_j7_given_gated": {
+   "ci_high": 0.02527937131811018,
+   "ci_low": 0.009364386392122259,
+   "n": 973,
+   "value": 0.015416238437821172
+  },
+  "L1.pr_accept_j8_given_gated": {
+   "ci_high": 0.021766230033640713,
+   "ci_low": 0.007179765759502068,
+   "n": 958,
+   "value": 0.012526096033402923
+  },
+  "L1.pr_accept_j9_given_gated": {
+   "ci_high": 0.027296964296828163,
+   "ci_low": 0.010437184373829182,
+   "n": 946,
+   "value": 0.016913319238900635
+  },
+  "L1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.01997280973006114,
+   "ci_low": 0.01457791266421141,
+   "n": 8906,
+   "value": 0.017067145744441948
+  },
+  "L1.referee_policy.pr_accept_j2_after_near_miss": {
+   "ci_high": 0.09774737469274813,
+   "ci_low": 0.0413340504030936,
+   "n": 297,
+   "value": 0.06397306397306397
+  },
+  "L1.reject_rate": {
+   "ci_high": 0.0003837681981775069,
+   "ci_low": 0.0,
+   "n": 10006,
+   "value": 0.0
+  },
+  "L2.cached_parent_share": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 0.38058199367476087
+  },
+  "L2.false_accept_per_gated": {
+   "ci_high": 0.026975365157518093,
+   "ci_low": 0.0209903548907143,
+   "n": 10000,
+   "value": 0.0238
+  },
+  "L2.false_accept_rate": {
+   "ci_high": 0.026975365157518093,
+   "ci_low": 0.0209903548907143,
+   "n": 10000,
+   "value": 0.0238
+  },
+  "L2.futile_rate": {
+   "ci_high": 0.7343566741164912,
+   "ci_low": 0.7168699890189855,
+   "n": 10000,
+   "value": 0.7257
+  },
+  "L2.mean_calls": {
+   "ci_high": 42.11331482300982,
+   "ci_low": 40.85128517699018,
+   "n": 10000,
+   "value": 41.4823
+  },
+  "L2.mean_pairs": {
+   "ci_high": 33.92669274280032,
+   "ci_low": 33.043107257199686,
+   "n": 10000,
+   "value": 33.4849
+  },
+  "L2.noise_rate": {
+   "ci_high": 0.2590872607782989,
+   "ci_low": 0.24210435440866862,
+   "n": 10000,
+   "value": 0.2505
+  },
+  "L2.pr_accept_j10_given_gated": {
+   "ci_high": 0.029309461302922814,
+   "ci_low": 0.006965355511977722,
+   "n": 488,
+   "value": 0.014344262295081968
+  },
+  "L2.pr_accept_j11_given_gated": {
+   "ci_high": 0.046136269238329454,
+   "ci_low": 0.012076892063541664,
+   "n": 337,
+   "value": 0.02373887240356083
+  },
+  "L2.pr_accept_j12_given_gated": {
+   "ci_high": 0.04601330015366281,
+   "ci_low": 0.007125190697010394,
+   "n": 219,
+   "value": 0.0182648401826484
+  },
+  "L2.pr_accept_j13_given_gated": {
+   "ci_high": 0.026160587422281553,
+   "ci_low": 0.0,
+   "n": 143,
+   "value": 0.0
+  },
+  "L2.pr_accept_j14_given_gated": {
+   "ci_high": 0.04373172841465989,
+   "ci_low": 0.0,
+   "n": 84,
+   "value": 0.0
+  },
+  "L2.pr_accept_j15_given_gated": {
+   "ci_high": 0.11335294521511355,
+   "ci_low": 0.0038478542580502872,
+   "n": 46,
+   "value": 0.021739130434782608
+  },
+  "L2.pr_accept_j16_given_gated": {
+   "ci_high": 0.14311661845042686,
+   "ci_low": 0.0,
+   "n": 23,
+   "value": 0.0
+  },
+  "L2.pr_accept_j17_given_gated": {
+   "ci_high": 0.3903342879021653,
+   "ci_low": 2.7755575615628914e-17,
+   "n": 6,
+   "value": 0.0
+  },
+  "L2.pr_accept_j18_given_gated": {
+   "ci_high": 0.6576197724933469,
+   "ci_low": 0.0,
+   "n": 2,
+   "value": 0.0
+  },
+  "L2.pr_accept_j2_given_gated": {
+   "ci_high": 0.03607509394683779,
+   "ci_low": 0.017660768926980767,
+   "n": 1147,
+   "value": 0.025283347863993024
+  },
+  "L2.pr_accept_j3_given_gated": {
+   "ci_high": 0.036609083427935896,
+   "ci_low": 0.017701324246088924,
+   "n": 1098,
+   "value": 0.025500910746812388
+  },
+  "L2.pr_accept_j4_given_gated": {
+   "ci_high": 0.03394608002949913,
+   "ci_low": 0.01548127468146366,
+   "n": 1045,
+   "value": 0.022966507177033493
+  },
+  "L2.pr_accept_j5_given_gated": {
+   "ci_high": 0.033284011588761084,
+   "ci_low": 0.014660938380782057,
+   "n": 994,
+   "value": 0.022132796780684104
+  },
+  "L2.pr_accept_j6_given_gated": {
+   "ci_high": 0.030648488382383498,
+   "ci_low": 0.012384212779479407,
+   "n": 922,
+   "value": 0.019522776572668113
+  },
+  "L2.pr_accept_j7_given_gated": {
+   "ci_high": 0.03602159219503712,
+   "ci_low": 0.015264477716892618,
+   "n": 851,
+   "value": 0.023501762632197415
+  },
+  "L2.pr_accept_j8_given_gated": {
+   "ci_high": 0.035951291117565606,
+   "ci_low": 0.014180373457158054,
+   "n": 751,
+   "value": 0.022636484687083888
+  },
+  "L2.pr_accept_j9_given_gated": {
+   "ci_high": 0.027268591321822667,
+   "ci_low": 0.0076307566086438305,
+   "n": 622,
+   "value": 0.014469453376205787
+  },
+  "L2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.024539874561623615,
+   "ci_low": 0.018485436313373,
+   "n": 8778,
+   "value": 0.021303258145363407
+  },
+  "L2.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "L3.cached_parent_share": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10008,
+   "value": 0.3946979147286585
+  },
+  "L3.false_accept_per_gated": {
+   "ci_high": 0.017453725398196833,
+   "ci_low": 0.012694720326017456,
+   "n": 10008,
+   "value": 0.014888089528377299
+  },
+  "L3.false_accept_rate": {
+   "ci_high": 0.017453725398196833,
+   "ci_low": 0.012694720326017456,
+   "n": 10008,
+   "value": 0.014888089528377299
+  },
+  "L3.futile_rate": {
+   "ci_high": 0.7574976977907343,
+   "ci_low": 0.740512585383217,
+   "n": 10008,
+   "value": 0.7491007194244604
+  },
+  "L3.mean_calls": {
+   "ci_high": 40.25963972434603,
+   "ci_low": 39.06130352105765,
+   "n": 10008,
+   "value": 39.66047162270184
+  },
+  "L3.mean_pairs": {
+   "ci_high": 33.193427352568314,
+   "ci_low": 32.32835522137254,
+   "n": 10008,
+   "value": 32.76089128697043
+  },
+  "L3.noise_rate": {
+   "ci_high": 0.24443075310059315,
+   "ci_low": 0.2277942095365591,
+   "n": 10008,
+   "value": 0.23601119104716228
+  },
+  "L3.pr_accept_j10_given_gated": {
+   "ci_high": 0.015067969539476088,
+   "ci_low": 0.0035587652467386852,
+   "n": 954,
+   "value": 0.007337526205450734
+  },
+  "L3.pr_accept_j2_given_gated": {
+   "ci_high": 0.030410230090625247,
+   "ci_low": 0.013130474387370849,
+   "n": 1049,
+   "value": 0.02001906577693041
+  },
+  "L3.pr_accept_j3_given_gated": {
+   "ci_high": 0.031027380411642193,
+   "ci_low": 0.013399462906988327,
+   "n": 1028,
+   "value": 0.020428015564202335
+  },
+  "L3.pr_accept_j4_given_gated": {
+   "ci_high": 0.02443099927884714,
+   "ci_low": 0.009047503730097035,
+   "n": 1007,
+   "value": 0.014895729890764648
+  },
+  "L3.pr_accept_j5_given_gated": {
+   "ci_high": 0.02102450418296454,
+   "ci_low": 0.006933217976609769,
+   "n": 992,
+   "value": 0.012096774193548387
+  },
+  "L3.pr_accept_j6_given_gated": {
+   "ci_high": 0.01329273296782289,
+   "ci_low": 0.0028089048302862504,
+   "n": 980,
+   "value": 0.006122448979591836
+  },
+  "L3.pr_accept_j7_given_gated": {
+   "ci_high": 0.013374210509299392,
+   "ci_low": 0.002826226358860603,
+   "n": 974,
+   "value": 0.006160164271047228
+  },
+  "L3.pr_accept_j8_given_gated": {
+   "ci_high": 0.01622278454297714,
+   "ci_low": 0.0041935690099688845,
+   "n": 968,
+   "value": 0.008264462809917356
+  },
+  "L3.pr_accept_j9_given_gated": {
+   "ci_high": 0.013568265444472413,
+   "ci_low": 0.0028674861780785647,
+   "n": 960,
+   "value": 0.00625
+  },
+  "L3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.0138736534402795,
+   "ci_low": 0.00943782644422099,
+   "n": 8912,
+   "value": 0.01144524236983842
+  },
+  "L3.reject_rate": {
+   "ci_high": 0.000383691535317881,
+   "ci_low": 0.0,
+   "n": 10008,
+   "value": 0.0
+  },
+  "U1.false_accept_rate": {
+   "ci_high": 0.015089361949137917,
+   "ci_low": 0.010684882862923493,
+   "n": 10000,
+   "value": 0.0127
+  },
+  "U1.futile_rate": {
+   "ci_high": 0.9370598751551947,
+   "ci_low": 0.9272081198535184,
+   "n": 10000,
+   "value": 0.9323
+  },
+  "U1.mean_calls": {
+   "ci_high": 164.80259541536324,
+   "ci_low": 160.93140458463674,
+   "n": 10000,
+   "value": 162.867
+  },
+  "U1.mean_pairs": {
+   "ci_high": 82.40129770768162,
+   "ci_low": 80.46570229231837,
+   "n": 10000,
+   "value": 81.4335
+  },
+  "U1.noise_rate": {
+   "ci_high": 0.059641619151361236,
+   "ci_low": 0.05070013939854093,
+   "n": 10000,
+   "value": 0.055
+  },
+  "U1.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "U2.false_accept_rate": {
+   "ci_high": 0.005441912645979639,
+   "ci_low": 0.002939013737731544,
+   "n": 10000,
+   "value": 0.004
+  },
+  "U2.futile_rate": {
+   "ci_high": 0.9312589684766829,
+   "ci_low": 0.9210136345124783,
+   "n": 10000,
+   "value": 0.9263
+  },
+  "U2.mean_calls": {
+   "ci_high": 187.10751810608295,
+   "ci_low": 183.32848189391703,
+   "n": 10000,
+   "value": 185.218
+  },
+  "U2.mean_pairs": {
+   "ci_high": 93.55375905304147,
+   "ci_low": 91.66424094695851,
+   "n": 10000,
+   "value": 92.609
+  },
+  "U2.noise_rate": {
+   "ci_high": 0.07485787811037552,
+   "ci_low": 0.06487259088742876,
+   "n": 10000,
+   "value": 0.0697
+  },
+  "U2.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "U3.false_accept_rate": {
+   "ci_high": 0.005211176858280293,
+   "ci_low": 0.002769903124779159,
+   "n": 10000,
+   "value": 0.0038
+  },
+  "U3.futile_rate": {
+   "ci_high": 0.9794787381793534,
+   "ci_low": 0.9735551577740434,
+   "n": 10000,
+   "value": 0.9767
+  },
+  "U3.mean_calls": {
+   "ci_high": 175.4788169604215,
+   "ci_low": 172.39558303957847,
+   "n": 10000,
+   "value": 173.9372
+  },
+  "U3.mean_pairs": {
+   "ci_high": 87.73940848021076,
+   "ci_low": 86.19779151978923,
+   "n": 10000,
+   "value": 86.9686
+  },
+  "U3.noise_rate": {
+   "ci_high": 0.022400389939914802,
+   "ci_low": 0.016968632494305403,
+   "n": 10000,
+   "value": 0.0195
+  },
+  "U3.reject_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  }
+ },
+ "n": 190000,
+ "pass_bar": "false-ACCEPT <= 0.05436 in B1, B1-cold, B2, B3, F1, U1, U2, U3, C1, C2; K5 false-FUTILE <= 0.208; L1, L2, L3 false ACCEPTs over gated null siblings <= 0.05436 and Pr(A_j | gated) <= 0.05436 for every j >= 2; false-futility sub-arm: FUTILE rate <= 0.208 in B1 and C1 at Delta = min_effect; C3, C4 and B1-cold at Delta = mde reported",
+ "passed": true,
+ "seeds": [
+  301,
+  305
+ ],
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

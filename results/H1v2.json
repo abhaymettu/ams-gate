@@ -1,0 +1,83 @@
+{
+ "arm": "H1v2",
+ "code_tree": {
+  "ams_gate": "d0a3b3c298a22d337dfcb057d29f51f42dc3702c",
+  "bench": "bff75973217441fbe00a64a557ecf96d6b40606d"
+ },
+ "command": "python -m bench.h1v2",
+ "config": {
+  "accept_step": "harness2.core.selection.reflect_adoption",
+  "cache": "off (Harness2 hook, DESIGN-V02 6)",
+  "checks": {
+   "demo_checks_pass": true,
+   "verdicts_logged": true
+  },
+  "confirm_cases": 40,
+  "control": "positive-only confirm ledgers: parent and child agree, the gate must not accept",
+  "gate": {
+   "alpha": 0.05,
+   "max_pairs": 200,
+   "outcome": "binary"
+  },
+  "routes": [
+   "EXACT"
+  ]
+ },
+ "dirty": false,
+ "git_commit": "9dce20f2288d73207308f967de9397c6c70cce62",
+ "logs": "results/logs/H1v2/",
+ "metrics": {
+  "control_accept_rate": {
+   "ci_high": 0.4898908364545973,
+   "ci_low": 0.0,
+   "n": 4,
+   "value": 0.0
+  },
+  "demo_checks_passed": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  },
+  "demo_tasks_done": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2,
+   "value": 2.0
+  },
+  "gate_accept_rate": {
+   "ci_high": 1.0,
+   "ci_low": 0.5101091635454027,
+   "n": 4,
+   "value": 1.0
+  },
+  "gate_verdicts_logged": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4,
+   "value": 4.0
+  },
+  "independent_comparisons": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  },
+  "mean_calls": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 4,
+   "value": 54.0
+  }
+ },
+ "n": 1,
+ "pass_bar": "the demo's own checks pass with the v0.2 hook installed, and the gate's verdicts are logged in results/H1v2.json",
+ "passed": true,
+ "seeds": [
+  0,
+  5,
+  10,
+  15
+ ],
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

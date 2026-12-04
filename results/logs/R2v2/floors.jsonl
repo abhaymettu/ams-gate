@@ -1,0 +1,47 @@
+{"deadline": 1796388837.0, "kind": "start", "quota": {"acct1": 45, "acct2": 51}, "smoke": false, "ts": 1796340238.247, "units": 36}
+{"calls": 2198, "gain": 0.22380952380952382, "kind": "unit", "ts": 1796344433.995, "unit": ["claude-haiku-5-5", "dyck_languages", "naive", 1]}
+{"calls": 2165, "gain": 0.3142857142857143, "kind": "unit", "ts": 1796348950.303, "unit": ["claude-haiku-5-5", "dyck_languages", "v0.2", 1]}
+{"calls": 2420, "gain": 0.3523809523809524, "kind": "unit", "ts": 1796348950.305, "unit": ["claude-haiku-5-5", "boolean_expressions", "naive", 1]}
+{"calls": 1405, "gain": 0.4095238095238095, "kind": "unit", "ts": 1796348950.305, "unit": ["claude-haiku-5-5", "boolean_expressions", "v0.2", 1]}
+{"calls": 557, "gain": 0.047619047619047616, "kind": "unit", "ts": 1796348950.306, "unit": ["claude-haiku-5-5", "causal_judgement", "naive", 1]}
+{"calls": 1701, "gain": 0.14285714285714285, "kind": "unit", "ts": 1796348950.306, "unit": ["claude-haiku-5-5", "causal_judgement", "v0.2", 1]}
+{"deadline": 1796388837.0, "kind": "start", "quota": {"acct1": 27, "acct2": 50}, "smoke": false, "ts": 1796358222.25, "units": 36}
+{"deadline": 1796388837.0, "eta": 1796401902, "kind": "cut", "late": true, "level": 1, "low": false, "quota": {"acct1": 27, "acct2": 50}, "ts": 1796358222.251}
+{"calls": 2198, "gain": 0.22380952380952382, "kind": "unit", "ts": 1796358222.301, "unit": ["claude-haiku-5-5", "dyck_languages", "naive", 1]}
+{"calls": 2165, "gain": 0.3142857142857143, "kind": "unit", "ts": 1796358222.302, "unit": ["claude-haiku-5-5", "dyck_languages", "v0.2", 1]}
+{"calls": 2420, "gain": 0.3523809523809524, "kind": "unit", "ts": 1796358222.303, "unit": ["claude-haiku-5-5", "boolean_expressions", "naive", 1]}
+{"calls": 1405, "gain": 0.4095238095238095, "kind": "unit", "ts": 1796358222.304, "unit": ["claude-haiku-5-5", "boolean_expressions", "v0.2", 1]}
+{"calls": 557, "gain": 0.047619047619047616, "kind": "unit", "ts": 1796358222.304, "unit": ["claude-haiku-5-5", "causal_judgement", "naive", 1]}
+{"calls": 1701, "gain": 0.14285714285714285, "kind": "unit", "ts": 1796358222.304, "unit": ["claude-haiku-5-5", "causal_judgement", "v0.2", 1]}
+{"deadline": 1796388837.0, "kind": "start", "quota": {"acct1": 23, "acct2": 49}, "smoke": false, "ts": 1796363948.105, "units": 36}
+{"deadline": 1796388837.0, "eta": 1796407628, "kind": "cut", "late": true, "level": 1, "low": false, "quota": {"acct1": 23, "acct2": 49}, "ts": 1796363948.105}
+{"calls": 2198, "gain": 0.22380952380952382, "kind": "unit", "ts": 1796363948.173, "unit": ["claude-haiku-5-5", "dyck_languages", "naive", 1]}
+{"calls": 2165, "gain": 0.3142857142857143, "kind": "unit", "ts": 1796363948.173, "unit": ["claude-haiku-5-5", "dyck_languages", "v0.2", 1]}
+{"calls": 2420, "gain": 0.3523809523809524, "kind": "unit", "ts": 1796363948.173, "unit": ["claude-haiku-5-5", "boolean_expressions", "naive", 1]}
+{"calls": 1405, "gain": 0.4095238095238095, "kind": "unit", "ts": 1796363948.174, "unit": ["claude-haiku-5-5", "boolean_expressions", "v0.2", 1]}
+{"calls": 557, "gain": 0.047619047619047616, "kind": "unit", "ts": 1796363948.175, "unit": ["claude-haiku-5-5", "causal_judgement", "naive", 1]}
+{"calls": 1701, "gain": 0.14285714285714285, "kind": "unit", "ts": 1796363948.175, "unit": ["claude-haiku-5-5", "causal_judgement", "v0.2", 1]}
+{"deadline": 1796388837.0, "kind": "start", "quota": {"acct1": 23, "acct2": 49}, "smoke": false, "ts": 1796364158.294, "units": 36}
+{"deadline": 1796388837.0, "eta": 1796407838, "kind": "cut", "late": true, "level": 1, "low": false, "quota": {"acct1": 23, "acct2": 49}, "ts": 1796364158.295}
+{"calls": 2198, "gain": 0.22380952380952382, "kind": "unit", "ts": 1796364158.368, "unit": ["claude-haiku-5-5", "dyck_languages", "naive", 1]}
+{"calls": 2165, "gain": 0.3142857142857143, "kind": "unit", "ts": 1796364158.371, "unit": ["claude-haiku-5-5", "dyck_languages", "v0.2", 1]}
+{"calls": 2420, "gain": 0.3523809523809524, "kind": "unit", "ts": 1796364158.371, "unit": ["claude-haiku-5-5", "boolean_expressions", "naive", 1]}
+{"calls": 1405, "gain": 0.4095238095238095, "kind": "unit", "ts": 1796364158.371, "unit": ["claude-haiku-5-5", "boolean_expressions", "v0.2", 1]}
+{"calls": 557, "gain": 0.047619047619047616, "kind": "unit", "ts": 1796364158.371, "unit": ["claude-haiku-5-5", "causal_judgement", "naive", 1]}
+{"calls": 1701, "gain": 0.14285714285714285, "kind": "unit", "ts": 1796364158.371, "unit": ["claude-haiku-5-5", "causal_judgement", "v0.2", 1]}
+{"deadline": 1796388837.0, "kind": "start", "quota": {"acct1": 19, "acct2": 48}, "smoke": false, "ts": 1796373684.045, "units": 36}
+{"deadline": 1796388837.0, "eta": 1796417364, "kind": "cut", "late": true, "level": 1, "low": false, "quota": {"acct1": 19, "acct2": 48}, "ts": 1796373684.046}
+{"calls": 2198, "gain": 0.22380952380952382, "kind": "unit", "ts": 1796373684.217, "unit": ["claude-haiku-5-5", "dyck_languages", "naive", 1]}
+{"calls": 2165, "gain": 0.3142857142857143, "kind": "unit", "ts": 1796373684.219, "unit": ["claude-haiku-5-5", "dyck_languages", "v0.2", 1]}
+{"calls": 2420, "gain": 0.3523809523809524, "kind": "unit", "ts": 1796373684.219, "unit": ["claude-haiku-5-5", "boolean_expressions", "naive", 1]}
+{"calls": 1405, "gain": 0.4095238095238095, "kind": "unit", "ts": 1796373684.221, "unit": ["claude-haiku-5-5", "boolean_expressions", "v0.2", 1]}
+{"calls": 557, "gain": 0.047619047619047616, "kind": "unit", "ts": 1796373684.221, "unit": ["claude-haiku-5-5", "causal_judgement", "naive", 1]}
+{"calls": 1701, "gain": 0.14285714285714285, "kind": "unit", "ts": 1796373684.221, "unit": ["claude-haiku-5-5", "causal_judgement", "v0.2", 1]}
+{"calls": 2007, "gain": -0.5047619047619047, "kind": "unit", "ts": 1796383537.165, "unit": ["llama-3.1-8b-instruct-q4_k_m", "boolean_expressions", "naive", 1]}
+{"calls": 737, "gain": 0.0, "kind": "unit", "ts": 1796386150.047, "unit": ["llama-3.1-8b-instruct-q4_k_m", "boolean_expressions", "v0.2", 1]}
+{"calls": 511, "gain": 0.09523809523809523, "kind": "unit", "ts": 1796386150.047, "unit": ["llama-3.1-8b-instruct-q4_k_m", "causal_judgement", "naive", 1]}
+{"calls": 1153, "gain": 0.0, "kind": "unit", "ts": 1796388959.612, "unit": ["llama-3.1-8b-instruct-q4_k_m", "causal_judgement", "v0.2", 1]}
+{"calls": 1797, "gain": 0.004761904761904762, "kind": "unit", "ts": 1796388959.614, "unit": ["llama-3.1-8b-instruct-q4_k_m", "formal_fallacies", "naive", 1]}
+{"calls": 1815, "gain": 0.0, "kind": "unit", "ts": 1796388959.614, "unit": ["llama-3.1-8b-instruct-q4_k_m", "formal_fallacies", "v0.2", 1]}
+{"deadline": 1796393700.0, "eta": 1796404015, "kind": "cut", "late": true, "level": 2, "low": true, "quota": {"acct1": 11, "acct2": 37}, "ts": 1796388959.628}
+{"by": "finish lane", "kind": "stop", "ts": 1796388977.276, "why": "run 1 complete in all 12 cells at 04:55 PST; no further unit could land by the 06:15 PST deadline at any --jobs; 6 run-2 units stopped within seconds of start"}

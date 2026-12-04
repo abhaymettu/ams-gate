@@ -1,0 +1,62 @@
+{
+ "model": "claude-haiku-5-5",
+ "task": "dyck_languages",
+ "arm": "v0.2",
+ "run": 1,
+ "heldout_gain": 0.3142857142857143,
+ "edits_kept": 2,
+ "gepa_metric_calls": 303,
+ "executor_calls": 2165,
+ "gate_calls": 795,
+ "cached_parent_calls": 253,
+ "verdicts": [
+  "ACCEPT",
+  "ACCEPT",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "NOISE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE",
+  "FUTILE"
+ ],
+ "classes": [
+  {
+   "edit": 1,
+   "gain": 0.2571428571428571,
+   "se": 0.049923534155201774,
+   "class": "replicate"
+  },
+  {
+   "edit": 2,
+   "gain": 0.21428571428571427,
+   "se": 0.046519394099752254,
+   "class": "replicate"
+  }
+ ],
+ "candidates": [
+  "2e4d7246b9f5",
+  "a88c1d41ec13",
+  "4d1bba95a8c4"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ]
+ ],
+ "wall_s": 8711.9,
+ "max_metric_calls": 300,
+ "test_cases": 70,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

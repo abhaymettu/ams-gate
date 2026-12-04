@@ -1,0 +1,659 @@
+{
+ "arm": "G2",
+ "code_tree": {
+  "ams_gate": "d0a3b3c298a22d337dfcb057d29f51f42dc3702c",
+  "bench": "bff75973217441fbe00a64a557ecf96d6b40606d"
+ },
+ "command": "heavy-slot run -- .venv/bin/python -m bench.g2",
+ "config": {
+  "cells": {
+   "D1": 0,
+   "D2": 1,
+   "D3": 2,
+   "P2": 3,
+   "true": 4,
+   "x1.5": 6,
+   "x2.0": 5
+  },
+  "checks": {
+   "P1.D1.c": true,
+   "P1.D1.p": true,
+   "P1.D1.pc": true,
+   "P1.D1.ps:c,e": true,
+   "P1.D1.s:c": true,
+   "P1.D2.c": true,
+   "P1.D2.j": true,
+   "P1.D2.jc": true,
+   "P1.D2.js:c": true,
+   "P1.D2.p": true,
+   "P1.D2.pc": true,
+   "P1.D2.pj": true,
+   "P1.D2.pjc": true,
+   "P1.D2.pjs:c,e": true,
+   "P1.D2.ps:c": true,
+   "P1.D2.s:c": true,
+   "P1.D3.h1.c": true,
+   "P1.D3.h1.p": true,
+   "P1.D3.h1.pc": true,
+   "P1.D3.h1.ps:c,e": true,
+   "P1.D3.h1.s:c": true,
+   "P1.D3.h2.c": true,
+   "P1.D3.h2.p": true,
+   "P1.D3.h2.pc": true,
+   "P1.D3.h2.ps:c,e": true,
+   "P1.D3.h2.s:c": true,
+   "P1.D3.h3.c": true,
+   "P1.D3.h3.p": true,
+   "P1.D3.h3.pc": true,
+   "P1.D3.h3.ps:c,e": true,
+   "P1.D3.h3.s:c": true,
+   "P1.D3.h4.c": true,
+   "P1.D3.h4.p": true,
+   "P1.D3.h4.pc": true,
+   "P1.D3.h4.ps:c,e": true,
+   "P1.D3.h4.s:c": true,
+   "P2.median_in_0.90_1.10": true,
+   "P3.median_strictly_lower": true,
+   "P3.share_ge_0.95": true,
+   "P4.true_le_0.05": true,
+   "P4.x2.0_ge_0.90": true
+  },
+  "fresh_gains": 2000,
+  "kappa": 2.0,
+  "p4": {
+   "cases": 100,
+   "se": "v0.1 fixed mode",
+   "seeds": 2,
+   "shifts": {
+    "true": 1.0,
+    "x1.5": 1.5,
+    "x2.0": 2.0
+   }
+  },
+  "pilots": 1000,
+  "sizes": {
+   "D1": {
+    "c": 40,
+    "p": 5,
+    "s": 2
+   },
+   "D2": {
+    "c": 30,
+    "j": 3,
+    "p": 5,
+    "s": 2
+   },
+   "D3": {
+    "c": 30,
+    "p": 5,
+    "s": 2
+   }
+  },
+  "smoke": false,
+  "target_se": 0.03,
+  "truth": {
+   "D1": {
+    "c": 0.5,
+    "p": 0.02,
+    "pc": 0.1,
+    "ps:c,e": 0.4,
+    "s:c": 0.05
+   },
+   "D2": {
+    "c": 0.4,
+    "j": 0.05,
+    "jc": 0.03,
+    "js:c": 0.0,
+    "p": 0.02,
+    "pc": 0.08,
+    "pj": 0.01,
+    "pjc": 0.02,
+    "pjs:c,e": 0.3,
+    "ps:c": 0.1,
+    "s:c": 0.05
+   },
+   "D3": {
+    "h1": {
+     "c": 0.5,
+     "p": 0.02,
+     "pc": 0.02,
+     "ps:c,e": 0.4,
+     "s:c": 0.05
+    },
+    "h2": {
+     "c": 0.5,
+     "p": 0.02,
+     "pc": 0.05,
+     "ps:c,e": 0.4,
+     "s:c": 0.05
+    },
+    "h3": {
+     "c": 0.5,
+     "p": 0.02,
+     "pc": 0.1,
+     "ps:c,e": 0.4,
+     "s:c": 0.05
+    },
+    "h4": {
+     "c": 0.5,
+     "p": 0.02,
+     "pc": 0.4,
+     "ps:c,e": 0.4,
+     "s:c": 0.05
+    }
+   }
+  },
+  "window": 10,
+  "windows": 1000
+ },
+ "dirty": false,
+ "git_commit": "9dce20f2288d73207308f967de9397c6c70cce62",
+ "logs": null,
+ "metrics": {
+  "D1.c.raw_mean": {
+   "ci_high": 0.5101137522536686,
+   "ci_low": 0.4932938585935491,
+   "n": 1000,
+   "value": 0.5017038054236088
+  },
+  "D1.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.5
+  },
+  "D1.p.raw_mean": {
+   "ci_high": 0.02107891928273232,
+   "ci_low": 0.01853796224512534,
+   "n": 1000,
+   "value": 0.01980844076392883
+  },
+  "D1.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D1.pc.raw_mean": {
+   "ci_high": 0.10416213850729039,
+   "ci_low": 0.09926495694258469,
+   "n": 1000,
+   "value": 0.10171354772493754
+  },
+  "D1.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.1
+  },
+  "D1.ps:c,e.raw_mean": {
+   "ci_high": 0.40279403481059817,
+   "ci_low": 0.39727568312694794,
+   "n": 1000,
+   "value": 0.40003485896877305
+  },
+  "D1.ps:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D1.s:c.raw_mean": {
+   "ci_high": 0.053024690510033196,
+   "ci_low": 0.04922531111536774,
+   "n": 1000,
+   "value": 0.051125000812700466
+  },
+  "D1.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D2.c.raw_mean": {
+   "ci_high": 0.4113248853161217,
+   "ci_low": 0.3956192134437703,
+   "n": 1000,
+   "value": 0.403472049379946
+  },
+  "D2.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D2.j.raw_mean": {
+   "ci_high": 0.05507366170957689,
+   "ci_low": 0.04814636739863236,
+   "n": 1000,
+   "value": 0.051610014554104626
+  },
+  "D2.j.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D2.jc.raw_mean": {
+   "ci_high": 0.031317423221505686,
+   "ci_low": 0.02955642033043922,
+   "n": 1000,
+   "value": 0.03043692177597245
+  },
+  "D2.jc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.03
+  },
+  "D2.js:c.raw_mean": {
+   "ci_high": 0.001007331841820075,
+   "ci_low": -0.00046518380837848994,
+   "n": 1000,
+   "value": 0.0002710740167207925
+  },
+  "D2.js:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.0
+  },
+  "D2.p.raw_mean": {
+   "ci_high": 0.02156232665139552,
+   "ci_low": 0.018902196286409066,
+   "n": 1000,
+   "value": 0.020232261468902293
+  },
+  "D2.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D2.pc.raw_mean": {
+   "ci_high": 0.0807617073526392,
+   "ci_low": 0.07727082948219617,
+   "n": 1000,
+   "value": 0.07901626841741768
+  },
+  "D2.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.08
+  },
+  "D2.pj.raw_mean": {
+   "ci_high": 0.010409843317406103,
+   "ci_low": 0.009439730255629764,
+   "n": 1000,
+   "value": 0.009924786786517934
+  },
+  "D2.pj.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.01
+  },
+  "D2.pjc.raw_mean": {
+   "ci_high": 0.02048730292451401,
+   "ci_low": 0.01793600304681883,
+   "n": 1000,
+   "value": 0.01921165298566642
+  },
+  "D2.pjc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D2.pjs:c,e.raw_mean": {
+   "ci_high": 0.30267900404219544,
+   "ci_low": 0.2993384789062868,
+   "n": 1000,
+   "value": 0.3010087414742411
+  },
+  "D2.pjs:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.3
+  },
+  "D2.ps:c.raw_mean": {
+   "ci_high": 0.10160166236008164,
+   "ci_low": 0.09826629038292076,
+   "n": 1000,
+   "value": 0.0999339763715012
+  },
+  "D2.ps:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.1
+  },
+  "D2.s:c.raw_mean": {
+   "ci_high": 0.05152917868854673,
+   "ci_low": 0.04852396230601236,
+   "n": 1000,
+   "value": 0.05002657049727954
+  },
+  "D2.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D3.h1.c.raw_mean": {
+   "ci_high": 0.5146381406512915,
+   "ci_low": 0.4961581530487936,
+   "n": 1000,
+   "value": 0.5053981468500426
+  },
+  "D3.h1.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.5
+  },
+  "D3.h1.p.raw_mean": {
+   "ci_high": 0.021750165816202593,
+   "ci_low": 0.01924471434099051,
+   "n": 1000,
+   "value": 0.02049744007859655
+  },
+  "D3.h1.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D3.h1.pc.raw_mean": {
+   "ci_high": 0.020858455428136607,
+   "ci_low": 0.015972127987958842,
+   "n": 1000,
+   "value": 0.018415291708047725
+  },
+  "D3.h1.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D3.h1.ps:c,e.raw_mean": {
+   "ci_high": 0.4068702437298561,
+   "ci_low": 0.4006220082476338,
+   "n": 1000,
+   "value": 0.40374612598874493
+  },
+  "D3.h1.ps:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D3.h1.s:c.raw_mean": {
+   "ci_high": 0.05217208459570586,
+   "ci_low": 0.04765977680338874,
+   "n": 1000,
+   "value": 0.0499159306995473
+  },
+  "D3.h1.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D3.h2.c.raw_mean": {
+   "ci_high": 0.5115921789969649,
+   "ci_low": 0.49231750123015366,
+   "n": 1000,
+   "value": 0.5019548401135593
+  },
+  "D3.h2.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.5
+  },
+  "D3.h2.p.raw_mean": {
+   "ci_high": 0.02170467465809612,
+   "ci_low": 0.01918594071139828,
+   "n": 1000,
+   "value": 0.0204453076847472
+  },
+  "D3.h2.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D3.h2.pc.raw_mean": {
+   "ci_high": 0.05095865348125787,
+   "ci_low": 0.04580837772842403,
+   "n": 1000,
+   "value": 0.04838351560484095
+  },
+  "D3.h2.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D3.h2.ps:c,e.raw_mean": {
+   "ci_high": 0.40429489324943363,
+   "ci_low": 0.39780138768998513,
+   "n": 1000,
+   "value": 0.4010481404697094
+  },
+  "D3.h2.ps:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D3.h2.s:c.raw_mean": {
+   "ci_high": 0.053240550810936475,
+   "ci_low": 0.04873738320022928,
+   "n": 1000,
+   "value": 0.05098896700558288
+  },
+  "D3.h2.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D3.h3.c.raw_mean": {
+   "ci_high": 0.5087820617301229,
+   "ci_low": 0.4902305674973798,
+   "n": 1000,
+   "value": 0.49950631461375133
+  },
+  "D3.h3.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.5
+  },
+  "D3.h3.p.raw_mean": {
+   "ci_high": 0.019950674152197506,
+   "ci_low": 0.017462117941346153,
+   "n": 1000,
+   "value": 0.01870639604677183
+  },
+  "D3.h3.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D3.h3.pc.raw_mean": {
+   "ci_high": 0.10505862825859201,
+   "ci_low": 0.09918657880163372,
+   "n": 1000,
+   "value": 0.10212260353011286
+  },
+  "D3.h3.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.1
+  },
+  "D3.h3.ps:c,e.raw_mean": {
+   "ci_high": 0.4020308229200653,
+   "ci_low": 0.3958350576911065,
+   "n": 1000,
+   "value": 0.3989329403055859
+  },
+  "D3.h3.ps:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D3.h3.s:c.raw_mean": {
+   "ci_high": 0.05394841170823819,
+   "ci_low": 0.049554163727098505,
+   "n": 1000,
+   "value": 0.05175128771766835
+  },
+  "D3.h3.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "D3.h4.c.raw_mean": {
+   "ci_high": 0.5065202383348051,
+   "ci_low": 0.48566360612497506,
+   "n": 1000,
+   "value": 0.49609192222989007
+  },
+  "D3.h4.c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.5
+  },
+  "D3.h4.p.raw_mean": {
+   "ci_high": 0.02196786308728024,
+   "ci_low": 0.01834787483575943,
+   "n": 1000,
+   "value": 0.020157868961519835
+  },
+  "D3.h4.p.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.02
+  },
+  "D3.h4.pc.raw_mean": {
+   "ci_high": 0.40588008162179146,
+   "ci_low": 0.3954763666959922,
+   "n": 1000,
+   "value": 0.4006782241588918
+  },
+  "D3.h4.pc.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D3.h4.ps:c,e.raw_mean": {
+   "ci_high": 0.4044790978619699,
+   "ci_low": 0.3979018203692787,
+   "n": 1000,
+   "value": 0.4011904591156243
+  },
+  "D3.h4.ps:c,e.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.4
+  },
+  "D3.h4.s:c.raw_mean": {
+   "ci_high": 0.05206450561274118,
+   "ci_low": 0.04776750531246029,
+   "n": 1000,
+   "value": 0.049916005462600735
+  },
+  "D3.h4.s:c.truth": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.05
+  },
+  "P2.realized_over_target.mean": {
+   "ci_high": 0.9996910995400246,
+   "ci_low": 0.9961061933825144,
+   "n": 1000,
+   "value": 0.9978986464612695
+  },
+  "P2.realized_over_target.median": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 0.9987380849247287
+  },
+  "P3.cost_le_proportional": {
+   "ci_high": 1.0,
+   "ci_low": 0.996173241514445,
+   "n": 1000,
+   "value": 1.0
+  },
+  "P3.median_cost": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 2386.0
+  },
+  "P3.median_proportional_cost": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 2432.0
+  },
+  "P4.true.flag_rate": {
+   "ci_high": 0.0038267584855551234,
+   "ci_low": 2.168404344971009e-19,
+   "n": 1000,
+   "value": 0.0
+  },
+  "P4.true.median_ratio": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 0.9958210916194722
+  },
+  "P4.x1.5.flag_rate": {
+   "ci_high": 0.787360447524428,
+   "ci_low": 0.7346343310291412,
+   "n": 1000,
+   "value": 0.762
+  },
+  "P4.x1.5.median_ratio": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 1.221631106965321
+  },
+  "P4.x2.0.flag_rate": {
+   "ci_high": 1.0,
+   "ci_low": 0.996173241514445,
+   "n": 1000,
+   "value": 1.0
+  },
+  "P4.x2.0.median_ratio": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 1.4101446971356024
+  }
+ },
+ "n": 1000,
+ "pass_bar": "G2-P1: every component's raw estimate has mean within 3 MC SE of the truth (D1, D2, D3 per stratum); G2-P2: median over D3 pilots of realized SE / target in [0.90, 1.10]; G2-P3: allocated cost <= proportional cost at equal SE in >= 95% of D3 pilots, strictly lower median; G2-P4: held-out flag fires in <= 5% of windows at the true components and >= 90% at 2.0x (1.5x reported)",
+ "passed": true,
+ "seeds": [
+  304
+ ],
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

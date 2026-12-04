@@ -1,0 +1,62 @@
+{
+ "control": {
+  "demo": {
+   "domain": "accounting",
+   "done": 2,
+   "editor_calls": 28,
+   "execution_count": 28,
+   "failed": 0,
+   "n_tasks": 2,
+   "seed": null,
+   "tasks": [
+    {
+     "library_entries_before": {
+      "agg": 0,
+      "seq": 0
+     },
+     "status": "ok",
+     "task": "ledger-1"
+    },
+    {
+     "library_entries_before": {
+      "agg": 0,
+      "seq": 0
+     },
+     "status": "ok",
+     "task": "ledger-2"
+    }
+   ]
+  },
+  "exit_code": 0
+ },
+ "primary": {
+  "demo": {
+   "domain": "accounting",
+   "done": 2,
+   "editor_calls": 32,
+   "execution_count": 28,
+   "failed": 0,
+   "n_tasks": 2,
+   "seed": null,
+   "tasks": [
+    {
+     "library_entries_before": {
+      "agg": 0,
+      "seq": 0
+     },
+     "status": "ok",
+     "task": "ledger-1"
+    },
+    {
+     "library_entries_before": {
+      "agg": 1,
+      "seq": 1
+     },
+     "status": "ok",
+     "task": "ledger-2"
+    }
+   ]
+  },
+  "exit_code": 0
+ }
+}
