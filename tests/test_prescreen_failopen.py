@@ -110,3 +110,23 @@ def test_no_input_never_judges_labels(tmp_path, monkeypatch):
     assert v.verdict != "SCREENED"
     assert v.prescreen["status"] == "unavailable:no_input" and v.prescreen["action"] == "PASS"
     assert calls
+
+
+def test_screen_result_with_unserializable_text_fields_fails_open(tmp_path, monkeypatch):
+    """C188 (I13): a custom screen whose reason, model_id or lock_sha is not text is an invalid result: PASS with an
+    error status, and the verdict still serializes."""
+    from ams_gate import gate
+    from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
+
+    monkeypatch.chdir(tmp_path)
+    for field in ("reason", "model_id", "lock_sha"):
+        def screen(inp, field=field):
+            kw = {"action": "DROP", "stage": "lint", "reason": "x", "scores": {}, "max_score": None, "model_id": None, "lock_sha": None,
+                      "latency_ms": 0.0, "status": "ok", "enforced": True}
+            kw[field] = {"x"}
+            return PreScreenResult(**kw)
+        v = gate(lambda c, case, seed: float(c == "b"), parent="a", child="b", cases=[str(i) for i in range(10)],
+                 seeds=range(10), outcome="binary", prescreen=screen, prescreen_mode="enforce", state_dir=None,
+                 prescreen_input=PreScreenInput(candidate_text="b", parent_text="a"))
+        assert v.verdict != "SCREENED" and v.prescreen["action"] == "PASS", field
+        v.to_json()

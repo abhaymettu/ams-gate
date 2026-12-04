@@ -393,3 +393,14 @@ def test_long_traces_do_not_block_a_drop(monkeypatch, tmp_path):
         assert screen is not None
         r = screen(inp)
     assert (r.action, r.status, r.trace_truncated) == ("DROP", "ok", True)
+
+
+def test_trace_truncation_flag_follows_the_scrubbed_text(tmp_path, monkeypatch):
+    """C187, C210: a trace whose scrubbed form passes 2,000 characters is cut and reported as truncated."""
+    monkeypatch.chdir(tmp_path)
+    trace = "x" * 1994 + " ~/ab"  # 1,999 characters raw; the home path becomes <path>, 2,001 once cleaned
+    inp = PreScreenInput(**{**fixed_input().__dict__, "traces": (trace,)})
+    request, truncated, _ = prepare_request(inp, lock_document("jev", "shadow"), tmp_path)
+    sent = request["state"]["traces"][0]
+    assert len(sent) == 2000
+    assert truncated is True

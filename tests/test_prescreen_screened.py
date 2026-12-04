@@ -366,3 +366,11 @@ def test_v01_modes_pass_state_dir_to_the_prescreen(tmp_path, monkeypatch) -> Non
     with pytest.raises(ValueError, match="state_dir"):
         gate(ev, parent="p", child="c", cases=["a"], seeds=[1], mode="sequential", bounds=(0.0, 1.0),
              state_dir=str(tmp_path))
+
+
+def test_screened_summary_line_names_the_screen_not_a_nan_gain(tmp_path) -> None:
+    """C165: the one-line summary of a SCREENED verdict says Stage 0 dropped it; it prints no nan gain."""
+    v = gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=str(tmp_path),
+             prescreen="lint", prescreen_input=drop_input(), prescreen_mode="enforce")
+    line = v.summary()
+    assert line.startswith("SCREENED:") and "nan" not in line and "Stage 0" in line

@@ -273,7 +273,7 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
         traces = []
         for trace in inp.traces:
             cleaned = clean(str(trace))
-            trace_truncated = trace_truncated or len(trace) > TRACE_CHARS
+            trace_truncated = trace_truncated or len(cleaned) > TRACE_CHARS
             traces.append(cleaned[:TRACE_CHARS])
         state["traces"] = traces
     questions = asked_questions(inp, lock_doc)

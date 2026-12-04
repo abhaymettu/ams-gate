@@ -39,6 +39,8 @@ def _valid_result(res: PreScreenResult) -> bool:
         return False
     if not isinstance(res.status, str) or not res.status:
         return False
+    if any(getattr(res, k) is not None and not isinstance(getattr(res, k), str) for k in ("reason", "model_id", "lock_sha")):
+        return False
     if not isinstance(res.scores, dict) or not all(isinstance(k, str) for k in res.scores):
         return False
     for x in res.scores.values():
