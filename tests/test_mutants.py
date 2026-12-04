@@ -37,3 +37,9 @@ def test_tau_boundary_is_inclusive_mutant_is_listed() -> None:
     m = names["tau boundary made exclusive"]
     assert m["old"] == 'action = "DROP" if max_score >= tau else "PASS"'
     assert m["new"] == 'action = "DROP" if max_score > tau else "PASS"'
+
+
+def test_every_mutant_snippet_is_present_in_the_tree() -> None:
+    """Mutation testing: a mutant whose snippet no longer exists guards nothing, so it fails here first."""
+    missing = [m["name"] for m in _load().MUTANTS if m["old"] not in (ROOT / m["file"]).read_text(encoding="utf-8")]
+    assert missing == []
