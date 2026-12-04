@@ -57,13 +57,13 @@ def report(state_dir: str) -> dict[str, Any]:
     shr = [v["selection_shrinkage"] for v in vs if isinstance(v.get("selection_shrinkage"), (int, float))]
     ratios = [v["realized_over_planned_se"] for v in vs if isinstance(v.get("realized_over_planned_se"), (int, float))]
     med, flag = _heldout(ratios)
-    gates = len(entries)
+    active = [e for e in entries if (e.get("verdict") or {}).get("verdict") != "SCREENED"]
     # the union bound sums each gate's own level (gate_many children run at alpha / K); a gate outside the section 6
     # contract counts every proposal it stands for: `proposals` in its line (log_extra), else 1
-    outside = [e for e in entries if not e.get("in_contract", True)]
-    lvl = [float(v.get("alpha", 0.05)) for v in vs]
+    outside = [e for e in active if not e.get("in_contract", True)]
+    lvl = [float((e.get("verdict") or {}).get("alpha", 0.05)) for e in active]
     if outside:
-        bound = sum(a * int(e.get("proposals", 1)) for a, e in zip(lvl, entries))
+        bound = sum(a * int(e.get("proposals", 1)) for a, e in zip(lvl, active))
         basis = (f"alpha * proposals scheduled, summed per gate: {len(outside)} cached gate(s) ran outside the "
                  "section 6 contract (feedback beyond one bit, or no rotation)")
     else:
@@ -72,9 +72,19 @@ def report(state_dir: str) -> dict[str, Any]:
     counts: dict[str, int] = {}
     for v in vs:
         counts[str(v.get("verdict"))] = counts.get(str(v.get("verdict")), 0) + 1
-    return {"gates": gates, "verdicts": counts, "mean_selection_shrinkage": statistics.mean(shr) if shr else None,
-            "realized_over_planned_se_median_last10": med, "plan_flagged": flag, "false_keep_bound": bound,
-            "false_keep_basis": basis}
+    out = {"gates": len(active), "verdicts": counts,
+           "mean_selection_shrinkage": statistics.mean(shr) if shr else None,
+           "realized_over_planned_se_median_last10": med, "plan_flagged": flag, "false_keep_bound": bound,
+           "false_keep_basis": basis}
+    n_screened = len(entries) - len(active)
+    if n_screened:
+        accepts = sum((e.get("verdict") or {}).get("verdict") == "ACCEPT" for e in active)
+        passed = [e for e in active if ((e.get("verdict") or {}).get("prescreen") or {}).get("action") == "PASS"]
+        pass_accepts = sum((e.get("verdict") or {}).get("verdict") == "ACCEPT" for e in passed)
+        out["screened"] = n_screened
+        out["accept_rate"] = accepts / len(active) if active else None
+        out["prescreen_pass_accept_rate"] = pass_accepts / len(passed) if passed else None
+    return out
 
 
 def cli_report(argv: list[str]) -> int:
@@ -96,7 +106,9 @@ def cli_report(argv: list[str]) -> int:
 
 def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children: Sequence[str],
               cases: Sequence[str], selection: Sequence[EvalRecord] = (), alpha: float = 0.05,
-              state_dir: str | None = ".ams-gate", cache: bool = True, **gate_kwargs: Any) -> tuple[str | None, dict[str, Verdict]]:
+              state_dir: str | None = ".ams-gate", cache: bool = True, prescreen: Any = None,
+              prescreen_inputs: dict[str, Any] | None = None, prescreen_mode: str = "shadow",
+              **gate_kwargs: Any) -> tuple[str | None, dict[str, Verdict]]:
     """Gate K children against one parent on the parent's shared stream (one parent call per row). Each ACCEPT test
     runs at alpha / K (Bonferroni); futility stays at alpha_f per child. Returns the accepted child with the largest
     stored_gain (or None) and every verdict. P(any false ACCEPT) <= alpha by the union bound, whatever the children's
@@ -107,6 +119,16 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
     if not kids or len(set(kids)) != len(kids) or parent in kids:
         raise ValueError("children must be distinct, non-empty, and differ from the parent")
     k = len(kids)
+    screen_results: dict[str, Any] = {}
+    if prescreen is not None and prescreen != "none":
+        from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
+
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or ".ams-gate")
+        if screen is not None:
+            for child in kids:
+                supplied = prescreen_inputs.get(child) if prescreen_inputs else None
+                inp = input_or_default(supplied, parent=parent, child=child, selection=selection)
+                screen_results[child] = run_prescreen(screen, inp, mode=prescreen_mode)
     memo: dict[tuple[str, int], Any] = {}
 
     def shared(candidate: str, case: str, seed: int) -> Any:
@@ -127,9 +149,18 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         # every child runs on the same rows (shared_rows: the permutation is keyed by the parent alone), so the
         # parent memo scores each row once on every route; state_dir gives config.json and the frozen history plan
         # (4.1, 7.4); this function owns the ledger so each child's line carries its row statistics
+        res = screen_results.get(child)
+        if res is not None:
+            from ams_gate.prescreen.plumbing import screened_verdict, should_drop
+
+            if should_drop(res, prescreen_mode):
+                out[child] = screened_verdict(res, mode="auto", alpha=alpha / k,
+                                              min_gain=float(kw.get("min_gain", 0.0)))
+                continue
         st, g = gate_auto(shared, parent=parent, child=child, cases=cases, selection=selection, alpha=alpha / k,
                           state_dir=state_dir, cache_root=state_dir, cache=cache, stream_seed=seed_base, rotate=False,
-                          shared_rows=True, hooked=hooked, ledger=False, return_state=True, **kw)
+                          shared_rows=True, hooked=hooked, ledger=False, return_state=True,
+                          _prescreen_result=res, **kw)
         out[child], gates[child] = st.verdict, g
     accepted = [c for c in kids if out[c].verdict == "ACCEPT"]
     winner = max(accepted, key=lambda c: out[c].stored_gain or 0.0) if accepted else None
@@ -142,8 +173,9 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         from ams_gate.auto.engine import gate_stats
 
         for c in kids:
-            g = gates[c]
-            in_contract = (not g.cache_used) or hooked  # a winner's ACCEPT rotates the stream just above
-            append_ledger(state_dir, out[c], parent=kw.get("parent_id", parent), child=c, cache=g.cache_used,
-                          in_contract=in_contract, stats=gate_stats(g), extra={"gate_many": k})
+            g = gates.get(c)
+            in_contract = (not g.cache_used) or hooked if g is not None else True
+            append_ledger(state_dir, out[c], parent=kw.get("parent_id", parent), child=c,
+                          cache=g.cache_used if g is not None else False, in_contract=in_contract,
+                          stats=gate_stats(g) if g is not None else None, extra={"gate_many": k})
     return winner, out

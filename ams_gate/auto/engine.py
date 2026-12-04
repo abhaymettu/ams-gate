@@ -334,7 +334,8 @@ class Gate:
                  bounds: tuple[float, float] | None = None, sel_keys: Iterable[tuple[str, int]] = (),
                  sel_cases: Iterable[str] = (), meta: GateMeta | None = None,
                  known_parent: dict[tuple[str, int], float] | None = None, strata: dict[str, str] | None = None,
-                 strata_weights: dict[str, float] | None = None):
+                 strata_weights: dict[str, float] | None = None, prescreen: Any = None,
+                 prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None):
         if parent == child:
             raise ValueError("parent and child must differ")
         self.core, self.parent, self.child = core, parent, child
@@ -360,6 +361,24 @@ class Gate:
         self._cases_seen: set[str] = set()
         self.calls = 0
         self.cached_parent_calls = 0
+        self.prescreen = _prescreen_result
+        if self.prescreen is None and prescreen is not None and prescreen != "none":
+            from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
+
+            screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=".ams-gate")
+            if screen is not None:
+                inp = input_or_default(prescreen_input, parent=parent, child=child)
+                self.prescreen = run_prescreen(screen, inp, mode=prescreen_mode)
+        if self.prescreen is not None:
+            from ams_gate.prescreen.plumbing import screened_verdict, should_drop
+
+            if should_drop(self.prescreen, prescreen_mode):
+                v = screened_verdict(self.prescreen, mode="auto", alpha=core.alpha, min_gain=core.min_gain,
+                                     selection_seeds=self.meta.selection_seeds,
+                                     selection_gain=self.meta.selection_gain, outcome=self.meta.outcome,
+                                     type_source=self.meta.type_source, route=core.route, horizon=core.horizon)
+                self.state = State("SCREENED", 0, core.horizon, verdict=v)
+                return
         self.state: State = State("KEEP_SAMPLING", 0, core.horizon, pending=self._pending())
 
     # -------------------------------------------------------------- input
@@ -524,6 +543,7 @@ class Gate:
             stratum_gains=self._safe_stratum_gains() if n else None,
             plan_source=cast(Any, meta.plan_source), realized_over_planned_se=ratio,
             counterfactual={"flip": "not_run", "placebo": "not_run"}, cases_used=n_cases,
+            prescreen=self.prescreen.to_dict() if self.prescreen is not None else None,
         )
 
     def _safe_stratum_gains(self) -> dict[str, Any] | None:
@@ -658,7 +678,8 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
               type_source: str | None = None, log_extra: dict[str, Any] | None = None, rotate: bool = True,
               cache_root: str | None = None, return_state: bool = False, shared_rows: bool = False,
               hooked: bool = False, ledger: bool = True, strata: dict[str, str] | None = None,
-              strata_weights: dict[str, float] | None = None) -> Any:
+              strata_weights: dict[str, float] | None = None, prescreen: Any = None,
+              prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None) -> Any:
     """mode="auto" (DESIGN-V02): route by the declared outcome, fix the horizon before the first row, then run Gate."""
     from ams_gate.auto import cache as cache_mod
     from ams_gate.auto import planner
@@ -682,6 +703,28 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
         sel += [r for r in records if r.split == "selection"]
     sel_keys, sel_seeds, selection_gain = _selection_summary(sel, parent, child)
     sel_cases = {c for c, _ in sel_keys}
+
+    ps_result = _prescreen_result
+    if ps_result is None and prescreen is not None and prescreen != "none":
+        from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
+
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or cache_root or ".ams-gate")
+        if screen is not None:
+            inp = input_or_default(prescreen_input, parent=parent, child=child, selection=sel)
+            ps_result = run_prescreen(screen, inp, mode=prescreen_mode)
+    if ps_result is not None:
+        from ams_gate.prescreen.plumbing import screened_verdict, should_drop
+
+        if should_drop(ps_result, prescreen_mode):
+            v = screened_verdict(ps_result, mode="auto", alpha=alpha, min_gain=min_gain,
+                                 selection_seeds=sel_seeds, selection_gain=selection_gain, horizon=horizon)
+            if state_dir and ledger:
+                from ams_gate.auto.many import append_ledger
+
+                append_ledger(state_dir, v, parent=parent_id or parent, child=child, cache=False,
+                              in_contract=True, stats=None, extra=log_extra)
+            st = State("SCREENED", 0, int(horizon or 0), verdict=v)
+            return (st, None) if return_state else v
 
     # declared type (4.1), in priority order: the eval's own form (bool, or {"type": ...}), an adapter or user
     # declaration (outcome=, bounds=), outcome in <state_dir>/config.json, else undeclared numeric scores: unbounded
@@ -829,7 +872,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
         warnings.warn(tpath.T_CONTRACT, tpath.AsymptoticContractWarning, stacklevel=3)
     g = Gate(core, parent=parent, child=child, schedule=schedule, bounds=bnds if outcome == "bounded" else None,
              sel_keys=sel_keys, sel_cases=sel_cases, meta=meta, known_parent=known, strata=strata,
-             strata_weights=strata_weights)
+             strata_weights=strata_weights, _prescreen_result=ps_result)
 
     if records is not None:
         st = g.step([r for r in records if r.split == "confirm"])
@@ -898,6 +941,10 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
     # inside the section 6 contract: no cache, or the cache in a hooked loop with bit-only feedback and rotation
     g.in_contract = (not use_cache) or (hooked and rotate)
     v = cast(Verdict, st.verdict)
+    if ps_result is not None:
+        from ams_gate.prescreen.plumbing import with_prescreen
+
+        v = with_prescreen(v, ps_result)
     if state_dir and ledger:
         from ams_gate.auto.many import append_ledger
 
