@@ -242,10 +242,15 @@ def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) ->
 
 def test_enforce_runner_logs_screened_rows_for_planted_like_junk(synthetic_corpus: Path, tmp_path: Path,
                                                                  monkeypatch: pytest.MonkeyPatch) -> None:
-    """C227: the enforce arm runs the AC loop live and logs SCREENED rows."""
+    """C227: the enforce arm refuses to start before the margin is frozen, then runs the AC loop live and logs
+    SCREENED rows."""
     rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
     lock_path, transport = _enforce_lock_and_transport(synthetic_corpus, rows, tmp_path)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    with pytest.raises(FileNotFoundError, match="margin.json"):
+        run_enforce_unit("format_duration", 2, lock_path=lock_path, log_root=tmp_path / "no-margin")
+    if not (synthetic_corpus / "margin.json").is_file():
+        atomic_write_json(synthetic_corpus / "margin.json", {"margin": 0.01})
     old = loop.PROPOSALS
     loop.PROPOSALS = 4
     try:

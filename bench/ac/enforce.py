@@ -8,7 +8,7 @@ from typing import Any
 
 from ams_gate.prescreen import make_screen
 from ams_gate.prescreen.lock import JEV_FIELDS, canonical_json, lock_document, lock_sha256, validate_lock
-from bench.ac.evidence import load_json
+from bench.ac.evidence import MARGIN_FILE, load_json
 from bench.ac.labels import label_unit
 from bench.ac.loop import LOG_ROOT, enforce_unit_dir, run_unit
 from bench.ac.sandbox import Sandbox
@@ -46,6 +46,8 @@ def run_enforce_unit(task_name: str, run_seed: int, *, lock_path: str | Path, pr
                      transport: Any = None) -> dict[str, Any]:
     """Run one enforce unit and compute its held-out labels with the same local evaluator as shadow units."""
     root = Path(log_root)
+    if not (root / MARGIN_FILE).is_file():  # the statement freezes the G5 margin before the first enforce run
+        raise FileNotFoundError("margin.json must exist before an enforce run; run python -m bench.ac margin")
     lock_doc = read_enforce_lock(lock_path)
     factory, sha = screen_factory(lock_doc, transport=transport)
     sandbox = Sandbox() if sandbox is None else sandbox
