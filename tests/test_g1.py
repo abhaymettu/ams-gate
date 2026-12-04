@@ -79,6 +79,9 @@ def test_m1_runs_with_the_kill_switch_live() -> None:
     assert ks["audited"] > 0 and ks["folded"] > 0 and ks["rotations"] > 0
     assert ks["tripped"] is False  # a null world gives Stage-1 ACCEPT far below eps_drop
     assert r["checks"]["m1.killswitch_exercised"] is True
+    fw = r["rows"][0]["familywise"]
+    assert 0 < fw["gated"] <= r["rows"][0]["gated"] and fw["any_accept"] <= fw["gated"]
+    assert "M1.P2.familywise_false_accept_le_bar" in r["checks"]
 
 
 def test_m1_audit_wrapper_turns_some_drops_into_audited_passes_and_a_trip_passes_all(tmp_path) -> None:

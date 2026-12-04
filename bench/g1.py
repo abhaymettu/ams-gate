@@ -517,6 +517,7 @@ def cache_m1_combo(cell: str, screen_name: str, target: int, me: dict[str, Any],
     root = tempfile.mkdtemp(prefix=f"g1-M1-{screen_name}-")
     cases = confirm_cases()
     audits = 0
+    family = {"gated": 0, "any_accept": 0}  # gate_many runs each child at alpha / k: its contract is per call
     try:
         ensure_state(root, M1_EPS_DROP)
         stream_index = 0
@@ -548,12 +549,16 @@ def cache_m1_combo(cell: str, screen_name: str, target: int, me: dict[str, Any],
                                           hooked=True)
             for j, child in enumerate(children, start=1):
                 record_verdict(stats, verdicts[child], j)
+            if any(verdicts[c].verdict != "SCREENED" for c in children):
+                family["gated"] += 1
+                family["any_accept"] += int(any(verdicts[c].verdict == "ACCEPT" for c in children))
             stats["streams_or_runs"] += 1
             stream_index += 1
         ks = load_state(root) or {}
     finally:
         shutil.rmtree(root, ignore_errors=True)
     row = finalize_stats(cell, screen_name, stats)
+    row["familywise"] = {**family, "rate": family["any_accept"] / family["gated"] if family["gated"] else 0.0}
     row["killswitch"] = {"eps_drop": M1_EPS_DROP, "audit_rho": M1_AUDIT_RHO, "audited": audits,
                          "folded": int(ks.get("n", 0)), "rotations": int(ks.get("rotations", 0)),
                          "e_value": float(ks.get("e_value", 1.0)), "tripped": bool(ks.get("tripped", False))}
@@ -599,6 +604,14 @@ def add_row_metrics(row: dict[str, Any], metrics: dict[str, dict], checks: dict[
                                                   row["mean_calls_ci_high"], row["mean_calls_n"])
     if row["screen"] in CONTRACT_SCREENS:
         checks[f"{key}.false_accept_le_bar"] = bool(row["false_accept"] <= BAR)
+    if "familywise" in row:
+        # per child the M1 rate sits near alpha / k, far under the bar; the gate_many contract is per call, so the
+        # call-level any-false-ACCEPT rate is held to the same bar
+        fw = row["familywise"]
+        metrics[f"{key}.familywise_false_accept_given_gated"] = common.rate_metric(int(fw["any_accept"]),
+                                                                                    int(fw["gated"]))
+        if row["screen"] in CONTRACT_SCREENS:
+            checks[f"{key}.familywise_false_accept_le_bar"] = bool(fw["rate"] <= BAR)
     if "jge2" in row:
         j = row["jge2"]
         metrics[f"{key}.pr_accept_jge2_given_gated"] = common.rate_metric(int(j["accepts"]), int(j["gated"]))
