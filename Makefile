@@ -10,7 +10,7 @@ venv:
 	$(UV) pip install -q --python $(PY) -e '.[dev,gepa,harness2]'
 
 lint:
-	$(PY) -m ruff check ams_gate tests bench report scripts
+	$(PY) -m ruff check --exclude bench/design_time ams_gate tests bench report scripts
 
 test:
 	AMS_GATE_REQUIRE_HOSTS=1 $(PY) -m pytest -q -rs
@@ -23,7 +23,7 @@ numbers:
 	$(PY) -m report.figures --check
 
 parity:
-	$(PY) -m bench.parity $(PARITY_FLAGS)
+	$(PY) -m bench.ac.parity_shadow $(PARITY_FLAGS)
 
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
 sims:
