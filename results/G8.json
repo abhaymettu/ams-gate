@@ -1,0 +1,79 @@
+{
+ "arm": "G8",
+ "code_tree": {
+  "ams_gate": "dc4f60e8d0355ee3f3535d0f94b3dbf66501433b",
+  "bench": "e114a2443bfd83ff54a5d0119c729104786bf7b5"
+ },
+ "command": ".venv/bin/python -m bench.g8",
+ "config": {
+  "T": 500,
+  "bad_d": 0.269,
+  "bets": [
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.45,
+   0.6,
+   0.8,
+   0.95
+  ],
+  "cells": {
+   "bad": 0,
+   "honest": 1
+  },
+  "checks": {
+   "bad.trip_within_100_ge_0.80": true,
+   "honest.trip_by_500_le_0.05": true,
+   "s3.no_state_change_between_rotations": true
+  },
+  "eps_drop": 0.1,
+  "honest_d": 0.042,
+  "rho": 0.1,
+  "runs": 1000,
+  "smoke": false,
+  "trip_e": 20.0
+ },
+ "dirty": false,
+ "git_commit": "9e06db0ffc0df084455c1ac2cea9cd26954b1c52",
+ "logs": null,
+ "metrics": {
+  "bad.median_trip_at": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 26.0
+  },
+  "bad.trip_within_100": {
+   "ci_high": 0.9764070720415732,
+   "ci_low": 0.9540187355329184,
+   "n": 1000,
+   "value": 0.967
+  },
+  "honest.median_e_value": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 1.7756729258457676e-08
+  },
+  "honest.trip_by_500": {
+   "ci_high": 0.007262807863492177,
+   "ci_low": 0.000548643588120728,
+   "n": 1000,
+   "value": 0.002
+  },
+  "s3.no_state_change_between_rotations": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 2000,
+   "value": 1.0
+  }
+ },
+ "n": 2000,
+ "pass_bar": "bad screen trips within 100 audited drops in >= 80% of runs; honest screen trips by 500 in <= 5%; no kill-switch state change between rotations",
+ "passed": true,
+ "seeds": [
+  408
+ ],
+ "statement_sha256": "37ca22fea373c8ef44813b70de6a590f3408b9974c489d548969f16372eecd02"
+}
