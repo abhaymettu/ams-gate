@@ -88,7 +88,7 @@ def test_fixture_home_lifecycle_c69_c70_c71_c72(tmp_path, capsys, host):
     assert ams(capsys, "init", str(root))[0] == 0  # idempotent: nothing changed, nothing written
     assert ams(capsys, "verify", str(root))[0] == 0
     code, doc, _ = ams(capsys, "selftest")  # C72
-    assert code == 0 and doc["ok"] and len(doc["vectors"]) == 5  # four v0.1 vectors and the v0.2 set
+    assert code == 0 and doc["ok"] and len(doc["vectors"]) == 8  # five gate vectors plus three lint vectors
 
     target = root / manifest["files"][0]["path"]
     installed = target.read_bytes()

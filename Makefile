@@ -24,6 +24,7 @@ numbers:
 
 parity:
 	$(PY) -m bench.parity $(PARITY_FLAGS)
+	$(PY) -m bench.parity $(PARITY_FLAGS) --prescreen pass-all
 
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
 sims:
