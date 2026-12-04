@@ -1,6 +1,7 @@
 {
  "design": [
   "DESIGN.md",
+  "DESIGN-V02.md",
   "KERNEL/CONTRACTS.md",
   "KERNEL/INVARIANTS.md"
  ],

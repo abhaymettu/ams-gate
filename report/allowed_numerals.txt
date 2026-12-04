@@ -10,6 +10,7 @@ Wilson 95% | confidence level of every interval, fixed in bench/STATEMENT.md (Co
 1.96 SE | normal quantile for mean intervals, fixed in bench/STATEMENT.md (Common)
 Python 3.10+ | minimum Python version, pyproject.toml requires-python
 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED | CLI exit codes, ams_gate/cli.py RUN_EXIT
+13 for FUTILE, 14 for KEEP_SAMPLING and 15 for ERROR | CLI exit codes, ams_gate/cli.py RUN_EXIT
 Claude Haiku 5.5 | model version of the executor fixed in bench/STATEMENT.md
 (1947). | citation year, Kelley
 (2001). | citation year, Brennan
@@ -24,3 +25,8 @@ arXiv:2411.00640 | arXiv identifier, Miller
 arXiv:2608.11323 | arXiv identifier, Srinivasan
 arXiv:2103.06476 | arXiv identifier, Waudby-Smith, Arbour, Sinha, Kennedy and Ramdas
 arXiv:2610.14224 | arXiv identifier, Harness²
+v0.2.0 | release version label
+v0.1.0 | release version label
+v0.2 | release version label
+v0.1 | release version label
+Llama-3.1-8B-Instruct (Q4_K_M) | local model fixed for R2v2 (results/logs/R2v2/pilot_tasks.json)

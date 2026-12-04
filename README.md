@@ -42,15 +42,16 @@ ams-gate selftest
 ams-gate run --eval-cmd 'python eval.py {candidate} {case} {seed}' --cases confirm.txt --parent v1 --child v2
 ```
 
-`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict on stderr and the full verdict as
-JSON on stdout; the exit code is 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED.
+`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict, then the full verdict as JSON.
+Exit codes: 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED;
+13 for FUTILE, 14 for KEEP_SAMPLING and 15 for ERROR (KEEP_SAMPLING: an offline step that wants more rows).
 
 ```python
 from ams_gate import gate
 
 v = gate(evaluate, parent="v1", child="v2", cases=confirm_cases, selection=selection_records)
 if v.verdict == "ACCEPT":
-    best_score += v.paired_gain  # incumbent score plus the fresh gain, never the selection score
+    best_score += v.stored_gain  # incumbent score plus the fresh gain, corrected for stopping early
 ```
 
 Python 3.10+, numpy only, MIT.
@@ -89,6 +90,29 @@ p = 3.6e-15).
 Every arm was pre-registered in `bench/STATEMENT.md` before it ran, and every number on this page renders from
 `results/*.json`. Null calibration, known-answer power, the optimizer simulation, the AMS protocol replication and
 the Harness² demo are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), with every metric and interval.
+
+## v0.2 evidence
+
+v0.2 makes `mode="auto"` the default: an exact fixed-horizon test for binary scores, a betting e-process for bounded
+ones, futility stops for null edits, and a parent-score cache. Each arm below was pre-registered in
+`bench/STATEMENT.md`; a missed bar is shown as fail.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-v02-dark.png">
+  <img alt="Three bar charts with intervals: null false-ACCEPT rates of the auto gate on three cells against the pre-registered bar, gate calls per gate of the v0.1 and v0.2 gates in the greedy loop simulation, and the held-out gain of GEPA naive versus GEPA with the v0.2 hook on Haiku dyck_languages. Values are in docs/BENCHMARKS.md." src="docs/assets/results-v02-light.png">
+</picture>
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| N0v2 | null calibration, auto mode | pass | 19 of 19 sub-checks passed |
+| K1v2 | planner calibration and estimates | pass | 45 of 45 sub-checks passed |
+| S1v2 | greedy optimizer simulation, auto mode | fail | 7 of 8 sub-checks passed; failed: `continuous.S1-P2` |
+| G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
+| CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
+| R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
+| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+
+Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
 
 ## Limits
 

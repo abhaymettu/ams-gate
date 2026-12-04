@@ -4,6 +4,10 @@
   "gist": "When an agent loop keeps an edit because its score went up, how often did the edit help? This gate re-tests each edit on cases and seeds the optimizer never saw.",
   "summary": "Re-tests each winning edit on fresh pairs with an always-valid bound, reports the Kelley-shrunk gain, and flags edits whose stated rule a one-fact flip cannot confirm.",
   "repo": "https://github.com/abhaymettu/ams-gate",
+  "hero_image": {
+    "light": "docs/assets/results-v02-light.png",
+    "alt": "Three bar charts: null false-ACCEPT rates of the v0.2 auto gate on three cells against the pre-registered bar, gate calls per gate of the v0.1 and v0.2 gates in the greedy loop simulation, and held-out gain of naive GEPA against GEPA with the v0.2 hook on Haiku dyck_languages, 1 run per arm."
+  },
   "headline_numbers": [
     {
       "label": "wrong rule edits let through: accept-if-examples-pass vs the flip probe (120 edits)",
@@ -11,19 +15,19 @@
       "command": "python -m bench.cf1"
     },
     {
-      "label": "GEPA held-out gain over the seed instruction: naive vs gated (3 runs per arm)",
-      "value": "0.244 vs 0.252",
-      "command": "python -m bench.r1r2 all"
+      "label": "v0.2 gate calls per live GEPA run, Haiku dyck_languages: v0.1 vs v0.2 (bar 812)",
+      "value": "1353.3 vs 795",
+      "command": "python -m bench.r2v2 write"
     },
     {
-      "label": "edits kept per GEPA run: naive vs gated",
-      "value": "5.67 vs 2.33",
-      "command": "python -m bench.r1r2 all"
+      "label": "held-out gain, v0.2 minus naive GEPA, 6 cells at 1 run per arm (one-sided bound, bar -0.03)",
+      "value": "+0.108 (bound -0.031, missed)",
+      "command": "python -m bench.r2v2 write"
     }
   ],
   "site": {
     "eyebrow": "Accept step · sequential bound · Kelley shrinkage · MIT",
-    "blurb": "When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? Of 17 edits GEPA accepted on one task, 52.9% replicated and the gate called 12 noise. The write-up covers the method, seven pre-registered arms and where the planner missed.",
+    "blurb": "When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? Of 17 edits GEPA accepted on one task, 52.9% replicated and the gate called 12 noise. The write-up covers the method, every pre-registered arm and the bars v0.2 missed.",
     "field": "agentic",
     "group": "ml",
     "line": "Does a self-improving agent's accepted edit help, or was it noise?",

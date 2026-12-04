@@ -32,6 +32,8 @@ labels it used either way.
 of d. `se` is the case-clustered standard error with the CR1 small-sample factor: with `C` distinct cases,
 `se^2 = C / (C - 1) * sum_c (sum_{i in c} (d_i - mean))^2 / n^2`, which equals `sd/sqrt(n)` (ddof 1) when no case
 repeats and stays honest when cases repeat across seeds. With fewer than 2 cases `se` is undefined and the gate refuses.
+Rounding floor: a computed `se` at or below `64 * eps * max|d|` (eps the float64 machine epsilon) is float residue of
+`d - mean`, not variance a float can resolve, and `se` is 0 (tied pairs, 2.5).
 
 2.4 Decision, `min_gain` (default 0) and one-sided error `alpha` (default 0.05) per side:
 - `ACCEPT`, `stop_reason` `lcb_above_min_gain`, when the lower bound exceeds `min_gain`;
@@ -40,16 +42,17 @@ repeats and stays honest when cases repeat across seeds. With fewer than 2 cases
 The same strings apply in both modes; fixed mode decides once, at `max_pairs`.
 `UNDISCRIMINATED` comes only from the counterfactual layer (section 4).
 
-2.5 Bounds. `mode="sequential"` (default): the asymptotic confidence sequence of Waudby-Smith, Arbour, Sinha, Kennedy and
+2.5 Bounds. `mode="sequential"` (the v0.1 default; v0.2 defaults to `mode="auto"`, section 8): the asymptotic confidence sequence of Waudby-Smith, Arbour, Sinha, Kennedy and
 Ramdas (arXiv 2103.06476), two-sided at level `1 - 2 alpha`:
 `mean_t +- se_t * sqrt(t) * sqrt( 2 (t r^2 + 1) / (t^2 r^2) * log( sqrt(t r^2 + 1) / (2 alpha) ) )`,
 with `r^2 = (-2 log(2 alpha) + log(-2 log(2 alpha) + 1)) / t_star` and `t_star = max_pairs`. The gate looks after
 every `batch` pairs (default 10) once `t >= min_pairs` (default 20), and stops at the first decision. `mode="fixed"`:
-spend `max_pairs`, then one Student-t bound with `C - 1` degrees of freedom (C distinct cases) at `alpha` per side (t quantile computed
+spend the horizon `n_max = min(max_pairs, fresh pairs available)`, then one Student-t bound with `C - 1` degrees of freedom (C distinct cases) at `alpha` per side (t quantile computed
 in-house, no scipy). Fixed-mode power is analytic: `P(ACCEPT) = 1 - Phi(z_{1-alpha} - (delta - min_gain)/SE)`.
 The sequential boundary is mapped to Student-t with `C - 1` degrees of freedom at the same tail probability, so
-few sampled cases widen it. A look with `se == 0` (all pairs tied) has bound `(-inf, inf)` in both modes: no decision,
-and at `max_pairs` the verdict is `NOISE`. Deterministic 0/1 evals should use `mode="betting"` with `bounds`.
+few sampled cases widen it. The horizon `n_max` depends only on counts (cases, seeds, offline rows), never on a score, so it is
+fixed before the first pair is read; sequential mode looks up to the same `n_max`. A look with `se == 0` (all pairs tied) has bound `(-inf, inf)` in both modes: no decision,
+and at `n_max` the verdict is `NOISE`. Deterministic 0/1 evals should use `mode="betting"` with `bounds`.
 
 2.5b Betting bound. `mode="betting"` needs `bounds=(lo, hi)`, the range of one score (a `ValueError` without it, or
 when any score falls outside it). Betting mode uses each case at most once (live mode: its first fresh seed; offline mode
@@ -102,9 +105,9 @@ Given `min_effect`, `alpha`, `power`: for each `n_s'` in (1, 2, 3, 5) the smalle
 `SE <= min_effect / (z_{1-alpha} + z_{power})`; pick the fewest evals `2 n_c' n_s'`, ties to fewer seeds. With an unlimited case pool one seed always wins
 (the `pc` term only shrinks with cases), so `max_cases` (default none) caps `n_c'`; seeds then pay off, and `n_s'`
 ranges over (1, 2, 3, 5, 10). When no option meets the target under the cap, `plan` raises `ValueError` naming the
-smallest achievable SE. The plan
-also predicts the sequential stopping time at `min_effect`: the smallest `t` with `min_effect > radius(t)` where the
-radius uses the per-pair sd `sqrt(2 (sigma2_pc + sigma2_ps:c,e))`.
+smallest achievable SE. Stopping-time
+predictions come from `predict()`, which runs the actual gate on synthetic rows (DESIGN-V02 7.3); v0.1.0's
+deterministic boundary-crossing predictor is removed (DESIGN-V02 7.1).
 
 ## 4. Counterfactual and placebo
 
@@ -143,6 +146,15 @@ Pre-registered in `bench/STATEMENT.md` (frozen, hashed into every results file) 
 known answer, S1 optimizer simulation, CF1 counterfactual, R1 replication of AMS Finding 3's protocol, R2 GEPA naive vs
 GEPA with ams-gate, H1 Harness² demo. Every number in `README.md`, `docs/BENCHMARKS.md`, `site/writeup.md` and the
 `docs/assets/` figures is rendered from `results/*.json` (I6).
+
+## 8. v0.2.0: mode "auto" (the default)
+
+From v0.2.0, `gate()` and `ams-gate run` default to `mode="auto"`: a fixed-horizon gate routed by outcome type (exact
+McNemar with completion certificates for binary scores, betting e-processes for bounded scores, clustered Student-t
+for unbounded scores), a futility e-process, a parent-score cache, a planner that simulates the gate, a
+median-unbiased `stored_gain`, and a generic G/D-study with strata. The method and its claims are in `DESIGN-V02.md`.
+Sections 2 to 6 above stay the method of the explicit v0.1 modes (`sequential`, `fixed`, `betting`), which return
+the v0.1.0 verdicts and JSON key set unchanged.
 
 ## 7. Out of scope
 

@@ -17,8 +17,9 @@ The full method, every pre-registered arm with every metric, the limits and the 
   with the prior `(mu0, tau2)` estimated from the loop's own history of gains. Shrinkage is reported and never
   decides; the bound alone decides.
 - **G-study and D-study.** `ams-gate plan` decomposes a pilot into candidate, case and seed variance components
-  (design `p x (s:c)`, Brennan) and returns the cases and seeds that reach a target power at a minimum effect, with
-  the predicted sequential stopping point.
+  (design `p x (s:c)`, Brennan) and returns the cases and seeds that reach a target power at a minimum effect. In
+  v0.2 the horizon is checked by simulating the gate itself (K1-v2); v0.1.0 also printed a predicted sequential
+  stopping point, which v0.2 removed.
 - **Counterfactual and placebo.** An edit states its rule and the strongest rival rule that fits its evidence. The
   flip-one-fact probe changes the one fact on which the two disagree and asks an oracle which answer is right. A
   placebo flip changes a fact neither rule uses. An ACCEPT whose probe fails, or whose placebo moves the output as
@@ -42,6 +43,13 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | R1 | AMS Finding 3 protocol, replicated | 17 | reported | none recorded | matches |
 | R2 | GEPA naive versus GEPA gated | 6 | reported | none recorded | matches |
 | H1 | Harness² demo with the gate | 1 | pass | none recorded | matches |
+| N0v2 | null calibration, auto mode | 190,000 | pass | 19 of 19 sub-checks passed | matches |
+| K1v2 | planner calibration and estimates | 4000 | pass | 45 of 45 sub-checks passed | matches |
+| S1v2 | greedy optimizer simulation, auto mode | 1000 | fail | 7 of 8 sub-checks passed; failed: `continuous.S1-P2` | matches |
+| G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
+| CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
+| R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
+| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
 
 ### N0: null calibration
 
@@ -79,8 +87,8 @@ scores. Bar: every cell's false-accept rate <= 0.05 + 2 sqrt(0.05 x 0.95 / 10000
 Planted effects of k fixed-n standard errors at n = 200, 4000 gates per cell.
 Bar: fixed: in every cell |ACCEPT rate - (1 - Phi(z_0.95 - k))| <= 3 MC SE + 0.01; sequential: at k >= 3 mean pairs <= 0.8 x 200 in every sigma; plan: predicted_sequential_pairs within 35% of the empirical median stopping pairs of ACCEPTed sequential gates at k = 3, sigma = 1; betting: at k = 0 the betting ACCEPT rate <= alpha + 3 MC SE. Result: fail, 37 of 38 sub-checks passed; failed: `plan`.
 
-The plan check compares `ams-gate plan`'s predicted sequential stopping point with the empirical median stopping
-point of accepted gates: predicted 166 pairs, observed
+v0.1.0's plan check compared `ams-gate plan`'s predicted sequential stopping point with the empirical median
+stopping point of accepted gates (K1-v2 replaces it): predicted 166 pairs, observed
 110, relative error 50.9%.
 
 | metric | value | interval | n |
@@ -421,6 +429,477 @@ pass.
 | `gate_verdicts_logged` | 4 | none | 4 |
 | `independent_comparisons` | 1 | none | 1 |
 | `mean_paired_gain` | 0.904 | none | 4 |
+
+## Evidence, v0.2.0 (auto mode)
+
+Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on the exit tree with `code_tree` recorded; `make verify` reruns nothing but refuses a simulation result whose code tree differs from the current one and replays the live arms from their logs.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| N0v2 | null calibration, auto mode | pass | 19 of 19 sub-checks passed |
+| K1v2 | planner calibration and estimates | pass | 45 of 45 sub-checks passed |
+| S1v2 | greedy optimizer simulation, auto mode | fail | 7 of 8 sub-checks passed; failed: `continuous.S1-P2` |
+| G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
+| CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
+| R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
+| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+
+### N0v2: null calibration, auto mode
+
+Result: **pass**; 19 of 19 sub-checks passed. Pass bar: false-ACCEPT <= 0.05436 in B1, B1-cold, B2, B3, F1, U1, U2, U3, C1, C2; K5 false-FUTILE <= 0.208; L1, L2, L3 false ACCEPTs over gated null siblings <= 0.05436 and Pr(A_j | gated) <= 0.05436 for every j >= 2; false-futility sub-arm: FUTILE rate <= 0.208 in B1 and C1 at Delta = min_effect; C3, C4 and B1-cold at Delta = mde reported. Command: `heavy-slot run -- .venv/bin/python -m bench.n0v2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `B1-cold.false_accept_rate` | 0.040 | [0.037, 0.044] | 10,000 |
+| `B1-cold.futile_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B1-cold.mean_calls` | 379.6 | [379.4, 379.8] | 10,000 |
+| `B1-cold.mean_pairs` | 189.8 | [189.7, 189.9] | 10,000 |
+| `B1-cold_mde.accept_rate` | 0.801 | [0.793, 0.809] | 10,000 |
+| `B1-cold_mde.futile_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B1-cold_mde.mean_calls` | 382.8 | [382.6, 383.1] | 10,000 |
+| `B1-cold_mde.mean_pairs` | 191.4 | [191.3, 191.5] | 10,000 |
+| `B1.false_accept_rate` | 0.035 | [0.031, 0.038] | 10,000 |
+| `B1.futile_rate` | 0.734 | [0.726, 0.743] | 10,000 |
+| `B1.mean_calls` | 196.9 | [194.0, 199.7] | 10,000 |
+| `B1.mean_pairs` | 98.43 | [97.01, 99.85] | 10,000 |
+| `B1_mde.accept_rate` | 0.732 | [0.723, 0.741] | 10,000 |
+| `B1_mde.futile_rate` | 0.128 | [0.122, 0.135] | 10,000 |
+| `B1_mde.mean_calls` | 342.3 | [340.2, 344.5] | 10,000 |
+| `B1_mde.mean_pairs` | 171.2 | [170.1, 172.2] | 10,000 |
+| `B2.false_accept_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.futile_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.mean_calls` | 397.5 | [397.4, 397.5] | 10,000 |
+| `B2.mean_pairs` | 198.7 | [198.7, 198.8] | 10,000 |
+| `B3.false_accept_rate` | 0.030 | [0.027, 0.033] | 10,000 |
+| `B3.futile_rate` | 0.738 | [0.729, 0.747] | 10,000 |
+| `B3.mean_calls` | 198.0 | [195.2, 200.8] | 10,000 |
+| `B3.mean_pairs` | 99.01 | [97.60, 100.4] | 10,000 |
+| `C1.false_accept_rate` | 0.049 | [0.045, 0.054] | 10,000 |
+| `C1.futile_rate` | 0.681 | [0.672, 0.691] | 10,000 |
+| `C1.mean_calls` | 278.2 | [276.0, 280.4] | 10,000 |
+| `C1.mean_pairs` | 139.1 | [138.0, 140.2] | 10,000 |
+| `C1_mde.accept_rate` | 0.795 | [0.787, 0.802] | 10,000 |
+| `C1_mde.futile_rate` | 0.038 | [0.034, 0.042] | 10,000 |
+| `C1_mde.mean_calls` | 393.4 | [392.6, 394.1] | 10,000 |
+| `C1_mde.mean_pairs` | 196.7 | [196.3, 197.0] | 10,000 |
+| `C2.false_accept_rate` | 0.047 | [0.043, 0.052] | 10,000 |
+| `C2.futile_rate` | 0.724 | [0.715, 0.732] | 10,000 |
+| `C2.mean_calls` | 260.4 | [258.1, 262.7] | 10,000 |
+| `C2.mean_pairs` | 130.2 | [129.1, 131.3] | 10,000 |
+| `C3.false_accept_rate` | 0.022 | [0.020, 0.025] | 10,000 |
+| `C3.futile_rate` | 0.791 | [0.783, 0.798] | 10,000 |
+| `C3.mean_calls` | 199.0 | [196.4, 201.7] | 10,000 |
+| `C3.mean_pairs` | 99.50 | [98.18, 100.8] | 10,000 |
+| `C4.false_accept_rate` | 0.092 | [0.087, 0.098] | 10,000 |
+| `C4.futile_rate` | 0.680 | [0.671, 0.689] | 10,000 |
+| `C4.mean_calls` | 304.2 | [302.5, 306.0] | 10,000 |
+| `C4.mean_pairs` | 152.1 | [151.2, 153.0] | 10,000 |
+| `F1.false_accept_rate` | 0.032 | [0.029, 0.036] | 10,000 |
+| `F1.futile_rate` | 0.718 | [0.709, 0.727] | 10,000 |
+| `F1.mean_calls` | 70.40 | [69.49, 71.31] | 10,000 |
+| `F1.mean_pairs` | 35.20 | [34.75, 35.66] | 10,000 |
+| `K5.accept_rate` | 0.789 | [0.781, 0.797] | 10,000 |
+| `K5.futile_rate` | 0.133 | [0.126, 0.139] | 10,000 |
+| `K5.mean_calls` | 209.3 | [207.5, 211.2] | 10,000 |
+| `K5.mean_pairs` | 104.7 | [103.7, 105.6] | 10,000 |
+| `L1.false_accept_per_gated` | 0.019 | [0.016, 0.021] | 10,006 |
+| `L1.false_accept_rate` | 0.019 | [0.016, 0.021] | 10,006 |
+| `L1.futile_rate` | 0.735 | [0.726, 0.744] | 10,006 |
+| `L1.mean_calls` | 40.89 | [40.28, 41.51] | 10,006 |
+| `L1.mean_pairs` | 33.40 | [32.96, 33.83] | 10,006 |
+| `L1.pr_accept_jge2_given_gated` | 0.017 | [0.015, 0.020] | 8906 |
+| `L1.referee_policy.pr_accept_j2_after_near_miss` | 0.064 | [0.041, 0.098] | 297 |
+| `L2.false_accept_per_gated` | 0.024 | [0.021, 0.027] | 10,000 |
+| `L2.false_accept_rate` | 0.024 | [0.021, 0.027] | 10,000 |
+| `L2.futile_rate` | 0.726 | [0.717, 0.734] | 10,000 |
+| `L2.mean_calls` | 41.48 | [40.85, 42.11] | 10,000 |
+| `L2.mean_pairs` | 33.48 | [33.04, 33.93] | 10,000 |
+| `L2.pr_accept_jge2_given_gated` | 0.021 | [0.018, 0.025] | 8778 |
+| `L3.false_accept_per_gated` | 0.015 | [0.013, 0.017] | 10,008 |
+| `L3.false_accept_rate` | 0.015 | [0.013, 0.017] | 10,008 |
+| `L3.futile_rate` | 0.749 | [0.741, 0.757] | 10,008 |
+| `L3.mean_calls` | 39.66 | [39.06, 40.26] | 10,008 |
+| `L3.mean_pairs` | 32.76 | [32.33, 33.19] | 10,008 |
+| `L3.pr_accept_jge2_given_gated` | 0.011 | [0.009, 0.014] | 8912 |
+| `U1.false_accept_rate` | 0.013 | [0.011, 0.015] | 10,000 |
+| `U1.futile_rate` | 0.932 | [0.927, 0.937] | 10,000 |
+| `U1.mean_calls` | 162.9 | [160.9, 164.8] | 10,000 |
+| `U1.mean_pairs` | 81.43 | [80.47, 82.40] | 10,000 |
+| `U2.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
+| `U2.futile_rate` | 0.926 | [0.921, 0.931] | 10,000 |
+| `U2.mean_calls` | 185.2 | [183.3, 187.1] | 10,000 |
+| `U2.mean_pairs` | 92.61 | [91.66, 93.55] | 10,000 |
+| `U3.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
+| `U3.futile_rate` | 0.977 | [0.974, 0.979] | 10,000 |
+| `U3.mean_calls` | 173.9 | [172.4, 175.5] | 10,000 |
+| `U3.mean_pairs` | 86.97 | [86.20, 87.74] | 10,000 |
+
+T route contract warning (DESIGN-V02, the T route): iid rows, finite variance; heavy tails or strong skew can push the
+false-futility rate above alpha_f. Measured on skewed nulls: lognormal C3 false ACCEPT
+2.2% [2.0%, 2.5%], false FUTILE 79.1% [78.3%, 79.8%]; mirrored C4 false ACCEPT
+9.2% [8.7%, 9.8%], false FUTILE 68.0% [67.1%, 68.9%].
+
+### K1v2: planner calibration and estimates
+
+Result: **pass**; 45 of 45 sub-checks passed. Pass bar: a: in every cell |dP(ACCEPT)| and |dP(FUTILE)| <= 3 sqrt(p (1 - p) (1/4000 + 1/2000)) + 0.01, |dE[pairs]| <= 3 combined MC SE + 0.02 E_emp, sup_t |dCDF(pairs)| <= 0.05; b: median over pilots |dP(ACCEPT)| <= 0.06, median |E_pred/E_emp - 1| <= 0.10, mean achieved power >= 0.74; c: P(stored_gain >= Delta | ACCEPT) in [0.45, 0.55] widened by 3 MC SE; d: |pi_n - empirical| <= 3 MC SE + 0.005; e reported. Command: `heavy-slot run -- .venv/bin/python -m bench.k1v2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `a.EXACT.x0.5.e_pairs.empirical` | 147.4 | none | 4000 |
+| `a.EXACT.x0.5.e_pairs.predicted` | 145.6 | none | 2000 |
+| `a.EXACT.x0.5.p_accept.empirical` | 0.291 | [0.277, 0.305] | 4000 |
+| `a.EXACT.x0.5.p_accept.predicted` | 0.281 | none | 2000 |
+| `a.EXACT.x0.5.p_futile.empirical` | 0.340 | [0.325, 0.355] | 4000 |
+| `a.EXACT.x0.5.p_futile.predicted` | 0.355 | none | 2000 |
+| `a.EXACT.x0.5.sup_cdf_gap` | 0.023 | none | 4000 |
+| `a.EXACT.x0.e_pairs.empirical` | 101.3 | none | 4000 |
+| `a.EXACT.x0.e_pairs.predicted` | 101.9 | none | 2000 |
+| `a.EXACT.x0.p_accept.empirical` | 0.037 | [0.032, 0.044] | 4000 |
+| `a.EXACT.x0.p_accept.predicted` | 0.038 | none | 2000 |
+| `a.EXACT.x0.p_futile.empirical` | 0.712 | [0.697, 0.725] | 4000 |
+| `a.EXACT.x0.p_futile.predicted` | 0.712 | none | 2000 |
+| `a.EXACT.x0.sup_cdf_gap` | 0.016 | none | 4000 |
+| `a.EXACT.x1.5.e_pairs.empirical` | 175.2 | none | 4000 |
+| `a.EXACT.x1.5.e_pairs.predicted` | 173.7 | none | 2000 |
+| `a.EXACT.x1.5.p_accept.empirical` | 0.942 | [0.935, 0.949] | 4000 |
+| `a.EXACT.x1.5.p_accept.predicted` | 0.939 | none | 2000 |
+| `a.EXACT.x1.5.p_futile.empirical` | 0.047 | [0.041, 0.054] | 4000 |
+| `a.EXACT.x1.5.p_futile.predicted` | 0.055 | none | 2000 |
+| `a.EXACT.x1.5.sup_cdf_gap` | 0.017 | none | 4000 |
+| `a.EXACT.x1.e_pairs.empirical` | 171.3 | none | 4000 |
+| `a.EXACT.x1.e_pairs.predicted` | 171.8 | none | 2000 |
+| `a.EXACT.x1.p_accept.empirical` | 0.732 | [0.718, 0.745] | 4000 |
+| `a.EXACT.x1.p_accept.predicted` | 0.730 | none | 2000 |
+| `a.EXACT.x1.p_futile.empirical` | 0.129 | [0.119, 0.140] | 4000 |
+| `a.EXACT.x1.p_futile.predicted` | 0.121 | none | 2000 |
+| `a.EXACT.x1.sup_cdf_gap` | 0.020 | none | 4000 |
+| `a.T.x0.5.e_pairs.empirical` | 180.1 | none | 4000 |
+| `a.T.x0.5.e_pairs.predicted` | 181.0 | none | 2000 |
+| `a.T.x0.5.p_accept.empirical` | 0.340 | [0.325, 0.355] | 4000 |
+| `a.T.x0.5.p_accept.predicted` | 0.364 | none | 2000 |
+| `a.T.x0.5.p_futile.empirical` | 0.241 | [0.228, 0.254] | 4000 |
+| `a.T.x0.5.p_futile.predicted` | 0.234 | none | 2000 |
+| `a.T.x0.5.sup_cdf_gap` | 0.014 | none | 4000 |
+| `a.T.x0.e_pairs.empirical` | 141.5 | none | 4000 |
+| `a.T.x0.e_pairs.predicted` | 140.4 | none | 2000 |
+| `a.T.x0.p_accept.empirical` | 0.044 | [0.038, 0.051] | 4000 |
+| `a.T.x0.p_accept.predicted` | 0.044 | none | 2000 |
+| `a.T.x0.p_futile.empirical` | 0.664 | [0.649, 0.678] | 4000 |
+| `a.T.x0.p_futile.predicted` | 0.669 | none | 2000 |
+| `a.T.x0.sup_cdf_gap` | 0.015 | none | 4000 |
+| `a.T.x1.5.e_pairs.empirical` | 199.5 | none | 4000 |
+| `a.T.x1.5.e_pairs.predicted` | 199.7 | none | 2000 |
+| `a.T.x1.5.p_accept.empirical` | 0.981 | [0.976, 0.985] | 4000 |
+| `a.T.x1.5.p_accept.predicted` | 0.977 | none | 2000 |
+| `a.T.x1.5.p_futile.empirical` | 0.004 | [0.002, 0.006] | 4000 |
+| `a.T.x1.5.p_futile.predicted` | 0.003 | none | 2000 |
+| `a.T.x1.5.sup_cdf_gap` | 0.003 | none | 4000 |
+| `a.T.x1.e_pairs.empirical` | 196.8 | none | 4000 |
+| `a.T.x1.e_pairs.predicted` | 197.1 | none | 2000 |
+| `a.T.x1.p_accept.empirical` | 0.789 | [0.777, 0.802] | 4000 |
+| `a.T.x1.p_accept.predicted` | 0.797 | none | 2000 |
+| `a.T.x1.p_futile.empirical` | 0.036 | [0.030, 0.042] | 4000 |
+| `a.T.x1.p_futile.predicted` | 0.035 | none | 2000 |
+| `a.T.x1.sup_cdf_gap` | 0.005 | none | 4000 |
+| `b.mean_achieved_power` | 0.793 | [0.789, 0.797] | 200 |
+| `b.median_abs_dp_accept` | 0.023 | none | 200 |
+| `b.median_abs_e_ratio_minus_1` | 0.002 | none | 200 |
+| `b.median_horizon` | 138 | none | 200 |
+| `c.pooled.raw_ge_delta` | 0.570 | [0.562, 0.578] | 13,777 |
+| `c.pooled.raw_mean_bias` | 0.013 | [0.012, 0.014] | 13,777 |
+| `c.pooled.stored_ge_delta` | 0.507 | [0.499, 0.515] | 13,777 |
+| `d.n100.x0.5.empirical` | 0.306 | [0.292, 0.320] | 4000 |
+| `d.n100.x0.5.pi_n` | 0.311 | none | 1 |
+| `d.n100.x1.5.empirical` | 0.992 | [0.989, 0.994] | 4000 |
+| `d.n100.x1.5.pi_n` | 0.989 | none | 1 |
+| `d.n100.x1.empirical` | 0.801 | [0.789, 0.813] | 4000 |
+| `d.n100.x1.pi_n` | 0.800 | none | 1 |
+| `d.n200.x0.5.empirical` | 0.327 | [0.312, 0.341] | 4000 |
+| `d.n200.x0.5.pi_n` | 0.321 | none | 1 |
+| `d.n200.x1.5.empirical` | 0.986 | [0.982, 0.989] | 4000 |
+| `d.n200.x1.5.pi_n` | 0.986 | none | 1 |
+| `d.n200.x1.empirical` | 0.802 | [0.789, 0.814] | 4000 |
+| `d.n200.x1.pi_n` | 0.800 | none | 1 |
+| `d.n50.x0.5.empirical` | 0.293 | [0.280, 0.308] | 4000 |
+| `d.n50.x0.5.pi_n` | 0.293 | none | 1 |
+| `d.n50.x1.5.empirical` | 0.995 | [0.992, 0.996] | 4000 |
+| `d.n50.x1.5.pi_n` | 0.995 | none | 1 |
+| `d.n50.x1.empirical` | 0.793 | [0.780, 0.806] | 4000 |
+| `d.n50.x1.pi_n` | 0.800 | none | 1 |
+| `e.v01_median_accept_pairs` | 110 | none | 2000 |
+| `e.v02_predicted_median_accept_pairs` | 120 | none | 2000 |
+| `e.v02_predicted_p_accept` | 0.663 | none | 2000 |
+
+### S1v2: greedy optimizer simulation, auto mode
+
+Result: **fail**; 7 of 8 sub-checks passed; failed: `continuous.S1-P2`. Pass bar: per law: S1-P1 v0.2 vs naive fewer false keeps and higher final true score (95% CIs of the paired mean differences exclude 0); S1-P2 v0.2/v0.1 gate calls per gate, upper 95% bootstrap bound <= 0.60; S1-P3 lower 95% bound of v0.2 - v0.1 final true score >= -0.10 x the v0.1 mean; S1-P4 v0.2 false ACCEPTs among gated null edits <= 0.05 + 2 MC SE. Command: `heavy-slot run -- .venv/bin/python -m bench.s1v2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `binary.P1.false_keeps_v02_minus_naive` | -1.62 | [-1.73, -1.52] | 1000 |
+| `binary.P1.final_true_v02_minus_naive` | 0.228 | [0.221, 0.236] | 1000 |
+| `binary.P2.gate_calls_per_gate_ratio` | 0.304 | [0.300, 0.309] | 1000 |
+| `binary.P3.final_true_v02_minus_v01` | 0.151 | [0.143, 0.159] | 1000 |
+| `binary.naive.bar_inflation` | 0.267 | [0.265, 0.270] | 1000 |
+| `binary.naive.false_keeps` | 3.03 | [2.96, 3.09] | 1000 |
+| `binary.naive.final_true` | 0.035 | [0.032, 0.038] | 1000 |
+| `binary.naive.total_calls` | 4000 | [4000, 4000] | 1000 |
+| `binary.naive_matched.bar_inflation` | 0.113 | [0.110, 0.116] | 1000 |
+| `binary.naive_matched.false_keeps` | 4.90 | [4.78, 5.03] | 1000 |
+| `binary.naive_matched.final_true` | 0.135 | [0.127, 0.143] | 1000 |
+| `binary.naive_matched.total_calls` | 16,400 | [16,400, 16,400] | 1000 |
+| `binary.total_gate_calls_ratio` | 0.658 | [0.635, 0.682] | 1000 |
+| `binary.v0.1.bar_inflation` | 0.139 | [0.135, 0.143] | 1000 |
+| `binary.v0.1.false_keeps` | 0.336 | [0.304, 0.368] | 1000 |
+| `binary.v0.1.final_true` | 0.112 | [0.108, 0.117] | 1000 |
+| `binary.v0.1.gate_calls_per_gate` | 391.6 | none | 48,689 |
+| `binary.v0.1.null_false_accept` | 0.008 | [0.008, 0.009] | 39,983 |
+| `binary.v0.1.total_calls` | 23,066.5 | [22,534.2, 23,598.9] | 1000 |
+| `binary.v0.2-nocache.bar_inflation` | 0.016 | [0.010, 0.021] | 1000 |
+| `binary.v0.2-nocache.false_keeps` | 1.78 | [1.70, 1.87] | 1000 |
+| `binary.v0.2-nocache.final_true` | 0.283 | [0.276, 0.290] | 1000 |
+| `binary.v0.2-nocache.gate_calls_per_gate` | 224.4 | none | 91,220 |
+| `binary.v0.2-nocache.null_false_accept` | 0.023 | [0.022, 0.024] | 77,290 |
+| `binary.v0.2-nocache.total_calls` | 24,469.5 | [23,934.6, 25,004.3] | 1000 |
+| `binary.v0.2.bar_inflation` | -0.023 | [-0.028, -0.017] | 1000 |
+| `binary.v0.2.false_keeps` | 1.40 | [1.32, 1.48] | 1000 |
+| `binary.v0.2.final_true` | 0.263 | [0.256, 0.271] | 1000 |
+| `binary.v0.2.gate_calls_per_gate` | 119.2 | none | 105,218 |
+| `binary.v0.2.null_false_accept` | 0.016 | [0.015, 0.017] | 89,106 |
+| `binary.v0.2.total_calls` | 16,546.0 | [16,273.9, 16,818.2] | 1000 |
+| `continuous.P1.false_keeps_v02_minus_naive` | -1.70 | [-1.88, -1.52] | 1000 |
+| `continuous.P1.final_true_v02_minus_naive` | 0.256 | [0.247, 0.266] | 1000 |
+| `continuous.P2.gate_calls_per_gate_ratio` | 0.782 | [0.779, 0.785] | 1000 |
+| `continuous.P3.final_true_v02_minus_v01` | 0.198 | [0.189, 0.207] | 1000 |
+| `continuous.naive.bar_inflation` | 0.149 | [0.148, 0.151] | 1000 |
+| `continuous.naive.false_keeps` | 5.25 | [5.11, 5.38] | 1000 |
+| `continuous.naive.final_true` | 0.064 | [0.059, 0.068] | 1000 |
+| `continuous.naive.total_calls` | 4000 | [4000, 4000] | 1000 |
+| `continuous.naive_matched.bar_inflation` | 0.040 | [0.039, 0.041] | 1000 |
+| `continuous.naive_matched.false_keeps` | 14.73 | [14.37, 15.08] | 1000 |
+| `continuous.naive_matched.final_true` | 0.376 | [0.365, 0.387] | 1000 |
+| `continuous.naive_matched.total_calls` | 29,200 | [29,200, 29,200] | 1000 |
+| `continuous.total_gate_calls_ratio` | 1.70 | [1.63, 1.78] | 1000 |
+| `continuous.v0.1.bar_inflation` | 0.108 | [0.106, 0.111] | 1000 |
+| `continuous.v0.1.false_keeps` | 0.397 | [0.364, 0.430] | 1000 |
+| `continuous.v0.1.final_true` | 0.122 | [0.118, 0.126] | 1000 |
+| `continuous.v0.1.gate_calls_per_gate` | 384.1 | none | 38,514 |
+| `continuous.v0.1.null_false_accept` | 0.013 | [0.012, 0.014] | 31,149 |
+| `continuous.v0.1.total_calls` | 18,793.6 | [18,290.7, 19,296.5] | 1000 |
+| `continuous.v0.2-nocache.bar_inflation` | 0.027 | [0.023, 0.031] | 1000 |
+| `continuous.v0.2-nocache.false_keeps` | 3.54 | [3.41, 3.68] | 1000 |
+| `continuous.v0.2-nocache.final_true` | 0.320 | [0.310, 0.330] | 1000 |
+| `continuous.v0.2-nocache.gate_calls_per_gate` | 300.3 | none | 83,827 |
+| `continuous.v0.2-nocache.null_false_accept` | 0.051 | [0.049, 0.053] | 69,532 |
+| `continuous.v0.2-nocache.total_calls` | 29,173.2 | [28,489.3, 29,857.1] | 1000 |
+| `continuous.v0.2.bar_inflation` | 0.027 | [0.023, 0.031] | 1000 |
+| `continuous.v0.2.false_keeps` | 3.54 | [3.41, 3.68] | 1000 |
+| `continuous.v0.2.final_true` | 0.320 | [0.310, 0.330] | 1000 |
+| `continuous.v0.2.gate_calls_per_gate` | 300.3 | none | 83,827 |
+| `continuous.v0.2.null_false_accept` | 0.051 | [0.049, 0.053] | 69,532 |
+| `continuous.v0.2.total_calls` | 29,173.2 | [28,489.3, 29,857.1] | 1000 |
+
+### G2: G-study and D-study recovery
+
+Result: **pass**; 41 of 41 sub-checks passed. Pass bar: G2-P1: every component's raw estimate has mean within 3 MC SE of the truth (D1, D2, D3 per stratum); G2-P2: median over D3 pilots of realized SE / target in [0.90, 1.10]; G2-P3: allocated cost <= proportional cost at equal SE in >= 95% of D3 pilots, strictly lower median; G2-P4: held-out flag fires in <= 5% of windows at the true components and >= 90% at 2.0x (1.5x reported). Command: `heavy-slot run -- .venv/bin/python -m bench.g2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `D1.c.raw_mean` | 0.502 | [0.493, 0.510] | 1000 |
+| `D1.c.truth` | 0.500 | none | 1000 |
+| `D1.p.raw_mean` | 0.020 | [0.019, 0.021] | 1000 |
+| `D1.p.truth` | 0.020 | none | 1000 |
+| `D1.pc.raw_mean` | 0.102 | [0.099, 0.104] | 1000 |
+| `D1.pc.truth` | 0.100 | none | 1000 |
+| `D1.ps:c,e.raw_mean` | 0.400 | [0.397, 0.403] | 1000 |
+| `D1.ps:c,e.truth` | 0.400 | none | 1000 |
+| `D1.s:c.raw_mean` | 0.051 | [0.049, 0.053] | 1000 |
+| `D1.s:c.truth` | 0.050 | none | 1000 |
+| `D2.c.raw_mean` | 0.403 | [0.396, 0.411] | 1000 |
+| `D2.c.truth` | 0.400 | none | 1000 |
+| `D2.j.raw_mean` | 0.052 | [0.048, 0.055] | 1000 |
+| `D2.j.truth` | 0.050 | none | 1000 |
+| `D2.jc.raw_mean` | 0.030 | [0.030, 0.031] | 1000 |
+| `D2.jc.truth` | 0.030 | none | 1000 |
+| `D2.js:c.raw_mean` | 2.7e-04 | [-4.7e-04, 0.001] | 1000 |
+| `D2.js:c.truth` | 0 | none | 1000 |
+| `D2.p.raw_mean` | 0.020 | [0.019, 0.022] | 1000 |
+| `D2.p.truth` | 0.020 | none | 1000 |
+| `D2.pc.raw_mean` | 0.079 | [0.077, 0.081] | 1000 |
+| `D2.pc.truth` | 0.080 | none | 1000 |
+| `D2.pj.raw_mean` | 0.010 | [0.009, 0.010] | 1000 |
+| `D2.pj.truth` | 0.010 | none | 1000 |
+| `D2.pjc.raw_mean` | 0.019 | [0.018, 0.020] | 1000 |
+| `D2.pjc.truth` | 0.020 | none | 1000 |
+| `D2.pjs:c,e.raw_mean` | 0.301 | [0.299, 0.303] | 1000 |
+| `D2.pjs:c,e.truth` | 0.300 | none | 1000 |
+| `D2.ps:c.raw_mean` | 0.100 | [0.098, 0.102] | 1000 |
+| `D2.ps:c.truth` | 0.100 | none | 1000 |
+| `D2.s:c.raw_mean` | 0.050 | [0.049, 0.052] | 1000 |
+| `D2.s:c.truth` | 0.050 | none | 1000 |
+| `D3.h1.c.raw_mean` | 0.505 | [0.496, 0.515] | 1000 |
+| `D3.h1.c.truth` | 0.500 | none | 1000 |
+| `D3.h1.p.raw_mean` | 0.020 | [0.019, 0.022] | 1000 |
+| `D3.h1.p.truth` | 0.020 | none | 1000 |
+| `D3.h1.pc.raw_mean` | 0.018 | [0.016, 0.021] | 1000 |
+| `D3.h1.pc.truth` | 0.020 | none | 1000 |
+| `D3.h1.ps:c,e.raw_mean` | 0.404 | [0.401, 0.407] | 1000 |
+| `D3.h1.ps:c,e.truth` | 0.400 | none | 1000 |
+| `D3.h1.s:c.raw_mean` | 0.050 | [0.048, 0.052] | 1000 |
+| `D3.h1.s:c.truth` | 0.050 | none | 1000 |
+| `D3.h2.c.raw_mean` | 0.502 | [0.492, 0.512] | 1000 |
+| `D3.h2.c.truth` | 0.500 | none | 1000 |
+| `D3.h2.p.raw_mean` | 0.020 | [0.019, 0.022] | 1000 |
+| `D3.h2.p.truth` | 0.020 | none | 1000 |
+| `D3.h2.pc.raw_mean` | 0.048 | [0.046, 0.051] | 1000 |
+| `D3.h2.pc.truth` | 0.050 | none | 1000 |
+| `D3.h2.ps:c,e.raw_mean` | 0.401 | [0.398, 0.404] | 1000 |
+| `D3.h2.ps:c,e.truth` | 0.400 | none | 1000 |
+| `D3.h2.s:c.raw_mean` | 0.051 | [0.049, 0.053] | 1000 |
+| `D3.h2.s:c.truth` | 0.050 | none | 1000 |
+| `D3.h3.c.raw_mean` | 0.500 | [0.490, 0.509] | 1000 |
+| `D3.h3.c.truth` | 0.500 | none | 1000 |
+| `D3.h3.p.raw_mean` | 0.019 | [0.017, 0.020] | 1000 |
+| `D3.h3.p.truth` | 0.020 | none | 1000 |
+| `D3.h3.pc.raw_mean` | 0.102 | [0.099, 0.105] | 1000 |
+| `D3.h3.pc.truth` | 0.100 | none | 1000 |
+| `D3.h3.ps:c,e.raw_mean` | 0.399 | [0.396, 0.402] | 1000 |
+| `D3.h3.ps:c,e.truth` | 0.400 | none | 1000 |
+| `D3.h3.s:c.raw_mean` | 0.052 | [0.050, 0.054] | 1000 |
+| `D3.h3.s:c.truth` | 0.050 | none | 1000 |
+| `D3.h4.c.raw_mean` | 0.496 | [0.486, 0.507] | 1000 |
+| `D3.h4.c.truth` | 0.500 | none | 1000 |
+| `D3.h4.p.raw_mean` | 0.020 | [0.018, 0.022] | 1000 |
+| `D3.h4.p.truth` | 0.020 | none | 1000 |
+| `D3.h4.pc.raw_mean` | 0.401 | [0.395, 0.406] | 1000 |
+| `D3.h4.pc.truth` | 0.400 | none | 1000 |
+| `D3.h4.ps:c,e.raw_mean` | 0.401 | [0.398, 0.404] | 1000 |
+| `D3.h4.ps:c,e.truth` | 0.400 | none | 1000 |
+| `D3.h4.s:c.raw_mean` | 0.050 | [0.048, 0.052] | 1000 |
+| `D3.h4.s:c.truth` | 0.050 | none | 1000 |
+| `P2.realized_over_target.mean` | 0.998 | [0.996, 1.000] | 1000 |
+| `P2.realized_over_target.median` | 0.999 | none | 1000 |
+| `P3.cost_le_proportional` | 1 | [0.996, 1] | 1000 |
+| `P3.median_cost` | 2386 | none | 1000 |
+| `P3.median_proportional_cost` | 2432 | none | 1000 |
+| `P4.true.flag_rate` | 0 | [2.2e-19, 0.004] | 1000 |
+| `P4.true.median_ratio` | 0.996 | none | 10,000 |
+| `P4.x1.5.flag_rate` | 0.762 | [0.735, 0.787] | 1000 |
+| `P4.x1.5.median_ratio` | 1.22 | none | 10,000 |
+| `P4.x2.0.flag_rate` | 1 | [0.996, 1] | 1000 |
+| `P4.x2.0.median_ratio` | 1.41 | none | 10,000 |
+
+### CF2: counterfactual flip probe, second domain
+
+Result: **pass**; 3 of 3 sub-checks passed. Pass bar: CF2a: CF1's 120 logged edits replayed through the v0.2 verdict pipeline give the same naive, flip and placebo_flip outcomes, 120 of 120. CF2b: flip undetected-wrong below naive (exact McNemar p < 0.05 on the 120 paired outcomes), and the placebo_flip reduction smaller than the flip reduction. Command: `python -m bench.cf2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `cf2a.equal` | 1 | [0.969, 1] | 120 |
+| `cf2b.detection_flip` | 0.491 | [0.398, 0.584] | 108 |
+| `cf2b.detection_naive` | 0.009 | [0.002, 0.051] | 108 |
+| `cf2b.detection_placebo_flip` | 0.065 | [0.032, 0.128] | 108 |
+| `cf2b.failed_edits` | 0.008 | [0.001, 0.046] | 120 |
+| `cf2b.mcnemar_p_flip_vs_naive` | 4.4e-16 | none | 52 |
+| `cf2b.undetected_wrong_flip` | 0.458 | [0.372, 0.547] | 120 |
+| `cf2b.undetected_wrong_naive` | 0.892 | [0.823, 0.936] | 120 |
+| `cf2b.undetected_wrong_placebo_flip` | 0.842 | [0.766, 0.896] | 120 |
+| `cf2b.wrong` | 0.900 | [0.833, 0.942] | 120 |
+
+### R2v2: live GEPA loops, cost and held-out gain
+
+Result: **fail**; 1 of 2 sub-checks passed; failed: `R2-P2`. Pass bar: R2-P1: Haiku x dyck_languages mean v0.2 gate calls per run <= 0.60 x 1,353.3 = 812; R2-P2: pooled over cells, paired by (cell, run seed), held-out gain v0.2 - naive has a one-sided 95% lower bound > -0.03; R2-v2a reported. Command: `python -m bench.r2v2 write`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `P2.heldout_gain_v02_minus_naive` | 0.108 | [-0.031, +inf) | 6 |
+| `claude-haiku-5-5.boolean_expressions.naive.cached_parent_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.naive.edits_kept` | 7 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.naive.gate_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.naive.heldout_gain` | 0.352 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.naive.replicate_share` | 0.286 | [0.082, 0.641] | 7 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.cache_share` | 0.239 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.cached_parent_calls` | 77 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.edits_kept` | 1 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.gate_calls` | 245 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.heldout_gain` | 0.410 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.replicate_share` | 1 | [0.207, 1] | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.cached_parent_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.edits_kept` | 8 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.gate_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.heldout_gain` | 0.048 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.replicate_share` | 0.625 | [0.306, 0.863] | 8 |
+| `claude-haiku-5-5.causal_judgement.v0.2.cache_share` | 0.329 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.cached_parent_calls` | 613 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.edits_kept` | 3 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.gate_calls` | 1249 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.heldout_gain` | 0.143 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.replicate_share` | 1 | [0.439, 1] | 3 |
+| `claude-haiku-5-5.dyck_languages.naive.cached_parent_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.naive.edits_kept` | 6 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.naive.gate_calls` | 0 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.naive.heldout_gain` | 0.224 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.naive.replicate_share` | 0.500 | [0.188, 0.812] | 6 |
+| `claude-haiku-5-5.dyck_languages.v0.2.cache_share` | 0.241 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.cached_parent_calls` | 253 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.edits_kept` | 2 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.gate_calls` | 795 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.heldout_gain` | 0.314 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.replicate_share` | 1 | [0.342, 1] | 2 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.cached_parent_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.edits_kept` | 5 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.gate_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.heldout_gain` | -0.505 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.replicate_share` | 0.200 | [0.036, 0.624] | 5 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.cache_share` | 0.235 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.cached_parent_calls` | 55 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.edits_kept` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.gate_calls` | 179 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.heldout_gain` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.cached_parent_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.edits_kept` | 6 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.gate_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.heldout_gain` | 0.095 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.replicate_share` | 0.500 | [0.188, 0.812] | 6 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.cache_share` | 0.442 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.cached_parent_calls` | 622 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.edits_kept` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.gate_calls` | 784 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.heldout_gain` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.cached_parent_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.edits_kept` | 4 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.gate_calls` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.heldout_gain` | 0.005 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.replicate_share` | 0.250 | [0.046, 0.699] | 4 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.cache_share` | 0.340 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.cached_parent_calls` | 327 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.edits_kept` | 1 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.gate_calls` | 635 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.heldout_gain` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.replicate_share` | 0 | [0, 0.793] | 1 |
+| `v2a.pairs_v01` | 2030 | none | 31 |
+| `v2a.pairs_v01_decided` | 1750 | none | 25 |
+| `v2a.pairs_v02_decided` | 752 | none | 31 |
+| `v2a.undetermined` | 0.194 | [0.092, 0.363] | 31 |
+| `v2a.virtual_cached_parent_calls` | 410 | none | 31 |
+
+### H1v2: Harness² demo with the v0.2 hook
+
+Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass with the v0.2 hook installed, and the gate's verdicts are logged in results/H1v2.json. Command: `python -m bench.h1v2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `control_accept_rate` | 0 | [0, 0.490] | 4 |
+| `demo_checks_passed` | 1 | none | 1 |
+| `demo_tasks_done` | 2 | none | 2 |
+| `gate_accept_rate` | 1 | [0.510, 1] | 4 |
+| `gate_verdicts_logged` | 4 | none | 4 |
+| `independent_comparisons` | 1 | none | 1 |
+| `mean_calls` | 54 | none | 4 |
+
+### R2v2: replay of v0.1.0 R2 under auto mode
+
+The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): 31 gates, 19.4% of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{"ACCEPT->ACCEPT": 1, "ACCEPT->undetermined": 6, "NOISE->ACCEPT": 2, "NOISE->FUTILE": 20, "NOISE->NOISE": 2}`.
 
 ## Limits
 

@@ -190,6 +190,8 @@ def metric(results: dict, arm: str, name: str) -> dict:
 
 def panel(title: str, sub: str, rows: list[tuple[str, dict, bool]], fmt, t: dict) -> str:
     top = max(m["ci_high"] if m["ci_high"] is not None else m["value"] for _, m, _ in rows) * 1.04
+    if not top > 0:
+        raise RenderError(f"panel {title!r}: no positive value to scale its bars")
     out = [f'<div class="panel"><h3>{escape(title)}</h3><p class="sub">{escape(sub)}</p>']
     for label, m, naive in rows:
         color = t["verm"] if naive else t["blue"]
@@ -215,6 +217,15 @@ def results_summary(theme: str, results: dict) -> str:
         panel("Wrong rule edits let through", f"Share of {edits} model-written rule edits.",
               [("Examples pass", wrong_n, True), ("+ flip probe", wrong_g, False)], pct, t),
     ]
+    sw, solid, whisker = _swatches(t)
+    body = (f'<div class="wrap"><div class="panels">{"".join(panels)}</div>'
+            f'<div class="legend"><span>{sw}Hatched: naive accept step</span><span>{solid}Solid: with ams-gate</span>'
+            f'<span>{whisker}95% interval</span></div></div>')
+    return page(RES_W, RES_H, theme, RES_CSS, body)
+
+
+def _swatches(t: dict) -> tuple[str, str, str]:
+    """Legend swatches: hatched baseline, solid ams-gate, 95% whisker."""
     sw = ('<svg width="24" height="12"><defs><pattern id="lg" width="6" height="6" patternUnits="userSpaceOnUse" '
           f'patternTransform="rotate(45)"><rect width="6" height="6" fill="{t["verm"]}" fill-opacity="0.18"/>'
           f'<line x1="0" y1="0" x2="0" y2="6" stroke="{t["verm"]}" stroke-width="2.6"/></pattern></defs>'
@@ -223,9 +234,35 @@ def results_summary(theme: str, results: dict) -> str:
     solid = f'<svg width="24" height="12"><rect x="1" y="1" width="22" height="10" rx="3" fill="{t["blue"]}"/></svg>'
     whisker = (f'<svg width="24" height="12"><path d="M3 6 H21 M3 2 V10 M21 2 V10" stroke="{t["muted"]}" '
                'stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>')
+    return sw, solid, whisker
+
+
+V02_ARMS = ("N0v2", "S1v2", "R2v2")  # the v0.2 figure is built once all three results files exist
+V02_CELL = "claude-haiku-5-5.dyck_languages"
+
+
+def v02_summary(theme: str, results: dict) -> str:
+    """v0.2 results: null false-ACCEPT per route, gate calls per gate, held-out gain (hatched: the baseline)."""
+    t = THEMES[theme]
+    bar_v = float(results["N0v2"]["config"]["bar"])
+    k = int(results["R2v2"]["metrics"][f"{V02_CELL}.v0.2.heldout_gain"]["n"])
+    runs = "mean of " + num(k) + " runs" if k > 1 else num(k) + " run"
+    panels = [
+        panel("False ACCEPT under the null", f"Auto mode, one cell per route; bar {num(bar_v)}.",
+              [("EXACT, binary (B1)", metric(results, "N0v2", "B1.false_accept_rate"), False),
+               ("BET-FIXED, skewed (U3)", metric(results, "N0v2", "U3.false_accept_rate"), False),
+               ("EXACT + cache (L1)", metric(results, "N0v2", "L1.false_accept_per_gated"), False)], pct, t),
+        panel("Gate calls per gate", "Greedy loop simulation, binary scores.",
+              [("v0.1 gate", metric(results, "S1v2", "binary.v0.1.gate_calls_per_gate"), True),
+               ("v0.2 gate", metric(results, "S1v2", "binary.v0.2.gate_calls_per_gate"), False)], num, t),
+        panel("Held-out gain over the seed", f"GEPA, Haiku, dyck_languages, {runs} per arm.",
+              [("GEPA naive", metric(results, "R2v2", f"{V02_CELL}.naive.heldout_gain"), True),
+               ("GEPA + v0.2 hook", metric(results, "R2v2", f"{V02_CELL}.v0.2.heldout_gain"), False)], num, t),
+    ]
+    sw, solid, whisker = _swatches(t)
     body = (f'<div class="wrap"><div class="panels">{"".join(panels)}</div>'
-            f'<div class="legend"><span>{sw}Hatched: naive accept step</span><span>{solid}Solid: with ams-gate</span>'
-            f'<span>{whisker}95% interval</span></div></div>')
+            f'<div class="legend"><span>{sw}Hatched: baseline (v0.1 gate or naive accept step)</span>'
+            f'<span>{solid}Solid: ams-gate v0.2</span><span>{whisker}95% interval</span></div></div>')
     return page(RES_W, RES_H, theme, RES_CSS, body)
 
 
@@ -239,6 +276,11 @@ def build(results: dict) -> dict[str, tuple[str, int, int]]:
     for theme in THEMES:
         out[f"architecture-{theme}.png"] = (architecture(theme), ARCH_W, ARCH_H)
         out[f"results-summary-{theme}.png"] = (results_summary(theme, results), RES_W, RES_H)
+        if "R2v2" in results:  # the README shows this figure once R2v2 exists, so its inputs must all be there
+            missing = [a for a in V02_ARMS if a not in results]
+            if missing:
+                raise SystemExit(f"results-v02 figure: R2v2 exists but {', '.join(missing)} not yet run")
+            out[f"results-v02-{theme}.png"] = (v02_summary(theme, results), RES_W, RES_H)
     return out
 
 

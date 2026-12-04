@@ -4,9 +4,9 @@ When a self-improving agent loop keeps an edit because its score went up, how of
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
 gain replicates, and it reports how much of the selected gain was noise.
 
-Of 17 candidates GEPA accepted on BBH `dyck_languages`, run offline, the gate accepted 5 and called 12 noise. Inside
-GEPA the gate did not raise held-out gain, which was 0.252 with it and 0.244 for naive GEPA over 3 runs per arm. Its
-planner also missed, as the results below show.
+Of 17 candidates GEPA accepted on BBH `dyck_languages`, run offline, the gate accepted 5 and
+called 12 noise. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost bar, but its
+held-out gain bar was missed, as the results below show.
 
 ## Why the best score misleads
 
@@ -35,6 +35,9 @@ Kelley's formula shrinks the observed gain toward a prior estimated from the loo
 reliability. The shrunk gain is reported; the bound alone decides. A G-study over a pilot (candidate, case and seed
 components, after Brennan) sizes the confirmation run before it starts.
 
+v0.2 makes the auto gate the default: an exact fixed-horizon test for binary scores, a betting e-process for bounded
+ones, futility stops for null edits, and a parent-score cache.
+
 ## The flip probe
 
 An edit also states its rule and the strongest rival rule that fits its evidence. The gate flips the one fact on which
@@ -57,11 +60,18 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | R1 | AMS Finding 3 protocol, replicated | 17 | reported | none recorded | matches |
 | R2 | GEPA naive versus GEPA gated | 6 | reported | none recorded | matches |
 | H1 | Harness² demo with the gate | 1 | pass | none recorded | matches |
+| N0v2 | null calibration, auto mode | 190,000 | pass | 19 of 19 sub-checks passed | matches |
+| K1v2 | planner calibration and estimates | 4000 | pass | 45 of 45 sub-checks passed | matches |
+| S1v2 | greedy optimizer simulation, auto mode | 1000 | fail | 7 of 8 sub-checks passed; failed: `continuous.S1-P2` | matches |
+| G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
+| CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
+| R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
+| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
 
 ## False accepts under the null
 
-Under the null, 10,000 gates per cell, in both modes and with normal and Bernoulli scores, gave the false-accept rates
-below. N0 result: pass.
+Under the null, 10,000 gates per cell, in both modes and with normal and Bernoulli scores,
+gave the false-accept rates below. N0 result: pass.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -72,30 +82,38 @@ below. N0 result: pass.
 
 ## The planner missed
 
-With planted effects, `ams-gate plan` predicted a sequential stopping point of 166 pairs against an observed median of
-110, a relative error of 50.9%. K1 result: fail, 37 of 38 sub-checks passed; failed: `plan`.
+With planted effects, `ams-gate plan` predicted a sequential stopping point of
+166 pairs against an observed median of
+110, a relative error of 50.9%. K1 result:
+fail, 37 of 38 sub-checks passed; failed: `plan`.
 
 ## Against a naive greedy loop
 
-In 1000 simulated greedy runs, the gate changed false keeps per run by -4.93 [-5.06, -4.79] and final true score by
-0.063 [0.058, 0.068] relative to the naive loop.
+In 1000 simulated greedy runs, the gate changed false keeps per run by
+-4.93 [-5.06, -4.79] and final true score
+by 0.063 [0.058, 0.068] relative to the
+naive loop.
 
-Against a naive loop with its minibatch enlarged to the same eval budget, the final true score difference was -0.114
-[-0.122, -0.106] and the false-keep difference -9.94 [-10.22, -9.65].
+Against a naive loop with its minibatch enlarged to the same eval budget, the final true score
+difference was -0.114
+[-0.122, -0.106] and the false-keep difference
+-9.94 [-10.22, -9.65].
 
 ## Catching wrong rules
 
-On 120 rule edits written by Claude Haiku 5.5 for 40 checkout tasks, accepting every edit that passed its visible
-examples let 74.2% [65.7%, 81.2%] through wrong. The flip probe cut that to 33.3% [25.5%, 42.2%] and caught 55.1%
-[44.7%, 65.0%] of the wrong edits. The placebo flip caught 6.7% [3.1%, 13.9%].
+On 120 rule edits written by Claude Haiku 5.5 for 40 checkout tasks, accepting every edit
+that passed its visible examples let 74.2% [65.7%, 81.2%] through wrong. The flip probe cut that
+to 33.3% [25.5%, 42.2%] and caught 55.1% [44.7%, 65.0%] of the wrong edits. The placebo
+flip caught 6.7% [3.1%, 13.9%].
 
 ## Re-scoring what GEPA accepted
 
 R1 re-scored every candidate GEPA accepted against its parent on held-out cases and fresh seed labels. It sorted each
 into replicate, noise or worse by one case-clustered SE, the AMS criterion, on a different task and model.
 
-Of 17 accepted naive candidates on BBH `dyck_languages`, 52.9% [31.0%, 73.8%] replicated, 35.3% [17.3%, 58.7%] were
-noise and 11.8% [3.3%, 34.3%] were worse. Run offline on the same candidates, the gate accepted 5 and called 12 noise.
+Of 17 accepted naive candidates on BBH `dyck_languages`, 52.9% [31.0%, 73.8%] replicated,
+35.3% [17.3%, 58.7%] were noise and 11.8% [3.3%, 34.3%] were worse. Run offline on the same candidates, the
+gate accepted 5 and called 12 noise.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -109,11 +127,14 @@ noise and 11.8% [3.3%, 34.3%] were worse. Run offline on the same candidates, th
 
 ## The gate inside GEPA
 
-R2 ran GEPA with its own acceptance and with `ams-gate` on its accept step, same task, splits and budget. Over 3 runs
-per arm, the held-out gain over the seed instruction was 0.244 [0.192, 0.297] for naive GEPA and 0.252 [0.242, 0.263]
-with the gate, a difference inside the noise.
+R2 ran GEPA with its own acceptance and with `ams-gate` on its accept step, same task, splits and budget.
+Over 3 runs per arm, the held-out gain over the seed instruction was
+0.244 [0.192, 0.297] for naive GEPA and 0.252
+[0.242, 0.263] with the gate, a difference inside the noise.
 
-The gate kept 2.33 edits per run against 5.67 and spent 1353.3 executor calls per run to confirm them.
+The gate kept
+2.33 edits per run against 5.67 and spent 1353.3
+executor calls per run to confirm them.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -132,6 +153,51 @@ The gate kept 2.33 edits per run against 5.67 and spent 1353.3 executor calls pe
 | `seed_instruction.test_score` | 0.656 | [0.633, 0.678] | 3 |
 
 The deterministic Harness² demo ran with the gate on its adopt step. Result: pass.
+
+## v0.2 arms
+
+v0.2 makes the auto gate the default. Pre-registered arms, each reported met or missed:
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| N0v2 | null calibration, auto mode | pass | 19 of 19 sub-checks passed |
+| K1v2 | planner calibration and estimates | pass | 45 of 45 sub-checks passed |
+| S1v2 | greedy optimizer simulation, auto mode | fail | 7 of 8 sub-checks passed; failed: `continuous.S1-P2` |
+| G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
+| CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
+| R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
+| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+
+## v0.2 inside live GEPA loops
+
+R2v2 ran naive GEPA and GEPA with the v0.2 hook on Claude Haiku 5.5 and a local Llama-3.1-8B-Instruct (Q4_K_M), three
+BBH tasks per model. The plan was three runs per arm. Even after the pre-registered cut order, the remaining runs did
+not fit the deadline, so the run stopped with every cell at 1
+run per arm. Each cut is logged in the results file.
+
+On Haiku `dyck_languages` the v0.2 hook spent 795 gate calls per
+run, against 1353.3 for the v0.1 gate in R2. Pooled over
+6 paired cells, held-out gain with the hook minus naive was
+0.108, one-sided interval [-0.031, +inf). The bar
+required the lower end to clear a small negative margin, and it fell just short. R2v2 result: fail, 1 of 2 sub-checks passed; failed: `R2-P2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `P2.heldout_gain_v02_minus_naive` | 0.108 | [-0.031, +inf) | 6 |
+| `claude-haiku-5-5.boolean_expressions.naive.heldout_gain` | 0.352 | none | 1 |
+| `claude-haiku-5-5.boolean_expressions.v0.2.heldout_gain` | 0.410 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.naive.heldout_gain` | 0.048 | none | 1 |
+| `claude-haiku-5-5.causal_judgement.v0.2.heldout_gain` | 0.143 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.naive.heldout_gain` | 0.224 | none | 1 |
+| `claude-haiku-5-5.dyck_languages.v0.2.heldout_gain` | 0.314 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.naive.heldout_gain` | -0.505 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.boolean_expressions.v0.2.heldout_gain` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.naive.heldout_gain` | 0.095 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.causal_judgement.v0.2.heldout_gain` | 0 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.heldout_gain` | 0.005 | none | 1 |
+| `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.heldout_gain` | 0 | none | 1 |
+
+The Harness² demo with the v0.2 hook: pass.
 
 ## Limits
 
