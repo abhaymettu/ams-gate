@@ -317,11 +317,6 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
     if allow_egress != "typesafe":
         say("unavailable:egress_not_acknowledged")
         return pas("unavailable:egress_not_acknowledged")
-    key = os.environ.get("TYPESAFE_API_KEY")
-    if not key:
-        say("unavailable:no_key")
-        return pas("unavailable:no_key")
-
     try:
         request, trace_truncated, blocked = prepare_request(inp, lock_doc, state_dir, no_traces=no_traces)
     except (OSError, ValueError):
@@ -331,13 +326,7 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
 
     canonical = canonical_json(request)
     req_hash = request_key(lock_sha, canonical)
-    try:
-        spend = read_spend(state_dir)
-    except OSError:
-        return pas("error:io")
-    if float(spend["total_usd"]) >= float(lock_doc["spend_cap_usd"]):
-        return pas("unavailable:spend_cap")
-
+    # I11: a stored answer is the answer; replay sends nothing, so it needs neither the key nor spend headroom
     cached_response = read_response(state_dir, req_hash)
     response = None
     cached = False
@@ -349,6 +338,16 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
             response = None
 
     if response is None:
+        key = os.environ.get("TYPESAFE_API_KEY")
+        if not key:
+            say("unavailable:no_key")
+            return pas("unavailable:no_key", trace_truncated=trace_truncated)
+        try:
+            spend = read_spend(state_dir)
+        except OSError:
+            return pas("error:io")
+        if float(spend["total_usd"]) >= float(lock_doc["spend_cap_usd"]):
+            return pas("unavailable:spend_cap")
         try:
             status, _headers, raw, latency_ms = post_systemone(
                 request, key, float(lock_doc["timeout_s"]), _base_url=_base_url, transport=_transport

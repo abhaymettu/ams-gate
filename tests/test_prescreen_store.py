@@ -39,6 +39,11 @@ def test_replay_hits_store_with_zero_network_calls(monkeypatch, tmp_path):
     second = screen(fixed_input())
     assert (second.action, second.status, second.cached) == ("DROP", "ok", True)
 
+    # C181, C185: a replay needs no key and no spend headroom, so recorded answers rescore offline (CI)
+    monkeypatch.delenv("TYPESAFE_API_KEY")
+    third = screen(fixed_input())
+    assert (third.action, third.status, third.cached) == ("DROP", "ok", True)
+
 
 def test_parent_and_traces_are_part_of_store_key(monkeypatch, tmp_path):
     request = fixed_request(tmp_path)
@@ -84,7 +89,8 @@ def test_spend_cap_stops_later_sends(monkeypatch, tmp_path):
                              shadow_evidence=EVIDENCE, spend_cap_usd=cap, _base_url=server.url)
         assert screen is not None
         assert screen(fixed_input()).status == "ok"
-        changed = fixed_input().__dict__ | {"candidate_text": "def solve(value):\n    return other(value)\n"}
+        changed = fixed_input().__dict__ | {"candidate_text": "def solve(value):\n    return other(value)\n",
+                                            "diff": "+    return other(value)\n"}
         second = screen(PreScreenInput(**changed))
     assert (second.action, second.status) == ("PASS", "unavailable:spend_cap")
     assert len(server.bodies) == 1
