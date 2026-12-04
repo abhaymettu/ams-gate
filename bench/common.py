@@ -30,9 +30,9 @@ ARMS_V03 = ("G8",)
 ARMS = (*ARMS_V01, *ARMS_V02, *ARMS_V03)
 
 
-def statement_sha256(statement: Path = STATEMENT) -> str:
+def statement_sha256(statement: Path | None = None) -> str:
     """Hash of a pre-registration statement (v0.2 by default)."""
-    return hashlib.sha256(Path(statement).read_bytes()).hexdigest()
+    return hashlib.sha256(Path(statement or STATEMENT).read_bytes()).hexdigest()
 
 
 def is_v02(doc: dict) -> bool:
