@@ -233,7 +233,7 @@ def _normalize_repo_paths(text: str, repo_root: Path) -> str:
     text = re.sub(r"\b[A-Za-z]:\\[^\s'\")]+", "<path>", text)
     text = re.sub(r"~/[^\s'\")]+", "<path>", text)
     # any absolute path outside the repo, one component (/tmp) or more; URLs and a/b ratios are not paths
-    return re.sub(r"(?<![\w:/.])/[\w.-][^\s/'\")]*(?:/[^\s/'\")]*)*", "<path>", text)
+    return re.sub(r"(?<![\w:/.<])/[\w.-][^\s/'\")]*(?:/[^\s/'\")]*)*", "<path>", text)
 
 
 def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: str | Path,

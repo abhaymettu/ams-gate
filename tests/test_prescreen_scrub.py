@@ -235,3 +235,32 @@ def test_single_component_paths_outside_the_repo_become_placeholders():
     assert _normalize_repo_paths("(/secrets)", root) == "(<path>)"
     assert _normalize_repo_paths("/workspace/repo/a.py /tmp/x", root) == "a.py <path>"
     assert _normalize_repo_paths("http://x.com/a and 3/4 and a/b", root) == "http://x.com/a and 3/4 and a/b"
+
+
+def test_deny_list_paths_come_only_from_headers_outside_hunks():
+    """C211, C251: every section needs a header path read outside its hunks; body lines never name a file, never
+    rescue a headerless hunk and never get a well-formed diff rejected; globs match the raw and the stripped path."""
+    from ams_gate.prescreen.scrub import filter_diff
+
+    deny = ["secret.py"]
+    assert filter_diff("index SECRET_IN_DENIED = 'leak'\nrename from SECRET2\nIndex: SECRET3\n", deny) is None
+    assert filter_diff("--- secret.py\n+++ secret.py\n@@ -1 +1 @@\n context\nindex DENIED_TAIL = 'leak'\n",
+                       deny) is None
+    assert filter_diff("Index: whatever\n@@ -1,3 +1,3 @@\n--- x\n+++ y\n SECRET_A\n SECRET_B\n", deny) is None
+    sql = "--- a/q.sql\n+++ b/q.sql\n@@ -1,2 +1 @@\n-- \n-- \"x\"\n+select 1;\n"
+    assert filter_diff(sql, deny) == sql
+    lua = "--- a/pub.lua\n+++ b/pub.lua\n@@ -1 +1 @@\n--- secret.py\n+x = 1\n"
+    assert filter_diff(lua, deny) == lua
+    no_prefix = "diff --git a/secret.py a/secret.py\n--- a/secret.py\n+++ a/secret.py\n@@ -1 +1 @@\n-x\n+S='TOP2'\n"
+    assert "TOP2" not in (filter_diff(no_prefix, ["a/*"]) or "")
+    mnemonic = "diff --git i/secret.py w/secret.py\n--- i/secret.py\n+++ w/secret.py\n@@ -1 +1 @@\n-x\n+S='TOP3'\n"
+    assert "TOP3" not in (filter_diff(mnemonic, deny) or "")
+
+
+def test_closing_tags_are_not_paths():
+    """C211: </div> and </span> in judged text are markup, not outside paths."""
+    from pathlib import Path
+
+    from ams_gate.prescreen.jev import _normalize_repo_paths
+
+    assert _normalize_repo_paths("<b>x</b></div>", Path("/workspace/repo")) == "<b>x</b></div>"

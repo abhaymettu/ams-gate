@@ -113,27 +113,27 @@ def read_deny_globs(state_dir: str | Path) -> list[str]:
 
 
 def _header_paths(line: str) -> list[str] | None:
-    """Paths named by a unified-diff file header line, without a/, b/ or ./ prefixes. None when the line is a file
-    header whose path cannot be read (git-quoted, empty); [] for /dev/null and for lines that are not headers."""
+    """Paths named by a unified-diff file header line, as written. None when the line is a file header whose path
+    cannot be read (git-quoted, empty); [] for /dev/null and for lines that are not headers."""
     if line.startswith("diff --git "):
         parts = line.split()
         if len(parts) != 4 or any(p.startswith('"') for p in parts[2:]):
             return None
-        return [_strip_prefix(p) for p in parts[2:4]]
+        return parts[2:4]
     if line.startswith(("--- ", "+++ ")):
         raw = line[4:].rstrip("\r\n").split("\t", 1)[0].strip()
         raw = re.sub(r"\s+\((?:revision \d+|working copy|nonexistent)\)$", "", raw)
         if not raw or raw.startswith('"'):
             return None
-        return [] if raw == "/dev/null" else [_strip_prefix(raw)]
+        return [] if raw == "/dev/null" else [raw]
     return []
 
 
-def _strip_prefix(path: str) -> str:
-    for prefix in ("a/", "b/", "./"):
-        if path.startswith(prefix):
-            return path[len(prefix):]
-    return path
+def _path_forms(path: str) -> tuple[str, ...]:
+    """The path as written and without a one-letter diff prefix (a/, b/, i/, w/, c/, o/) or ./: a glob matching
+    either form withholds the file, so a real directory named a/ is never stripped out of its own match."""
+    m = re.match(r"(?:[abiwco]/|\./)(.+)", path)
+    return (path, m.group(1)) if m else (path,)
 
 
 _HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
@@ -146,12 +146,25 @@ _PREAMBLE = re.compile(
 
 def filter_diff(diff: str, patterns: list[str]) -> str | None:
     """Withhold whole files whose diff headers match a deny glob. Fail closed: None (send nothing) when any line
-    cannot be placed in a file section whose path can be read. Hunk bodies are read by their @@ line counts, so a
-    `--- `/`+++ ` content line inside a hunk is never taken for a new file header."""
+    cannot be placed in a file section whose path can be read. Hunk bodies are read by their @@ line counts, and
+    paths come only from header lines outside hunks, so a `--- `/`+++ ` content line never names a file."""
     if not diff or not patterns:
         return diff
     lines = diff.splitlines(keepends=True)
-    sections: list[list[str]] = []
+    sections: list[dict] = []  # {"lines": [...], "paths": [...], "hunk": bool}
+
+    def new() -> dict:
+        sections.append({"lines": [], "paths": [], "hunk": False})
+        return sections[-1]
+
+    def header(sec: dict, line: str) -> bool:
+        got = _header_paths(line)
+        if got is None:
+            return False
+        sec["paths"].extend(got)
+        sec["lines"].append(line)
+        return True
+
     old_left = new_left = 0
     i = 0
     while i < len(lines):
@@ -168,39 +181,35 @@ def filter_diff(diff: str, patterns: list[str]) -> str | None:
                 return None
             if old_left < 0 or new_left < 0:
                 return None
-            sections[-1].append(line)
+            sections[-1]["lines"].append(line)
         elif line.startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ "):
-            if not sections or any(ln.startswith("@@") for ln in sections[-1]) or any(
-                ln.startswith(("--- ", "+++ ")) for ln in sections[-1]
-            ):
-                sections.append([])
-            sections[-1].extend((line, lines[i + 1]))
+            sec = sections[-1] if sections and not sections[-1]["hunk"] and not any(
+                ln.startswith(("--- ", "+++ ")) for ln in sections[-1]["lines"]) else new()
+            if not (header(sec, line) and header(sec, lines[i + 1])):
+                return None
             i += 1
         elif (m := _HUNK.match(line)) and sections:
             old_left = 1 if m.group(1) is None else int(m.group(1))
             new_left = 1 if m.group(2) is None else int(m.group(2))
-            sections[-1].append(line)
+            sections[-1]["hunk"] = True
+            sections[-1]["lines"].append(line)
         elif line.startswith("\\ No newline") and sections:
-            sections[-1].append(line)
+            sections[-1]["lines"].append(line)
         elif _PREAMBLE.match(line):
-            if line.startswith(("diff --git ", "Index: ")) or not sections or any(
-                ln.startswith("@@") for ln in sections[-1]
-            ):
-                sections.append([])
-            sections[-1].append(line)
+            starts = line.startswith(("diff --git ", "Index: "))
+            sec = new() if starts or not sections or sections[-1]["hunk"] else sections[-1]
+            if not header(sec, line):
+                return None
         else:
             return None
         i += 1
     if old_left > 0 or new_left > 0 or not sections:
         return None
     kept: list[str] = []
-    for section in sections:
-        headers = [ln for ln in section if ln.startswith(("diff --git ", "--- ", "+++ "))]
-        paths = [_header_paths(ln) for ln in headers]
-        has_hunk = any(ln.startswith("@@") for ln in section)
-        if any(p is None for p in paths) or (has_hunk and not any(p for p in paths)):
+    for sec in sections:
+        if not sec["paths"]:  # a section with no readable file path cannot be checked against the list
             return None
-        if any(fnmatch.fnmatch(path, pat) for p in paths for path in (p or []) for pat in patterns):
+        if any(fnmatch.fnmatch(form, pat) for path in sec["paths"] for form in _path_forms(path) for pat in patterns):
             continue
-        kept.extend(section)
+        kept.extend(sec["lines"])
     return "".join(kept)
