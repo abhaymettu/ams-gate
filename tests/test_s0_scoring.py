@@ -170,7 +170,8 @@ def test_g4_no_drop_replay_equals_logged_calls_and_planted_drop_saves_known_amou
         _g4_row("format_duration", 2, 2, "parent", 4, 5, lock_sha=lock_sha),
     ]
     got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
-    assert got["calls"] == {"baseline_formula": 13, "stage0_formula": 13, "logged": 13, "baseline_gap": 0.0}
+    assert got["calls"] == {"baseline_formula": 13, "stage0_formula": 13, "logged": 13, "with_stage0": 13,
+                            "baseline_gap": 0.0}
     assert got["reduction"]["point"] == 0.0
 
     rows[1]["shadow"]["lint_action"] = "DROP"
@@ -325,3 +326,13 @@ def test_g4_audit_uses_the_enforce_lock_hash_of_the_canonical_request() -> None:
 
     with pytest.raises(ValueError, match="no audit key"):
         compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+
+
+def test_g4_reports_no_reduction_when_the_formula_undercounts_logged_calls_and_nothing_drops() -> None:
+    """C226: with zero drops the reduction is exactly 0 even when logged calls exceed the epoch formula (each cached
+    gate pays one parent call for its first row); savings are measured in the logged accounting."""
+    rows = [_g4_row(task, seed, i, "parent", n, n + 4) for task in ("format_duration", "title_case", "wrap_text")
+            for seed in (2, 3, 4) for i, n in enumerate((5, 6, 7))]
+    got = compute_g4(rows, 0.90, lock_sha="0" * 64, rho=0.10, boot=50)
+    assert got["calls"]["logged"] > got["calls"]["baseline_formula"]
+    assert got["drops"] == 0 and got["reduction"]["point"] == 0.0 and got["reduction"]["bootstrap_lower"] == 0.0

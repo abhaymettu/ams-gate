@@ -100,6 +100,7 @@ def cmd_g4(args: argparse.Namespace, argv: list[str]) -> int:
         "calls.baseline_formula": metric(c["baseline_formula"], got["runs"]),
         "calls.stage0_formula": metric(c["stage0_formula"], got["runs"]),
         "calls.logged": metric(c["logged"], got["runs"]),
+        "calls.with_stage0": metric(c["with_stage0"], got["runs"]),
         "calls.baseline_gap": metric(c["baseline_gap"], got["runs"]),
         "dropped_logged_accepts": metric(len(got["dropped_accepts"]), got["runs"]),
         "excluded_descendant_savings": metric(got["excluded_descendant_savings"], got["runs"]),

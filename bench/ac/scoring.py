@@ -337,7 +337,11 @@ def compute_g4(rows: list[dict[str, Any]], tau: float, *, lock_sha: str, rho: fl
     baseline = sum(s["baseline"] for s in summaries.values())
     stage0 = sum(s["stage0"] for s in summaries.values())
     logged = sum(s["logged"] for s in summaries.values())
-    point = 1.0 - stage0 / logged if logged else 0.0
+    # calls with Stage 0 are put in the logged accounting: logged minus the forward-simulated savings. The epoch
+    # formula undercounts logged calls (a cached gate pays one parent call for its first row), so comparing the
+    # Stage-0 formula with logged calls would report a reduction with zero drops
+    with_stage0 = logged - (baseline - stage0)
+    point = 1.0 - with_stage0 / logged if logged else 0.0
     clusters: dict[str, dict[int, dict[str, Any]]] = {}
     for (task, seed), summary in summaries.items():
         clusters.setdefault(task, {})[seed] = summary
@@ -349,7 +353,7 @@ def compute_g4(rows: list[dict[str, Any]], tau: float, *, lock_sha: str, rho: fl
             keys = sorted(clusters[task])
             for k in rng.integers(0, len(keys), size=len(keys)):
                 summary = clusters[task][keys[int(k)]]
-                c += summary["stage0"]
+                c += summary["logged"] - (summary["baseline"] - summary["stage0"])
                 lg += summary["logged"]
         if lg:
             vals.append(1.0 - c / lg)
@@ -360,6 +364,7 @@ def compute_g4(rows: list[dict[str, Any]], tau: float, *, lock_sha: str, rho: fl
     return {"status": "pass" if all(checks.values()) else "fail", "checks": checks,
             "reduction": {"point": point, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)},
             "calls": {"baseline_formula": int(baseline), "stage0_formula": int(stage0), "logged": int(logged),
+                      "with_stage0": int(with_stage0),
                       "baseline_gap": float(gap)},
             "drops": int(sum(s["drops"] for s in summaries.values())),
             "audited_drops_paid": int(sum(s["paid_drops"] for s in summaries.values())),
