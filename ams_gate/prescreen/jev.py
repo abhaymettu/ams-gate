@@ -135,6 +135,8 @@ def post_systemone(request: dict[str, Any], key: str, timeout_s: float, *, _base
         break
     if last is None:
         raise JevNetworkError("type safe request failed")
+    if time.monotonic() > deadline:
+        raise JevTimeoutError("type safe request timed out")
     return last[0], last[1], last[2], (time.perf_counter() - started) * 1000.0
 
 
@@ -212,7 +214,10 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
                     *, no_traces: bool = False) -> tuple[dict[str, Any] | None, bool, str | None]:
     """Build the post-scrub request, or (None, trace_truncated, reason) when nothing may be sent."""
     max_chars = int(lock_doc["max_chars"])
-    diff = filter_diff(inp.diff, read_deny_globs(state_dir)) if inp.diff is not None else None
+    deny_patterns = read_deny_globs(state_dir)
+    diff = filter_diff(inp.diff, deny_patterns) if inp.diff is not None else None
+    if deny_patterns and ((diff is None) or bool(inp.parent_text)):
+        return None, False, "deny_unverifiable"
     if len(inp.candidate_text) > max_chars or len(inp.parent_text) > max_chars or (
         diff is not None and len(diff) > max_chars
     ):
@@ -240,8 +245,9 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
     if not no_traces and inp.traces:
         traces = []
         for trace in inp.traces:
+            cleaned = clean(str(trace))
             trace_truncated = trace_truncated or len(trace) > TRACE_CHARS
-            traces.append(clean(str(trace)[:TRACE_CHARS]))
+            traces.append(cleaned[:TRACE_CHARS])
         state["traces"] = traces
     questions = asked_questions(inp, lock_doc)
     return {"model": MODEL_ID, "state": state, "questions": questions}, trace_truncated, None

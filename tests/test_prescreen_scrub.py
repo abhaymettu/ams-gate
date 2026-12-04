@@ -1,0 +1,150 @@
+"""Stage-0b scrubber privacy mutations: full-trace scrubbing, secret shapes and deny-list fail closure."""
+
+from __future__ import annotations
+
+from jev_test_support import fixed_input
+
+from ams_gate.prescreen import PreScreenInput, make_screen
+from ams_gate.prescreen.jev import TRACE_CHARS, prepare_request
+from ams_gate.prescreen.lock import lock_document
+from ams_gate.prescreen.scrub import filter_diff, has_hit, scrub_text
+
+EVIDENCE = {"n_good": 29}
+
+
+def prepare(inp: PreScreenInput, tmp_path):
+    doc = lock_document("jev", "enforce", shadow_evidence=EVIDENCE)
+    return prepare_request(inp, doc, tmp_path)
+
+
+def input_with_trace(trace: str) -> PreScreenInput:
+    base = fixed_input()
+    return PreScreenInput(base.candidate_text, base.parent_text, base.diff, base.task_brief, base.kind,
+                          traces=(trace,))
+
+
+def test_token_straddling_trace_cut_is_scrubbed_before_truncation(tmp_path):
+    """C210, C212: a token cut off by the 2,000 character trace cap is detected in the full trace first."""
+    secret = "sk-" + "A" * 30
+    trace = "x" * (TRACE_CHARS - 11) + " " + secret + "y" * 100
+    request, truncated, blocked = prepare(input_with_trace(trace), tmp_path)
+    assert blocked is None and request is not None and truncated
+    sent = request["state"]["traces"][0]
+    assert "sk-" not in sent
+    assert "<redacted:" in sent
+
+
+def test_pem_end_beyond_trace_cut_is_scrubbed_before_truncation(tmp_path):
+    """C210, C212: a PEM block whose END line is beyond the trace cap does not leak its BEGIN line or body."""
+    pem = "-----BEGIN PRIVATE KEY-----\nabc123def456\n-----END PRIVATE KEY-----"
+    trace = "x" * 1960 + pem + "y" * 100
+    request, truncated, blocked = prepare(input_with_trace(trace), tmp_path)
+    assert blocked is None and request is not None and truncated
+    sent = request["state"]["traces"][0]
+    assert "BEGIN PRIVATE KEY" not in sent
+    assert "abc123def456" not in sent
+    assert "<redacted:pem>" in sent
+
+
+def test_pem_begin_without_end_is_a_hit_and_redacts_to_end_of_text():
+    """C212: an unterminated PEM BEGIN line is still secret material and redacts through the end of the text."""
+    text = "before\n-----BEGIN PRIVATE KEY-----\nabc123def456\ntail without an end line"
+    scrubbed, hits = scrub_text(text)
+    assert "pem" in hits
+    assert has_hit(text)
+    assert scrubbed == "before\n<redacted:pem>"
+
+
+def test_bare_secret_assignments_hit_and_ordinary_key_code_is_clean():
+    """C212: bare assignment names and keyword suffixes are secrets; ordinary key iteration code is not."""
+    samples = {
+        'password = "hunter2hunter2"': "hunter2hunter2",
+        "PASSWORD=abcdef123456": "abcdef123456",
+        "token: abcdef123456": "abcdef123456",
+        'secret = "abcdef123456"': "abcdef123456",
+        'key="abcdef123456"': "abcdef123456",
+        'client_token = "abcdef123456"': "abcdef123456",
+        'client_secret = "abcdef123456"': "abcdef123456",
+        'auth = "abcdef123456"': "abcdef123456",
+        'credential = "abcdef123456"': "abcdef123456",
+    }
+    for text, secret in samples.items():
+        scrubbed, hits = scrub_text(text)
+        assert hits, text
+        assert secret not in scrubbed
+    for clean in ("key in d", "for key, value in d.items():"):
+        assert not has_hit(clean)
+
+
+def test_json_secret_fields_hit_for_common_names_and_quote_styles():
+    """C212: JSON object fields named or suffixed with secret keywords are redacted in either quote style."""
+    samples = (
+        '{"api_key": "abcdef123456"}',
+        '{"access_token": "abcdef123456"}',
+        "{'password': 'abcdef123456'}",
+        '{"client_secret": "abcdef123456"}',
+        '{"auth": "abcdef123456"}',
+        '{"credential": "abcdef123456"}',
+    )
+    for text in samples:
+        scrubbed, hits = scrub_text(text)
+        assert hits, text
+        assert "abcdef123456" not in scrubbed
+    assert not has_hit('{"keyboard": "abcdef123456"}')
+
+
+def test_basic_arithmetic_is_not_auth_but_http_basic_and_bearer_forms_hit():
+    """C212: Basic requires a base64 credential while ordinary prose about basic arithmetic is not a secret."""
+    assert not has_hit("basic arithmetic")
+    for text in (
+        "Authorization: Basic dGVzdA==",
+        "Basic dGVzdA==",
+        "Bearer abcdef123456",
+    ):
+        assert has_hit(text), text
+
+
+def test_unprefixed_unified_diff_headers_match_deny_globs():
+    """C211: un-prefixed --- and +++ unified-diff headers name files for deny globs and withhold the whole file."""
+    diff = ("--- secret.py\n+++ secret.py\n@@ -1 +1 @@\n-old\n+DENIED_CANARY = 1\n"
+            "--- kept.py\n+++ kept.py\n@@ -1 +1 @@\n-old\n+kept_line = 2\n")
+    filtered = filter_diff(diff, ["secret.py"])
+    assert "DENIED_CANARY" not in filtered
+    assert "secret.py" not in filtered
+    assert "kept_line" in filtered
+
+
+def test_deny_list_blocks_unverifiable_candidate_or_parent_and_allows_diff_only(monkeypatch, tmp_path):
+    """C211: a non-empty deny list fails closed on unlabeled candidate or parent text, but not on a diff-only request."""
+    (tmp_path / "prescreen.deny").write_text("secret_*.py\n", encoding="utf-8")
+    base = fixed_input()
+
+    candidate_only = PreScreenInput(**{**base.__dict__, "diff": None})
+    request, _, blocked = prepare(candidate_only, tmp_path)
+    assert request is None and blocked == "deny_unverifiable"
+
+    calls = []
+
+    def transport(url, body, key, timeout_s):
+        del url, key, timeout_s
+        calls.append(body)
+        return 200, {}, b"{}"
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
+                         shadow_evidence=EVIDENCE, _transport=transport)
+    assert screen is not None
+    r = screen(candidate_only)
+    assert (r.action, r.status, r.reason) == ("PASS", "oversize", "deny_unverifiable")
+    assert calls == []
+
+    with_parent = fixed_input()
+    request, _, blocked = prepare(with_parent, tmp_path)
+    assert request is None and blocked == "deny_unverifiable"
+
+    diff_only = PreScreenInput(**{**base.__dict__, "parent_text": ""})
+    request, _, blocked = prepare(diff_only, tmp_path)
+    assert blocked is None and request is not None
+    assert "diff" in request["state"]
+    assert "candidate" not in request["state"]
+    assert "parent" not in request["state"]

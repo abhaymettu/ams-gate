@@ -12,17 +12,23 @@ from pathlib import Path
 
 SCRUBBER_VERSION = "scrub-1"
 
-_PEM = re.compile(r"-----BEGIN [A-Z0-9 ]+-----.*?-----END [A-Z0-9 ]+-----", re.DOTALL)
+_PEM = re.compile(r"-----BEGIN [A-Z0-9 ]+-----.*?(?:-----END [A-Z0-9 ]+-----|\Z)", re.DOTALL)
 _CREDENTIALED_URI = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]{1,30}://)([^\s/@:]+):([^\s/@]+)@")
-_AUTH = re.compile(r"\b(?:authorization\s*[:=]\s*)?(?:bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}", re.IGNORECASE)
+_BASE64_SECRET = r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)"
+_AUTH = re.compile(
+    rf"\b(?:authorization\s*:\s*)?(?:basic\s+(?=[A-Za-z0-9+/=]{{8,}}){_BASE64_SECRET}(?![A-Za-z0-9+/=])|"
+    r"bearer\s+[A-Za-z0-9._~+/=-]{8,})",
+    re.IGNORECASE,
+)
 _JWT = re.compile(r"\b[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
+_SECRET_NAME = r"(?:[A-Za-z0-9_.-]*[._-])?(?:token|secret|password|passwd|auth|credential|key)(?![A-Za-z0-9_.-])"
 _ASSIGNMENT = re.compile(
-    r"\b[A-Za-z_][A-Za-z0-9_.-]*(?:api[_-]?key|token|secret|password|key)[A-Za-z0-9_.-]*"
+    rf"(?<![A-Za-z0-9._-]){_SECRET_NAME}"
     r"\s*[:=]\s*(?:\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^\s#]{4,})",
     re.IGNORECASE,
 )
 _JSON_FIELD = re.compile(
-    r"(\"(?:token|secret|password|key)\"\s*:\s*)(\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^,\s}\]]{4,})",
+    rf"(([\"']){_SECRET_NAME}\2\s*:\s*)(\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^,\s}}\]]{{4,}})",
     re.IGNORECASE,
 )
 _PREFIXES = (
@@ -104,7 +110,9 @@ def _header_paths(line: str) -> list[str]:
         return [p[2:] for p in parts[2:4] if p.startswith(("a/", "b/"))]
     if line.startswith(("--- ", "+++ ")):
         path = line[4:].strip().split("\t", 1)[0]
-        return [path[2:]] if path.startswith(("a/", "b/")) else []
+        if path.startswith(("a/", "b/")):
+            path = path[2:]
+        return [] if path == "/dev/null" else [path]
     return []
 
 
@@ -127,10 +135,22 @@ def filter_diff(diff: str, patterns: list[str]) -> str:
             current.append(line)
     if current:
         sections.append(current)
-    if not any(x and x[0].startswith("diff --git ") for x in sections):
-        return "".join(line for line in lines if not _denied(line, patterns))
+    if any(x and x[0].startswith("diff --git ") for x in sections):
+        file_sections = sections
+    else:
+        file_sections = []
+        current = []
+        for index, line in enumerate(lines):
+            starts_file = line.startswith("--- ") and index + 1 < len(lines) and lines[index + 1].startswith("+++ ")
+            if starts_file and current:
+                file_sections.append(current)
+                current = [line]
+            else:
+                current.append(line)
+        if current:
+            file_sections.append(current)
     kept: list[str] = []
-    for section in sections:
+    for section in file_sections:
         headers = [ln for ln in section if ln.startswith(("diff --git ", "--- ", "+++ "))]
         deny = any(_denied(ln, patterns) for ln in headers)
         if not deny:

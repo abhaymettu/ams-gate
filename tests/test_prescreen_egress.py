@@ -319,11 +319,12 @@ def test_deny_globs_withhold_whole_files_from_the_diff(tmp_path):
     diff = ("diff --git a/secret_keys.py b/secret_keys.py\n--- a/secret_keys.py\n+++ b/secret_keys.py\n"
             "+DENIED_CANARY = 1\n"
             "diff --git a/solution.py b/solution.py\n--- a/solution.py\n+++ b/solution.py\n+kept_line = 2\n")
-    inp = PreScreenInput(**{**fixed_input().__dict__, "diff": diff})
+    inp = PreScreenInput(**{**fixed_input().__dict__, "diff": diff, "parent_text": ""})
     doc = lock_document("jev", "enforce", shadow_evidence=EVIDENCE)
     request, _, blocked = prepare_request(inp, doc, tmp_path)
     assert blocked is None and request is not None
     assert "DENIED_CANARY" not in json.dumps(request) and "kept_line" in request["state"]["diff"]
+    assert "candidate" not in request["state"] and "parent" not in request["state"]
 
 
 def test_request_envelope_is_fixed_endpoint_bearer_and_nothing_long_context(monkeypatch, tmp_path):

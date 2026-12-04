@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import time
 
 import pytest
 from jev_test_support import CaptureServer, fixed_input, response_bytes
@@ -115,6 +116,48 @@ def test_timeout_redirect_network_dns_and_tls_errors_pass(monkeypatch, tmp_path)
                              shadow_evidence=EVIDENCE, timeout_s=0.2, _base_url=url)
         assert screen is not None
         assert screen(fixed_input()).status == "error:network"
+
+
+def test_wall_clock_timeout_rejects_a_late_valid_drop(monkeypatch, tmp_path):
+    """C188, C190: the whole transport call is inside the wall-clock budget even when the transport ignores timeout_s."""
+    calls = []
+
+    def transport(url, body, key, timeout_s):
+        del url, key, timeout_s
+        calls.append(body)
+        time.sleep(0.12)
+        return 200, {}, response_bytes(json.loads(body.decode("utf-8")), 0.95)
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
+                         shadow_evidence=EVIDENCE, timeout_s=0.05, _transport=transport)
+    assert screen is not None
+    r = screen(fixed_input())
+    assert (r.action, r.status) == ("PASS", "error:timeout")
+    assert len(calls) == 1
+    check_differential(r)
+
+
+def test_wall_clock_timeout_includes_the_retry(monkeypatch, tmp_path):
+    """C188, C190: the one permitted 429 retry shares the same wall-clock budget as the first attempt."""
+    calls = []
+
+    def transport(url, body, key, timeout_s):
+        del url, key, timeout_s
+        calls.append(body)
+        if len(calls) == 1:
+            return 429, {"Retry-After": "0.05"}, b"busy"
+        time.sleep(0.12)
+        return 200, {}, response_bytes(json.loads(body.decode("utf-8")), 0.95)
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
+                         shadow_evidence=EVIDENCE, timeout_s=0.12, _transport=transport)
+    assert screen is not None
+    r = screen(fixed_input())
+    assert (r.action, r.status) == ("PASS", "error:timeout")
+    assert len(calls) == 2
+    check_differential(r)
 
 
 @pytest.mark.parametrize("case_index", range(6))
