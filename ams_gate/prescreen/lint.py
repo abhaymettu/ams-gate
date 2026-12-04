@@ -7,12 +7,34 @@ import unicodedata
 
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 
-LINT_VERSION = "lint-1"
+LINT_VERSION = "lint-2"
 
 
 def _normal(text: str) -> str:
     """Unicode NFKC, whitespace collapse and casefold, in the order the noop rule names them."""
     return " ".join(unicodedata.normalize("NFKC", text).split()).casefold()
+
+
+def _code_tokens(text: str) -> tuple[tuple[int, str], ...] | str:
+    """A code edit's behaviour-bearing form: the Python token stream without comments and blank-line tokens, case and
+    indentation kept (whitespace and case can change what code does). Text that does not tokenize compares by its
+    lines with trailing space and blank lines removed."""
+    import io
+    import tokenize
+
+    text = unicodedata.normalize("NFKC", text)
+    try:
+        toks = tokenize.generate_tokens(io.StringIO(text).readline)
+        return tuple((t.type, t.string) for t in toks
+                     if t.type not in (tokenize.COMMENT, tokenize.NL, tokenize.ENCODING, tokenize.ENDMARKER))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return "\n".join(line.rstrip() for line in text.splitlines() if line.strip())
+
+
+def _noop(inp: PreScreenInput) -> bool:
+    if inp.kind == "code":
+        return _code_tokens(inp.candidate_text) == _code_tokens(inp.parent_text)
+    return _normal(inp.candidate_text) == _normal(inp.parent_text)
 
 
 def _word_char(ch: str) -> bool:
@@ -43,7 +65,7 @@ def _result(action: str, reason: str | None, latency_ms: float) -> PreScreenResu
 
 def _lint(inp: PreScreenInput) -> PreScreenResult:
     t0 = time.perf_counter()
-    if _normal(inp.candidate_text) == _normal(inp.parent_text) or (
+    if _noop(inp) or (
         inp.diff is not None and _normal(inp.diff) == ""
     ):
         return _result("DROP", "noop", (time.perf_counter() - t0) * 1000.0)

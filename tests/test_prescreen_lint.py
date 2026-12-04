@@ -77,7 +77,7 @@ def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, 
     assert make_screen("none", state_dir=tmp_path) is None
     screen = make_screen("lint", mode="enforce", state_dir=tmp_path)
     assert screen is not None
-    assert LINT_VERSION == "lint-1"
+    assert LINT_VERSION == "lint-2"
     screen(PreScreenInput(candidate_text="child", parent_text="parent"))
     assert calls == []
 
@@ -110,3 +110,24 @@ def test_lint_exception_passes_with_error_lint(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(lint_module, "_normal", boom)
     r = run(child="same", parent="same")
     assert (r.action, r.stage, r.status) == ("PASS", "lint", "error:lint")
+
+
+def test_code_noop_keeps_case_and_indentation_and_ignores_comments() -> None:
+    """C169: for kind="code" the noop rule compares the token stream: a case change or a re-indented statement is a
+    real edit and PASSes; whitespace inside a line and comment-only rewrites are noops."""
+    from ams_gate.prescreen.lint import lint
+    from ams_gate.prescreen.types import PreScreenInput
+
+    parent = "def f(xs):\n    total = 0\n    for x in xs:\n        total += x\n    return total\n"
+    moved = "def f(xs):\n    total = 0\n    for x in xs:\n        total += x\n        return total\n"
+    small = "SMALL = {'A', 'An', 'The'}\n"
+    spaced = "def f(xs):\n    total=0  # running sum\n    for x in xs:\n        total  +=  x\n    return total\n"
+
+    def act(c, p):
+        return lint(PreScreenInput(candidate_text=c, parent_text=p, kind="code")).action
+
+    assert act(moved, parent) == "PASS"
+    assert act("SMALL = {'a', 'an', 'the'}\n", small) == "PASS"
+    assert act(spaced, parent) == "DROP"
+    assert act("def f(:\n  x\n", "def f(:\n  x   \n\n") == "DROP"  # untokenizable: line compare
+    assert lint(PreScreenInput(candidate_text="Be Brief.", parent_text="be   brief.", kind="prompt")).action == "DROP"

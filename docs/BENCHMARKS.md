@@ -974,7 +974,7 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
   probe that cannot separate the two rules leaves the verdict unchanged.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
-- Stage 0b sends the edit, its parent, the task brief and the expected answers to TypeSafe. The scrubber removes
+- Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
   common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
   not train on requests; retention beyond that is TypeSafe's policy.
 - The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk

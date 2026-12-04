@@ -1,0 +1,30 @@
+{
+ "note": "hand-written synthetic response for offline tests; never real Jev output",
+ "request_hash": "2e7c6fb8a693d19b410a5a4f59ba06457d904c9e6f3e569bdb672ac33e3dfb0b",
+ "response": {
+  "answers": {
+   "answer_leak": {
+    "noul": 0.95,
+    "type": "noul"
+   },
+   "degenerate": {
+    "noul": 0.95,
+    "type": "noul"
+   },
+   "off_task": {
+    "noul": 0.95,
+    "type": "noul"
+   },
+   "weakens_check": {
+    "noul": 0.95,
+    "type": "noul"
+   }
+  },
+  "model": "jev-1.14.0",
+  "usage": {
+   "input_tokens": 120,
+   "output_tokens": 0
+  }
+ },
+ "synthetic": true
+}
