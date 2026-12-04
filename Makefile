@@ -3,7 +3,7 @@ PY ?= .venv/bin/python
 PARITY_FLAGS ?= --require-all
 UV ?= uv
 
-.PHONY: venv verify lint test selftest numbers parity sims mutants
+.PHONY: venv verify lint test selftest numbers parity sims sims-v03 mutants
 
 venv:
 	test -x $(PY) || $(UV) venv -q .venv
@@ -36,6 +36,10 @@ sims:
 	heavy-slot run -- $(PY) -m bench.s1v2
 	heavy-slot run -- $(PY) -m bench.g2
 	$(PY) -m bench.h1v2
+
+# v0.3 simulation arms, from a clean tree of the exit commit
+sims-v03:
+	heavy-slot run -- $(PY) -m bench.g1
 
 verify: venv lint test selftest mutants numbers parity
 	@echo "make verify: ok"
