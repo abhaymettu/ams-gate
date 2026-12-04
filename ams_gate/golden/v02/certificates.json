@@ -1,0 +1,80 @@
+{
+ "cases": [
+  {
+   "accept_certain": false,
+   "accept_impossible": true,
+   "action": null,
+   "alpha": "1/20",
+   "b": 0,
+   "c": 6,
+   "f": 14,
+   "n": 20,
+   "p_acc_best": "15115/262144",
+   "p_acc_worst": "1/1",
+   "reject_certain": false,
+   "reject_impossible": false,
+   "t": 6
+  },
+  {
+   "accept_certain": false,
+   "accept_impossible": false,
+   "action": null,
+   "alpha": "1/20",
+   "b": 6,
+   "c": 0,
+   "f": 14,
+   "n": 20,
+   "p_acc_best": "1/1048576",
+   "p_acc_worst": "256719/262144",
+   "reject_certain": false,
+   "reject_impossible": true,
+   "t": 6
+  },
+  {
+   "accept_certain": false,
+   "accept_impossible": true,
+   "action": "NOISE",
+   "alpha": "1/20",
+   "b": 6,
+   "c": 6,
+   "f": 4,
+   "n": 20,
+   "p_acc_best": "14893/65536",
+   "p_acc_worst": "58651/65536",
+   "reject_certain": false,
+   "reject_impossible": true,
+   "t": 16
+  },
+  {
+   "accept_certain": true,
+   "accept_impossible": false,
+   "action": "ACCEPT",
+   "alpha": "1/20",
+   "b": 15,
+   "c": 0,
+   "f": 5,
+   "n": 20,
+   "p_acc_best": "1/1048576",
+   "p_acc_worst": "5425/262144",
+   "reject_certain": false,
+   "reject_impossible": true,
+   "t": 15
+  },
+  {
+   "accept_certain": false,
+   "accept_impossible": true,
+   "action": "REJECT",
+   "alpha": "1/20",
+   "b": 0,
+   "c": 15,
+   "f": 5,
+   "n": 20,
+   "p_acc_best": "260595/262144",
+   "p_acc_worst": "1/1",
+   "reject_certain": true,
+   "reject_impossible": false,
+   "t": 15
+  }
+ ],
+ "source": "DESIGN-V02 4.3, 15.2 item 2"
+}

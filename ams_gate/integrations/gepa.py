@@ -17,6 +17,7 @@ Merge proposals keep GEPA's own merge rule: they do not pass through `_run_refle
 from __future__ import annotations
 
 import functools
+import hashlib
 import math
 import weakref
 from collections.abc import Callable, Sequence
@@ -24,7 +25,7 @@ from typing import Any
 
 from ams_gate.contracts import EvalRecord, Verdict
 from ams_gate.gate import gate
-from ams_gate.integrations import OnVerdict, stderr_verdict
+from ams_gate.integrations import OnVerdict, auto_extras, stderr_verdict
 
 UPSTREAM_MODULES: list[str] = ["gepa.core.engine"]
 ACCEPT_STEP = "gepa.core.engine.GEPAEngine._run_reflective_batch"
@@ -36,6 +37,12 @@ verdicts: list[Verdict] = []  # every verdict the patched step produced since th
 _original: Callable | None = None
 _config: dict[str, Any] = {}
 _criteria: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()  # engine -> its criterion, kept across iterations
+
+
+def _n_seeds(gate_kwargs: dict[str, Any], n_cases: int) -> int:
+    """Seeds to reserve for one gate: enough for max_pairs over the cases, and at least a passed plan's n_seeds."""
+    n = math.ceil(gate_kwargs.get("max_pairs", 200) / max(1, n_cases))
+    return max(n, int(getattr(gate_kwargs.get("plan"), "n_seeds", 1) or 1))
 
 
 class AmsGateAcceptance:
@@ -55,6 +62,11 @@ class AmsGateAcceptance:
 
             inner = StrictImprovementAcceptance()
         self.evaluate, self.confirm, self.inner, self.seed = evaluate, list(confirm), inner, int(seed)
+        import json as _json
+
+        # the confirm split's content enters the eval identity: two splits of one length never share a cache (I7 c)
+        self._confirm_tag = "confirm:" + hashlib.sha256(
+            _json.dumps(self.confirm, sort_keys=True, default=repr).encode()).hexdigest()[:16]
         self.on_verdict = on_verdict if on_verdict is not None else stderr_verdict("gepa")
         self.gate_kwargs = gate_kwargs
         self.verdicts: list[Verdict] = []
@@ -73,14 +85,21 @@ class AmsGateAcceptance:
         selection = [EvalRecord(name, str(i), self.seed, "selection", float(s))
                      for name, scores in (("parent", before), ("child", after)) for i, s in zip(ids, scores)]
 
-        def evaluate(candidate: str, case: str, seed: int) -> float:
+        def evaluate(candidate: str, case: str, seed: int) -> Any:
             example = self.confirm[int(case.removeprefix("confirm:"))]
-            return float(self.evaluate(child if candidate == "child" else parent, example, seed))
+            # the raw value: a bool or {"type": ...} return declares the outcome type (DESIGN-V02 4.1)
+            return self.evaluate(child if candidate == "child" else parent, example, seed)
 
         cases = [f"confirm:{i}" for i in range(len(self.confirm))]
-        n_seeds = math.ceil(self.gate_kwargs.get("max_pairs", 200) / len(cases))
+        n_seeds = _n_seeds(self.gate_kwargs, len(cases))
         first, self._next_seed = self._next_seed, self._next_seed + n_seeds
-        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), selection=selection, **self.gate_kwargs)
+        import json as _json
+
+        pid = "gepa:" + hashlib.sha256(_json.dumps(parent, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        extra = auto_extras(self.gate_kwargs, parent_id=pid, eval_fn=self.evaluate, stream_seed=first,
+                            eval_tag=self._confirm_tag)
+        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), selection=selection, **self.gate_kwargs,
+                 **extra)
         self._by_proposal[id(proposal)] = v
         self.verdicts.append(v)
         self.on_verdict(f"iteration {state.i + 1} parent {proposal.parent_program_ids[0]}", v)

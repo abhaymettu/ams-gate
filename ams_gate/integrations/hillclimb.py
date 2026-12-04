@@ -21,6 +21,7 @@ from typing import Any
 
 from ams_gate.contracts import EvalRecord, Verdict
 from ams_gate.gate import gate
+from ams_gate.integrations import auto_extras
 
 _UNSET: Any = object()
 CONFIRM_SEED_BASE = 1_000_000_000  # above any step index a loop uses as its selection seed
@@ -32,7 +33,8 @@ def _reserve_seeds(n_cases: int, selection: Sequence[EvalRecord], gate_kwargs: d
     """Fresh seeds for one confirmation: enough for max_pairs over the cases, above every seed reserved before and
     above this call's selection seeds."""
     global _next_seed
-    n_seeds = math.ceil(gate_kwargs.get("max_pairs", 200) / max(1, n_cases))
+    n_seeds = max(math.ceil(gate_kwargs.get("max_pairs", 200) / max(1, n_cases)),
+                  int(getattr(gate_kwargs.get("plan"), "n_seeds", 1) or 1))
     with _seed_lock:
         first = max(_next_seed, max((r.seed for r in selection), default=-1) + 1)
         _next_seed = first + n_seeds
@@ -76,6 +78,13 @@ def confirm_win(evaluate: Callable[[Any, str, int], float], cases: Sequence[str]
     if "seeds" not in gate_kwargs:
         gate_kwargs["seeds"] = _reserve_seeds(len(cases), sel, gate_kwargs)
     if parent is _UNSET and child is _UNSET:
+        # labels only: the incumbent has an identity only when the loop names it (parent_id=); without one a cache
+        # would mix different incumbents' scores under one stream, so it stays off (DESIGN-V02 6)
+        if "parent_id" in gate_kwargs:
+            first = min(gate_kwargs["seeds"]) if gate_kwargs.get("seeds") else 0
+            pid = gate_kwargs.pop("parent_id")
+            extra = auto_extras(gate_kwargs, parent_id=f"hill-climb:{pid}", eval_fn=evaluate, stream_seed=first)
+            return gate(evaluate, cases=list(cases), selection=sel, **gate_kwargs, **extra)
         return gate(evaluate, cases=list(cases), selection=sel, **gate_kwargs)
     if parent is _UNSET or child is _UNSET:
         raise ValueError("confirm_win: pass both parent and child, or neither")
@@ -87,7 +96,9 @@ def confirm_win(evaluate: Callable[[Any, str, int], float], cases: Sequence[str]
     def labelled(name: str, case: str, seed: int) -> float:
         return evaluate(objs[name], case, seed)
 
-    return gate(labelled, cases=list(cases), selection=sel, **gate_kwargs)
+    first = min(gate_kwargs["seeds"]) if gate_kwargs.get("seeds") else 0
+    extra = auto_extras(gate_kwargs, parent_id=f"hill-climb:{parent}", eval_fn=evaluate, stream_seed=first)
+    return gate(labelled, cases=list(cases), selection=sel, **gate_kwargs, **extra)
 
 
 def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[str], best_score: float,
@@ -103,9 +114,14 @@ def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[
 
     def scored(candidate: Any, case: str, seed: int) -> float:
         x = evaluate(candidate, case, seed)
-        if candidate is child:
-            child_fresh.append(float(x))
+        if candidate is child:  # a typed-dict return ({"score": v, "type": ...}, DESIGN-V02 4.1) carries its score
+            child_fresh.append(float(x["score"] if isinstance(x, dict) else x))
         return x
+
+    if gate_kwargs.get("mode", "auto") == "auto" and "eval_id" not in gate_kwargs:
+        from ams_gate.auto.cache import callable_id
+
+        gate_kwargs["eval_id"] = callable_id(evaluate)  # the caller's eval, not this wrapper, names the cache (I7 c)
 
     v = confirm_win(scored, cases, parent=parent, child=child, selected_on=selected_on,
                     selection_score=(best_score, score), **gate_kwargs)
@@ -119,4 +135,5 @@ def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[
         return None
     if not math.isfinite(best_score):
         return sum(child_fresh) / len(child_fresh)
-    return float(best_score) + v.paired_gain
+    gain = v.stored_gain if v.stored_gain is not None else v.paired_gain  # auto: median-unbiased (C57)
+    return float(best_score) + gain

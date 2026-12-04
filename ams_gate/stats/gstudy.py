@@ -11,11 +11,10 @@ from collections.abc import Sequence
 import numpy as np
 
 from ams_gate.contracts import EvalRecord, Plan, VarianceComponents, read_jsonl
-from ams_gate.stats.core import cs_radius_factor, norm_ppf
+from ams_gate.stats.core import norm_ppf
 
 SEED_GRID = (1, 2, 3, 5)
 CAPPED_SEED_GRID = (1, 2, 3, 5, 10)
-_T_SEARCH_CAP = 10_000_000
 
 
 def _cube(records: Sequence[EvalRecord]) -> tuple[np.ndarray, list[str], list[str]]:
@@ -136,22 +135,6 @@ def choose_design(
     return best[2], best[1]
 
 
-def predicted_sequential_pairs(vc: VarianceComponents, min_effect: float, alpha: float, t_star: int) -> int:
-    """Smallest t with min_effect > radius(t), radius from the CS with per-pair sd sqrt(2 (pc + ps:c,e))."""
-    sd = math.sqrt(2.0 * (vc.pc + vc.ps_c_e))
-    if sd == 0.0:
-        return 1
-    start, chunk = 1, 4096
-    while start <= _T_SEARCH_CAP:
-        t = np.arange(start, start + chunk, dtype=float)
-        hit = np.flatnonzero(sd * np.asarray(cs_radius_factor(t, alpha, t_star)) < min_effect)
-        if hit.size:
-            return int(t[hit[0]])
-        start += chunk
-        chunk *= 2
-    raise ValueError("min_effect too small: no sequential crossing within 1e7 pairs")
-
-
 def plan(
     records: Sequence[EvalRecord],
     *,
@@ -184,7 +167,6 @@ def plan(
         expected_se=dstudy_se(vc, n_cases, n_seeds),
         g_coefficient=g_coefficient(vc, n_cases, n_seeds),
         max_pairs=max_pairs,
-        predicted_sequential_pairs=predicted_sequential_pairs(vc, min_effect, alpha, max_pairs),
     )
 
 
