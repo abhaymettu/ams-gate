@@ -1,6 +1,7 @@
 # Pre-registration: ams-gate v0.3.0 Stage-0 evidence arms
 
-Committed **before any v0.3 arm runs**. Every v0.3 results file (`results/G<k>.json`, `results/AC.json`) records
+Committed **before any v0.3 arm runs**. Every v0.3 results file (`results/S0G<k>.json` for arm G<k>, the `S0` prefix
+keeping them apart from v0.2's `G2` G-study arm, and `results/AC.json`) records
 `statement_sha256` of this file, `code_tree` and `dirty: false`. A pass bar is never edited after an arm starts; an
 edit to this file changes the hash and every v0.3 arm reruns. A missed bar is reported as missed, and a stage that
 misses its ship bar does not ship. Method references are to `DESIGN-V03.md` (sections given as D n). `bench/STATEMENT.md`
@@ -21,6 +22,15 @@ misses its ship bar does not ship. Method references are to `DESIGN-V03.md` (sec
   the results file names, one request per candidate, timeout 3.0 s, store on (the first answer is the answer, I11),
   spend cap $2.00 for all v0.3 arms together. A Jev error is a PASS and is counted (`status` per row).
 - Splits are by loop run, never by edit (D 5.2). Dev: run seed 1 of each task. Held-out: run seeds 2, 3, 4.
+- Lock freeze rule (D 5.4), fixed before any shadow data exists: `rho = 0.10` and `eps_drop = 0.10` (the D defaults,
+  not tuned). `tau` is the smallest value in {0.50, 0.55, ..., 0.95, 0.99} at which Stage-0b drops zero
+  confirmed-good dev edits; among ties the smallest wins (it drops the most). With no confirmed-good dev edit, `tau =
+  0.90`. The lock records `tau`, the dev counts it came from, and `shadow_evidence.n_good` (held-out confirmed-good
+  edits screened in shadow), written after the held-out shadow scores exist and before any enforce run.
+- G4 call accounting: the cached parent stream is visited in a fixed order, so a gate that reads `n` rows pays `n`
+  child calls and the parent's first `n` rows. Per parent epoch, cost = the sum of the paid gates' `n` plus the largest
+  paid `n` (the parent prefix). The baseline is the same formula over every logged gate, checked against the logged
+  `calls` (a gap above 2% is reported).
 - CI runs no live call: G0, G6, G7, G8 and the mutation table run in `make verify`; G1 runs from its results file
   (rerun on the exit tree by `make sims-v03`); G2, G3, G4 rescore from the recorded logs and recorded Jev answers
   (`tests/fixtures/jev/` and `results/logs/AC/`); G5 checks its results file.
