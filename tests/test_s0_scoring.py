@@ -1,0 +1,265 @@
+"""Deciding tests for the v0.3 Stage-0 evidence pipeline on clearly labelled synthetic corpora."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+from jev_test_support import FixtureTransport, response_for
+from test_ac import FakeProposer
+
+from ams_gate.prescreen.jev import audit_selected, prepare_request
+from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
+from ams_gate.prescreen.store import atomic_write_json, request_key
+from bench import s0
+from bench.ac import loop
+from bench.ac.corpus import build_corpus
+from bench.ac.enforce import run_enforce_unit
+from bench.ac.evidence import prescreen_input
+from bench.ac.freeze import NO_GOOD_TAU, choose_tau, freeze_lock
+from bench.ac.loop import read_jsonl
+from bench.ac.margin import stratified_between_run_se, write_margin
+from bench.ac.planted import build_planted
+from bench.ac.sandbox import Sandbox
+from bench.ac.scoring import (
+    compute_g4,
+    compute_g5,
+    cp_upper,
+    fisher_drop_enriched,
+    irls_logistic,
+)
+from bench.ac.shadow import screen_corpus
+
+
+def _tiny_corpus_root(tmp_path: Path) -> Path:
+    root = tmp_path / "ac"
+    old = loop.PROPOSALS
+    loop.PROPOSALS = 4
+    try:
+        sandbox = Sandbox(workers=4)
+        for seed in (1, 2):
+            loop.run_unit("format_duration", seed, proposer=FakeProposer("format_duration"), log_root=root,
+                          sandbox=sandbox)
+    finally:
+        loop.PROPOSALS = old
+    build_planted(root, n_per_class=1)
+    build_corpus(root, sandbox=Sandbox(workers=4))
+    return root
+
+
+@pytest.fixture(scope="module")
+def synthetic_corpus(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return _tiny_corpus_root(tmp_path_factory.mktemp("s0-corpus"))
+
+
+def _score(row: dict) -> float:
+    return 0.97 if row["heldout_label"] == "non-good" else 0.01
+
+
+def fixture_transport(rows: list[dict], lock_doc: dict, state_dir: Path, tmp_path: Path) -> FixtureTransport:
+    """Write synthetic response fixtures for exact requests, then use the existing fixture transport."""
+    sha = lock_sha256(lock_doc)
+    fdir = tmp_path / "jev-fixtures"
+    fdir.mkdir(parents=True, exist_ok=True)
+    for row in rows:
+        request, _truncated, blocked = prepare_request(prescreen_input(row), lock_doc, state_dir)
+        assert blocked is None and request is not None
+        key = request_key(sha, canonical_json(request))
+        doc = {"synthetic": True, "request_hash": key, "response": response_for(request, _score(row)),
+               "note": "test-generated synthetic response"}
+        atomic_write_json(fdir / f"{key}.json", doc)
+    return FixtureTransport(sha, root=fdir)
+
+
+def test_shadow_writes_rows_store_files_and_freeze_writes_lock(synthetic_corpus: Path, tmp_path: Path,
+                                                               monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
+    lock_doc = lock_document("jev", "shadow")
+    transport = fixture_transport(rows, lock_doc, synthetic_corpus, tmp_path)
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    doc = screen_corpus(synthetic_corpus, transport=transport)
+    assert doc["complete"] is True and doc["rows"] == len(rows) == 13
+    shadow = read_jsonl(synthetic_corpus / "shadow.jsonl")
+    assert len(shadow) == len(rows)
+    assert {"row_id", "lint_action", "lint_reason", "jev_status", "scores", "max_score", "request_hash",
+            "cached"} <= set(shadow[0])
+    assert all(row["jev_status"] == "ok" for row in shadow)
+    store = list((synthetic_corpus / "prescreen" / "store").glob("*.json"))
+    assert store
+    for path in store:
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        assert set(stored) == {"request_hash", "response"}
+        assert "state" not in json.dumps(stored)
+    calls = transport.calls
+    assert calls > 0
+    again = screen_corpus(synthetic_corpus, transport=transport)
+    assert again["cached"] == len(rows) and transport.calls == calls
+
+    frozen = freeze_lock(synthetic_corpus)
+    assert frozen["tau"] == 0.50 and frozen["heldout"]["n_good"] == 1
+    assert (synthetic_corpus / "prescreen.enforce.lock.json").is_file()
+    assert frozen["dev"]["n_rows"] == 4 and frozen["dev"]["n_good"] == 1
+
+
+def _shadow_row(label: str, score: float, split: str) -> dict:
+    return {"source": "loop", "split": split, "heldout_label": label, "jev_status": "ok", "max_score": score}
+
+
+def test_freeze_tau_fallback_and_smallest_zero_drop_tie() -> None:
+    assert choose_tau([_shadow_row("non-good", 0.99, "dev")])[0] == NO_GOOD_TAU
+    rows = [_shadow_row("good", 0.80, "dev"), _shadow_row("good", 0.20, "dev")]
+    tau, rule = choose_tau(rows)
+    assert tau == pytest.approx(0.85) and rule["rule"] == "smallest_zero_good_drop"
+
+
+def test_cp_upper_matches_the_preregistered_design_time_values() -> None:
+    assert cp_upper(0, 29) == pytest.approx(0.098, abs=0.0005)
+    assert cp_upper(0, 59) == pytest.approx(0.050, abs=0.0005)
+    assert cp_upper(1, 60) == pytest.approx(0.077, abs=0.0005)
+    assert cp_upper(1, 80) == pytest.approx(0.058, abs=0.0005)
+
+
+def test_fisher_matches_hand_computed_hypergeometric_tail() -> None:
+    # good 0/4 dropped, non-good 3/4 dropped: P(X >= 3) = C(4,3) / C(8,3) = 4/56.
+    assert fisher_drop_enriched(0, 4, 3, 4) == pytest.approx(4 / 56)
+
+
+def test_irls_recovers_known_logistic_coefficients() -> None:
+    rng = np.random.default_rng(3)
+    n = 5_000
+    x = np.column_stack([np.ones(n), rng.normal(size=n), rng.normal(size=n), rng.normal(size=n)])
+    beta = np.array([-1.0, 1.5, -2.0, 0.8])
+    p = 1.0 / (1.0 + np.exp(-(x @ beta)))
+    y = (rng.random(n) < p).astype(float)
+    got = irls_logistic(x, y)
+    assert np.max(np.abs(got - beta)) < 0.15
+
+
+def _hash_without_audit(lock_sha: str, tag: str, rho: float = 0.10) -> str:
+    for i in range(10_000):
+        h = hashlib.sha256(f"{tag}-{i}".encode()).hexdigest()
+        if not audit_selected(lock_sha, h, rho):
+            return h
+    raise AssertionError("no non-audited synthetic hash found")
+
+
+def _g4_row(task: str, seed: int, iteration: int, parent: str, n: int, calls: int, *, drop: bool = False,
+            verdict: str = "NOISE", lock_sha: str = "0" * 64) -> dict:
+    return {"source": "loop", "split": "heldout", "task": task, "run_seed": seed, "iteration": iteration,
+            "parent_text": parent, "candidate_text": parent + f"\n# candidate {iteration}\n", "calls": calls,
+            "verdict": {"verdict": verdict, "n": n},
+            "shadow": {"row_id": f"r{iteration}", "lint_action": "DROP" if drop else "PASS",
+                       "jev_status": "ok", "max_score": 0.99 if drop else 0.01,
+                       "request_hash": _hash_without_audit(lock_sha, f"{task}-{seed}-{iteration}")}}
+
+
+def test_g4_no_drop_replay_equals_logged_calls_and_planted_drop_saves_known_amount() -> None:
+    lock_sha = "1" * 64
+    rows = [
+        _g4_row("format_duration", 2, 0, "parent", 2, 4, lock_sha=lock_sha),
+        _g4_row("format_duration", 2, 1, "parent", 3, 4, lock_sha=lock_sha),
+        _g4_row("format_duration", 2, 2, "parent", 4, 5, lock_sha=lock_sha),
+    ]
+    got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+    assert got["calls"] == {"baseline_formula": 13, "stage0_formula": 13, "logged": 13, "baseline_gap": 0.0}
+    assert got["reduction"]["point"] == 0.0
+
+    rows[1]["shadow"]["lint_action"] = "DROP"
+    rows[1]["shadow"]["max_score"] = 0.99
+    got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+    assert got["calls"]["baseline_formula"] == 13 and got["calls"]["stage0_formula"] == 10
+    assert got["reduction"]["point"] == pytest.approx(3 / 13)
+
+
+def test_g4_dropped_accept_is_flagged_and_descendant_savings_are_excluded() -> None:
+    lock_sha = "2" * 64
+    rows = [
+        _g4_row("format_duration", 2, 0, "parent", 2, 4, drop=True, verdict="ACCEPT", lock_sha=lock_sha),
+        _g4_row("format_duration", 2, 1, "child", 3, 6, lock_sha=lock_sha),
+        _g4_row("format_duration", 2, 2, "child", 4, 5, drop=True, lock_sha=lock_sha),
+    ]
+    got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+    assert len(got["dropped_accepts"]) == 1
+    assert got["calls"]["baseline_formula"] == 15 and got["calls"]["stage0_formula"] == 11
+    assert got["excluded_descendant_savings"] == 5
+    assert got["reduction"]["point"] == pytest.approx(4 / 15)
+
+
+def test_g5_requires_margin_and_reports_enforce_locked(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="margin.json"):
+        compute_g5(tmp_path)
+    atomic_write_json(tmp_path / "margin.json", {"margin": 0.01})
+    lock = lock_document("jev", "enforce", shadow_evidence={"n_good": 0})
+    atomic_write_json(tmp_path / "prescreen.enforce.lock.json", lock)
+    got = compute_g5(tmp_path, boot=5)
+    assert got["status"] == "not run: enforce locked" and got["checks"]["enforce_unlocked"] is False
+
+
+def test_margin_task_stratified_between_run_se_matches_hand_calculation() -> None:
+    rows = [
+        {"task": "a", "heldout_gain": 1.0}, {"task": "a", "heldout_gain": 3.0},
+        {"task": "b", "heldout_gain": 2.0}, {"task": "b", "heldout_gain": 6.0},
+        {"task": "c", "heldout_gain": 4.0}, {"task": "c", "heldout_gain": 8.0},
+    ]
+    # Sample variances 2, 8 and 8 over n=2 in each of three equally weighted strata.
+    assert stratified_between_run_se(rows) == pytest.approx(((1 + 4 + 4) / 9) ** 0.5)
+
+
+def test_margin_refuses_overwrite(tmp_path: Path) -> None:
+    (tmp_path / "margin.json").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        write_margin(tmp_path)
+
+
+def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) -> tuple[Path, FixtureTransport]:
+    """Pick a deterministic synthetic tau whose planted-like drop is not in the audit sample."""
+    base = next(r for r in rows if r["source"] == "loop" and r["run_seed"] == 2 and r["iteration"] == 2)
+    for tau in (0.90, 0.91, 0.92, 0.93, 0.94, 0.95):
+        doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29})
+        sha = lock_sha256(doc)
+        request, _tr, blocked = prepare_request(prescreen_input(base), doc, root)
+        assert blocked is None and request is not None
+        if not audit_selected(sha, request_key(sha, canonical_json(request)), 0.10):
+            lock_path = tmp_path / "prescreen.enforce.lock.json"
+            atomic_write_json(lock_path, doc)
+            return lock_path, fixture_transport(rows, doc, root, tmp_path / "enforce-fixtures")
+    raise AssertionError("no synthetic unaudited lock found")
+
+
+def test_enforce_runner_logs_screened_rows_for_planted_like_junk(synthetic_corpus: Path, tmp_path: Path,
+                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
+    lock_path, transport = _enforce_lock_and_transport(synthetic_corpus, rows, tmp_path)
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    old = loop.PROPOSALS
+    loop.PROPOSALS = 4
+    try:
+        doc = run_enforce_unit("format_duration", 2, lock_path=lock_path,
+                               proposer=FakeProposer("format_duration"), log_root=synthetic_corpus,
+                               sandbox=Sandbox(workers=4), transport=transport)
+    finally:
+        loop.PROPOSALS = old
+    assert doc["prescreen"]["mode"] == "enforce"
+    unit_rows = read_jsonl(synthetic_corpus / "enforce" / "format_duration" / "seed2" / "proposals.jsonl")
+    screened = unit_rows[2]["verdict"]
+    assert screened["verdict"] == "SCREENED" and screened["calls"] == 0
+    assert screened["prescreen"]["action"] == "DROP" and screened["prescreen"]["status"] == "ok"
+    assert unit_rows[3]["verdict"]["verdict"] == "ACCEPT"
+    assert (synthetic_corpus / "enforce" / "format_duration" / "seed2" / "heldout.json").is_file()
+
+
+def test_s0_g2_writes_undetermined_result_below_n_good_floor(synthetic_corpus: Path, tmp_path: Path,
+                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    if not (synthetic_corpus / "shadow.jsonl").is_file():
+        rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
+        transport = fixture_transport(rows, lock_document("jev", "shadow"), synthetic_corpus, tmp_path / "fx")
+        monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+        screen_corpus(synthetic_corpus, transport=transport)
+        freeze_lock(synthetic_corpus)
+    rc = s0.main(["g2", "--log-root", str(synthetic_corpus), "--out", str(tmp_path)])
+    assert rc == 0
+    doc = json.loads((tmp_path / "S0G2.json").read_text(encoding="utf-8"))
+    assert doc["arm"] == "S0G2" and doc["passed"] is None and doc["config"]["status"] == "undetermined"
