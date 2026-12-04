@@ -88,3 +88,24 @@ def test_bench_parity_accepts_pass_all_flag() -> None:
     from bench import parity
 
     assert parity.main(["--prescreen", "definitely-not"]) == 2
+
+
+def test_bench_parity_pass_all_puts_an_enforce_pass_screen_on_every_gate() -> None:
+    """C221: the pass-all wrapper makes each Gate a replay builds carry an enforce-mode PASS screen (it reaches the
+    logged replays that construct a Gate; see BENCHMARKS for which arms that is)."""
+    from bench import parity
+
+    seen = []
+
+    def replay(doc):
+        from ams_gate.auto.engine import Gate
+
+        orig = Gate.__init__
+        seen.append(orig.__name__)
+        return {"init": orig.__name__}
+
+    out = parity._pass_all_replays({"X": replay})["X"]({})
+    assert out == {"init": "init"} and seen == ["init"]
+    from ams_gate.auto.engine import Gate
+
+    assert Gate.__init__.__name__ == "__init__"
