@@ -1,19 +1,27 @@
-"""Replay-parity check for `make verify` (DESIGN-V02 13, claims J1 and J2).
+"""Replay-parity check for `make verify` (DESIGN-V02 13, claims J1 and J2; v0.3 arms per bench/STATEMENT-V03.md).
 
-    python -m bench.parity                  check every v0.2 results file present; absent arms pass
-    python -m bench.parity --require-all    also fail while any v0.2 arm has no results file
+    python -m bench.parity                  check every v0.2 and v0.3 results file present; absent arms pass
+    python -m bench.parity --require-all    also fail while any v0.2 or v0.3 arm has no results file
     python -m bench.parity --no-replay      check the live arms' replay records without replaying their logs
 
 A simulation arm fails when its `code_tree` differs from the tree at HEAD. A live arm fails unless its file carries a
 replay record with 0 changed and 0 undetermined verdicts and a replay of its logs on the current code agrees. Human
 summary on stderr, one JSON document on stdout; exit 0 ok, 1 a problem.
+
+v0.3: the simulation arms S0G1 and S0G8 fail when their `code_tree` differs from HEAD. The corpus arm AC and the
+evidence arms S0G2 to S0G5 are recomputed from `results/logs/AC/` (recorded units, labels and stored Jev answers, no
+network) on the current code, and fail unless the recomputed metrics and pass state equal the committed file.
 """
 
 from __future__ import annotations
 
 import json
+import shlex
+import shutil
 import sys
+import tempfile
 from collections.abc import Callable
+from pathlib import Path
 
 from ams_gate import parity
 from bench import common
@@ -54,6 +62,65 @@ def _pass_all_replays(replays: dict[str, Callable[[dict], dict]]) -> dict[str, C
     return {arm: wrap(fn) for arm, fn in replays.items()}
 
 
+def recompute_v03(arm: str, doc: dict) -> dict:
+    """The arm's metrics and pass state recomputed from its recorded logs on the current code."""
+    if arm == "AC":
+        from bench.ac.__main__ import summarize
+        from bench.ac.loop import LOG_ROOT
+
+        return {"metrics": summarize(LOG_ROOT)["metrics"], "passed": None}
+    from bench import s0
+
+    parts = shlex.split(str(doc.get("command") or ""))
+    if parts[:3] != ["python", "-m", "bench.s0"] or len(parts) < 4:
+        raise ValueError(f"command {doc.get('command')!r} is not a bench.s0 invocation")
+    argv, skip = [], False
+    for a in parts[3:]:
+        if skip:
+            skip = False
+        elif a == "--out":
+            skip = True
+        elif not a.startswith("--out="):
+            argv.append(a)
+    tmp = tempfile.mkdtemp(prefix=f"parity-{arm}-")
+    try:
+        s0.main([*argv, "--out", tmp])
+        now = json.loads((Path(tmp) / f"{arm}.json").read_text(encoding="utf-8"))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return {"metrics": now["metrics"], "passed": now["passed"]}
+
+
+def check_v03(docs: dict[str, dict], *, current_tree: dict, replay: bool = True,
+              recompute: Callable[[str, dict], dict] = recompute_v03) -> dict[str, list[str]]:
+    sha = common.statement_sha256(common.STATEMENT_V03)
+    out: dict[str, list[str]] = {}
+    for arm, doc in docs.items():
+        problems = []
+        if doc.get("dirty") is not False:
+            problems.append(f"dirty is {doc.get('dirty')!r}, must be false")
+        if doc.get("statement_sha256") != sha:
+            problems.append("statement_sha256 does not match bench/STATEMENT-V03.md")
+        if arm in common.SIM_ARMS_V03:
+            if doc.get("code_tree") != dict(current_tree):
+                problems.append(f"code_tree {doc.get('code_tree')} differs from the current tree {dict(current_tree)}: "
+                                "rerun the v0.3 simulation arms (make sims-v03)")
+        elif replay:
+            try:
+                now = recompute(arm, doc)
+            except (OSError, ValueError, KeyError) as e:
+                problems.append(f"recompute failed: {e}")
+            else:
+                if json.dumps(now["metrics"], sort_keys=True) != json.dumps(doc.get("metrics"), sort_keys=True):
+                    diff = sorted(k for k in set(now["metrics"]) | set(doc.get("metrics") or {})
+                                  if (now["metrics"].get(k) != (doc.get("metrics") or {}).get(k)))
+                    problems.append(f"recomputed metrics differ: {diff[:8]}")
+                if now["passed"] != doc.get("passed"):
+                    problems.append(f"recomputed passed {now['passed']!r} != committed {doc.get('passed')!r}")
+        out[arm] = problems
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     prescreen = None
@@ -84,14 +151,25 @@ def main(argv: list[str] | None = None) -> int:
     if any(a in docs for a in common.SIM_ARMS_V02) and parity.dirty_paths(common.ROOT):
         problems.setdefault("tree", []).append("uncommitted changes under ams_gate/ or bench/: commit, then check")
     missing = [a for a in common.ARMS_V02 if a not in docs] if "--require-all" in argv else []
+    docs3 = {}
+    for arm in common.ARMS_V03:
+        path = common.RESULTS / f"{arm}.json"
+        if path.is_file():
+            docs3[arm] = json.loads(path.read_text(encoding="utf-8"))
+    if prescreen is None:  # the pass-all run re-checks the v0.2 replays only
+        problems.update(check_v03(docs3, current_tree=parity.code_tree(common.ROOT),
+                                  replay="--no-replay" not in argv))
+        if "--require-all" in argv:
+            missing += [a for a in common.ARMS_V03 if a not in docs3]
     ok = not any(problems.values()) and not missing
-    print(f"bench.parity: v0.2 arms present: {', '.join(docs) or 'none'}", file=sys.stderr)
+    print(f"bench.parity: v0.2 arms present: {', '.join(docs) or 'none'}; v0.3: {', '.join(docs3) or 'none'}",
+          file=sys.stderr)
     for arm, ps in problems.items():
         for p in ps:
             print(f"  {arm}: {p}", file=sys.stderr)
     for a in missing:
-        print(f"  results/{a}.json: missing; --require-all needs every v0.2 arm", file=sys.stderr)
-    print(json.dumps({"ok": ok, "present": list(docs), "problems": problems, "missing": missing,
+        print(f"  results/{a}.json: missing; --require-all needs every pre-registered arm", file=sys.stderr)
+    print(json.dumps({"ok": ok, "present": [*docs, *docs3], "problems": problems, "missing": missing,
                   "prescreen": prescreen}))
     return 0 if ok else 1
 

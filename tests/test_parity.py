@@ -128,7 +128,7 @@ def test_c142_absent_v02_arms_pass_unless_require_all(bench_repo: Path, monkeypa
     code, doc = run_check(bench_repo, monkeypatch=monkeypatch)
     assert code == 0 and doc["present"] == []
     code, doc = run_check(bench_repo, "--require-all", monkeypatch=monkeypatch)
-    assert code == 1 and doc["missing"] == list(common.ARMS_V02)
+    assert code == 1 and doc["missing"] == [*common.ARMS_V02, *common.ARMS_V03]
 
 
 # Claims: C142
