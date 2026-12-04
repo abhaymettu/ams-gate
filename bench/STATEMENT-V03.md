@@ -14,7 +14,9 @@ misses its ship bar does not ship. Method references are to `DESIGN-V03.md` (sec
   tests for paired binary outcomes; percentile bootstrap over runs stratified by task (10,000 resamples, seed 7).
 - Simulation RNG: numpy `default_rng([arm_seed, cell_index, gate_index])`. Arm seeds: G1 401, G8 408, AC 410.
 - LLM executor: as v0.2.0 (`claude -p --model claude-haiku-5-5`, same flags, up to 8 calls in flight, empty cwd),
-  quota floor 15% of the week on either account, checked before each live unit.
+  run under one named Claude account (`CLAUDE_CONFIG_DIR`); quota floor 15% of that account's week, checked before
+  each live unit. Amended before any arm ran: the v0.2.0 rule read both accounts, which blocks on an account the
+  arm never spends.
 - Jev: model `jev-1.14.0`, the four questions of D 3.2 with the wording frozen in `ams_gate/prescreen/` at the commit
   the results file names, one request per candidate, timeout 3.0 s, store on (the first answer is the answer, I11),
   spend cap $2.00 for all v0.3 arms together. A Jev error is a PASS and is counted (`status` per row).

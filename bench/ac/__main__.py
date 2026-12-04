@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,18 @@ def _root(args: argparse.Namespace) -> Path:
     return Path(args.log_root) if args.log_root else LOG_ROOT
 
 
+def _spent_account(left: dict[str, int]) -> dict[str, int]:
+    """The floor reads the account `claude -p` spends: the CLAUDE_CONFIG_DIR basename when it names a quota-watch
+    account, else every account (STATEMENT-V03, Common)."""
+    name = Path(os.environ.get("CLAUDE_CONFIG_DIR", "")).name
+    return {name: left[name]} if name in left else left
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    left = _spent_account(quota_left())
+    if under_quota_floor(left):
+        print(json.dumps({"stopped": "quota_floor", "left": left}))
+        return 2
     ex = Executor()
     doc = run_unit(args.task, args.seed, proposer=ex, log_root=_root(args))
     print(json.dumps(doc, sort_keys=True))
@@ -34,7 +46,7 @@ def cmd_run_all(args: argparse.Namespace) -> int:
     done = []
     for task in TASKS:
         for seed in RUN_SEEDS:
-            left = quota_left()
+            left = _spent_account(quota_left())
             if under_quota_floor(left):
                 print(json.dumps({"stopped": "quota_floor", "left": left, "next": {"task": task, "seed": seed}}))
                 return 2
