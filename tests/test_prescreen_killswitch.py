@@ -7,6 +7,7 @@ from jev_test_support import fixed_input
 
 from ams_gate.contracts import EvalRecord
 from ams_gate.prescreen import PreScreenInput, make_screen
+from ams_gate.prescreen import on_rotation as exported_on_rotation
 from ams_gate.prescreen.killswitch import ensure_state, load_state, on_rotation, record_outcome, save_state
 from ams_gate.prescreen.lock import MODEL_ID
 
@@ -70,6 +71,7 @@ def test_pending_outcomes_fold_only_on_rotation(tmp_path):
     assert (parked["n"], parked["e_value"], parked["tripped"], list(parked["logw"])) == before
     assert parked["pending"] == [1]
     rotated = on_rotation(tmp_path)
+    assert exported_on_rotation is on_rotation
     assert rotated is not None
     assert rotated["pending"] == [] and rotated["n"] == 1 and rotated["e_value"] > 1.0
     assert not rotated["tripped"]

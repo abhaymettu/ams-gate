@@ -7,11 +7,13 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from ams_gate.prescreen.killswitch import on_rotation
 from ams_gate.prescreen.lint import LINT_VERSION, lint
 from ams_gate.prescreen.lock import lock_document, write_lock
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult, Screen
 
-__all__ = ["LINT_VERSION", "PreScreenInput", "PreScreenResult", "Screen", "lint", "make_screen", "run_screen"]
+__all__ = ["LINT_VERSION", "PreScreenInput", "PreScreenResult", "Screen", "lint", "make_screen", "on_rotation",
+           "run_screen"]
 
 
 def _error_pass(status: str) -> PreScreenResult:

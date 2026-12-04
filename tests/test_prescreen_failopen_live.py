@@ -29,7 +29,13 @@ def strip(v):
 
 
 def baseline():
-    return gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=None)
+    calls = []
+
+    def counted(*args):
+        calls.append(args)
+        return ev(*args)
+
+    return gate(evaluate=counted, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=None), calls
 
 
 def pass_result():
@@ -44,8 +50,9 @@ def check_differential(result):
         return ev(*args)
     v = gate(evaluate=counted, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=None,
              prescreen=lambda inp: result, prescreen_input=fixed_input(), prescreen_mode="enforce")
-    base = baseline()
+    base, base_calls = baseline()
     assert strip(v) == strip(base)
+    assert calls == base_calls
     assert result.action == "PASS"
 
 
