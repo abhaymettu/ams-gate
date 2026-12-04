@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import difflib
-import hashlib
 import math
 from pathlib import Path
 from typing import Any
@@ -11,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from ams_gate.prescreen.jev import audit_selected
+from ams_gate.prescreen.store import request_key
 from bench.ac.evidence import (
     MARGIN_FILE,
     jev_drop,
@@ -271,11 +271,18 @@ def epoch_cost(ns: list[int]) -> int:
     return int(sum(ns) + max(ns)) if ns else 0
 
 
-def _audit_hash(row: dict[str, Any]) -> str:
-    got = row["shadow"].get("request_hash")
-    if isinstance(got, str) and got:
-        return got
-    return hashlib.sha256(str(row["shadow"].get("row_id", "")).encode("utf-8")).hexdigest()
+def _audit_key(row: dict[str, Any], lock_sha: str) -> str:
+    """The key enforce would audit this drop by (I14), under the enforce lock itself: a Stage-0a drop by its input
+    digest, a Stage-0b drop by request_key(enforce lock sha, canonical request). Missing data fails closed."""
+    shadow = row["shadow"]
+    if lint_drop(shadow):
+        got = shadow.get("input_digest")
+    else:
+        canonical = shadow.get("request_canonical")
+        got = request_key(lock_sha, canonical) if isinstance(canonical, str) and canonical else None
+    if not isinstance(got, str) or not got:
+        raise ValueError(f"shadow row {shadow.get('row_id')!r} has no audit key; rerun bench.ac shadow")
+    return got
 
 
 def _replay_run(rows: list[dict[str, Any]], tau: float, lock_sha: str, rho: float,
@@ -291,7 +298,7 @@ def _replay_run(rows: list[dict[str, Any]], tau: float, lock_sha: str, rho: floa
     descendants_excluded = False
     for row in rows:
         drop = pipeline_drop(row["shadow"], tau)
-        audited = bool(drop and audit_selected(lock_sha, _audit_hash(row), rho))
+        audited = bool(drop and audit_selected(lock_sha, _audit_key(row, lock_sha), rho))
         accept = (row.get("verdict") or {}).get("verdict") == "ACCEPT"
         unaudited = drop and not audited
         effective_drop = unaudited and not (exclude_descendants and descendants_excluded)

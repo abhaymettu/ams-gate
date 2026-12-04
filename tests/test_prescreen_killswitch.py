@@ -158,3 +158,30 @@ def test_lock_and_thresholds_are_not_tuned_by_the_run(tmp_path, monkeypatch):
     assert after is not None and state is not None
     assert (after["eps_drop"], after["n"], after["e_value"], after["tripped"]) == \
         (state["eps_drop"], state["n"], state["e_value"], state["tripped"])
+
+
+def test_stage0a_drops_are_audited_and_a_trip_turns_lint_enforce_off(tmp_path) -> None:
+    """C197, C200: in enforce mode the audit covers every would-be DROP, Stage-0a ones included: a fixed share of
+    lint drops pass with audited=True by H(lock_sha, input_digest), and a tripped switch passes every edit."""
+    from ams_gate.prescreen import input_digest, make_screen
+    from ams_gate.prescreen.jev import audit_selected
+    from ams_gate.prescreen.killswitch import initial_state, save_state
+    from ams_gate.prescreen.types import PreScreenInput
+
+    screen = make_screen("lint", mode="enforce", state_dir=tmp_path)
+    inps = [PreScreenInput(candidate_text=f"def f{i}(x):\n    return x\n", parent_text=f"def f{i}(x):\n    return x\n")
+            for i in range(200)]
+    outs = [screen(inp) for inp in inps]
+    audited = [o for o in outs if o.audited]
+    assert all(o.action == "DROP" for o in outs if not o.audited)
+    assert all(o.action == "PASS" and o.stage == "lint" for o in audited)
+    assert 5 <= len(audited) <= 40  # rho = 0.10 of 200
+    sha = outs[0].lock_sha
+    assert [o.audited for o in outs] == [audit_selected(sha, input_digest(i), 0.10) for i in inps]
+    state = initial_state(0.10)
+    state["tripped"] = True
+    save_state(tmp_path, state)
+    out = screen(inps[0])
+    assert out.action == "PASS" and out.status == "disabled:shadow_revert"
+    shadow = make_screen("lint", mode="shadow", state_dir=tmp_path / "s")
+    assert not any(shadow(i).audited for i in inps)

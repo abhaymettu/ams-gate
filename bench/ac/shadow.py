@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ams_gate.prescreen import run_screen
+from ams_gate.prescreen import input_digest, run_screen
 from ams_gate.prescreen.jev import prepare_request, screen_jev
 from ams_gate.prescreen.lint import lint
 from ams_gate.prescreen.lock import canonical_json, write_lock
@@ -45,12 +45,14 @@ def screen_corpus(log_root: str | Path = LOG_ROOT, *, max_usd: float | None = No
         lint_result = lint(inp)
         request = None
         req_hash = None
+        canonical = None
         trace_truncated_prepare = False
         blocked = None
         try:
             request, trace_truncated_prepare, blocked = prepare_request(inp, lock_doc, state_dir)
             if request is not None:
-                req_hash = request_key(lock_sha, canonical_json(request))
+                canonical = canonical_json(request)
+                req_hash = request_key(lock_sha, canonical)
         except (OSError, ValueError):
             request, req_hash, blocked = None, None, "prepare"
 
@@ -90,6 +92,9 @@ def screen_corpus(log_root: str | Path = LOG_ROOT, *, max_usd: float | None = No
             "scores": dict(jev_result.scores),
             "max_score": jev_result.max_score,
             "request_hash": req_hash,
+            # audit keys for the G4 replay under the enforce lock (I14): enforce hashes the same canonical request
+            "request_canonical": canonical,
+            "input_digest": input_digest(inp),
             "cached": bool(jev_result.cached),
             "audited": bool(jev_result.audited),
             "latency_ms": jev_result.latency_ms,

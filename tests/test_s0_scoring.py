@@ -158,7 +158,7 @@ def _g4_row(task: str, seed: int, iteration: int, parent: str, n: int, calls: in
             "verdict": {"verdict": verdict, "n": n},
             "shadow": {"row_id": f"r{iteration}", "lint_action": "DROP" if drop else "PASS",
                        "jev_status": "ok", "max_score": 0.99 if drop else 0.01,
-                       "request_hash": _hash_without_audit(lock_sha, f"{task}-{seed}-{iteration}")}}
+                       "input_digest": _hash_without_audit(lock_sha, f"{task}-{seed}-{iteration}")}}
 
 
 def test_g4_no_drop_replay_equals_logged_calls_and_planted_drop_saves_known_amount() -> None:
@@ -284,7 +284,7 @@ def test_g4_audited_drops_are_paid_not_saved() -> None:
             for i, (n, c) in enumerate(((2, 4), (3, 4), (4, 5)))]
     for h in (hashlib.sha256(f"audit-{i}".encode()).hexdigest() for i in range(10_000)):
         if audit_selected(lock_sha, h, 0.10):
-            rows[1]["shadow"].update(lint_action="DROP", max_score=0.99, request_hash=h)
+            rows[1]["shadow"].update(lint_action="DROP", max_score=0.99, input_digest=h)
             break
     got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
     assert got["audited_drops_paid"] == 1
@@ -303,3 +303,25 @@ def test_split_is_by_loop_run_and_the_rival_never_reads_jev_outputs() -> None:
     other = json.loads(json.dumps(row))
     other["shadow"].update(max_score=0.01, scores={"degenerate": 0.01}, lint_action="DROP")
     assert np.array_equal(design_matrix([row]), design_matrix([other]))
+
+
+def test_g4_audit_uses_the_enforce_lock_hash_of_the_canonical_request() -> None:
+    """C197, C226: a Stage-0b drop is audited in the replay exactly as enforce would audit it, by
+    request_key(enforce lock sha, canonical request), never by the shadow-lock request hash; no key fails closed."""
+    from ams_gate.prescreen.store import request_key
+
+    lock_sha = "5" * 64
+    rows = [_g4_row("format_duration", 2, i, "parent", 3, 4, lock_sha=lock_sha) for i in range(3)]
+    for i in range(10_000):
+        canonical = '{"q":' + str(i) + '}'
+        if audit_selected(lock_sha, request_key(lock_sha, canonical), 0.10):
+            break
+    rows[1]["shadow"].update(lint_action="PASS", max_score=0.99, request_canonical=canonical,
+                             request_hash=_hash_without_audit(lock_sha, "shadow-lock"))
+    got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+    assert got["audited_drops_paid"] == 1
+    rows[1]["shadow"].pop("request_canonical")
+    import pytest
+
+    with pytest.raises(ValueError, match="no audit key"):
+        compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)

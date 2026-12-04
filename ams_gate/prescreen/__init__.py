@@ -12,8 +12,21 @@ from ams_gate.prescreen.lint import LINT_VERSION, lint
 from ams_gate.prescreen.lock import lock_document, write_lock
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult, Screen
 
-__all__ = ["LINT_VERSION", "PreScreenInput", "PreScreenResult", "Screen", "lint", "make_screen", "on_rotation",
-           "run_screen"]
+__all__ = ["LINT_VERSION", "PreScreenInput", "PreScreenResult", "Screen", "input_digest", "lint", "make_screen",
+           "on_rotation", "run_screen"]
+
+
+def input_digest(inp: PreScreenInput) -> str:
+    """Audit key of a Stage-0a drop (I14): sha256 over the canonical text fields the lint reads. A Stage-0a drop has
+    no Jev request, so this stands in for the request hash in H(lock_sha, key)."""
+    import hashlib
+
+    from ams_gate.prescreen.lock import canonical_json
+
+    doc = {"candidate_text": inp.candidate_text, "parent_text": inp.parent_text, "diff": inp.diff,
+           "task_brief": inp.task_brief, "kind": inp.kind,
+           "case_targets": list(inp.case_targets) if inp.case_targets is not None else None}
+    return hashlib.sha256(canonical_json(doc).encode("utf-8")).hexdigest()
 
 
 def _error_pass(status: str) -> PreScreenResult:
@@ -100,19 +113,27 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
             return PreScreenResult(action="PASS", stage="lint", reason="lock", scores={}, max_score=None,
                                    model_id=None, lock_sha=None, latency_ms=None, status="error:io",
                                    enforced=mode == "enforce")
-        if name == "jev" and mode == "enforce":
+        stage = "jev" if name == "jev" else "lint"
+        if mode == "enforce":
             try:
-                from ams_gate.prescreen.killswitch import is_tripped
+                from ams_gate.prescreen.killswitch import ensure_state, is_tripped
 
+                ensure_state(state_dir, float(doc["eps_drop"]))
                 if is_tripped(state_dir):
-                    return PreScreenResult(action="PASS", stage="jev", reason=None, scores={}, max_score=None,
+                    return PreScreenResult(action="PASS", stage=stage, reason=None, scores={}, max_score=None,
                                            model_id=None, lock_sha=sha, latency_ms=0.0,
                                            status="disabled:shadow_revert", enforced=True)
             except OSError:
-                return PreScreenResult(action="PASS", stage="jev", reason=None, scores={}, max_score=None,
+                return PreScreenResult(action="PASS", stage=stage, reason=None, scores={}, max_score=None,
                                        model_id=None, lock_sha=sha, latency_ms=None, status="error:io",
                                        enforced=True)
         first = lint(inp)
+        if first.action == "DROP" and first.status == "ok" and mode == "enforce" and sha:
+            from ams_gate.prescreen.jev import audit_selected
+
+            if audit_selected(sha, input_digest(inp), float(doc["rho"])):
+                # I14 covers every would-be drop: a Stage-0a drop is audited like a Stage-0b one
+                return replace(first, action="PASS", audited=True, lock_sha=sha, enforced=True)
         if name == "lint" or first.action == "DROP":
             return replace(first, lock_sha=sha, enforced=mode == "enforce")
         if circuit["open"]:
