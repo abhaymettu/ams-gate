@@ -6,6 +6,7 @@ is a crashed attempt: the next start renames it `<name>.partial-<n>` and restart
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import re
@@ -18,6 +19,7 @@ import numpy as np
 
 from ams_gate.contracts import EvalRecord, Verdict
 from ams_gate.integrations.hillclimb import confirm_win
+from ams_gate.prescreen.types import PreScreenInput
 from bench import common
 from bench.ac.sandbox import Sandbox, ScoreJob, ScoreResult
 from bench.ac.tasks import (
@@ -44,6 +46,10 @@ _CODE_BLOCK = re.compile(r"```python\s*\n(.*?)```", re.IGNORECASE | re.DOTALL)
 
 def unit_dir(log_root: Path, task: str, run_seed: int) -> Path:
     return Path(log_root) / task / f"run{int(run_seed)}"
+
+
+def enforce_unit_dir(log_root: Path, task: str, run_seed: int) -> Path:
+    return Path(log_root) / "enforce" / task / f"seed{int(run_seed)}"
 
 
 def statement_v03_sha256() -> str:
@@ -82,6 +88,11 @@ def _json_value(x: Any) -> Any:
         return x
     except (TypeError, ValueError):
         return repr(x)
+
+
+def _short(text: Any, limit: int = 160) -> str:
+    value = repr(text) if not isinstance(text, str) else text
+    return value if len(value) <= limit else value[:limit - 3] + "..."
 
 
 def draw_doc(draw: Draw, parent: ScoreResult | None = None, child: ScoreResult | None = None) -> dict[str, Any]:
@@ -181,10 +192,11 @@ class ProposerCaller:
 
 
 def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: Path = LOG_ROOT,
-             sandbox: Sandbox | None = None) -> dict[str, Any]:
+             sandbox: Sandbox | None = None, enforce: bool = False, prescreen_factory: Any = None,
+             prescreen_mode: str = "enforce", prescreen_meta: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run or resume one AC unit. The default proposer is the v0.2 Haiku executor; tests inject a fake."""
     task = TASKS[task_name]
-    d = unit_dir(log_root, task_name, run_seed)
+    d = enforce_unit_dir(log_root, task_name, run_seed) if enforce else unit_dir(log_root, task_name, run_seed)
     done = prepare_unit_dir(d)
     if done is not None:
         return done
@@ -194,6 +206,7 @@ def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: P
     proposals_path = d / "proposals.jsonl"
     gate_dir = d / "ams-gate"
     gate_dir.mkdir(exist_ok=True)
+    screen = prescreen_factory(gate_dir) if prescreen_factory is not None else None
     pool = selection_pool(task)
     parent = task.seed_solution
     write_source(d, parent)
@@ -240,6 +253,28 @@ def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: P
                                                      confirm_draw.expected))
                     return bool(res.score)
 
+                prescreen_kwargs: dict[str, Any] = {}
+                if screen is not None:
+                    diff = "".join(difflib.unified_diff(parent.splitlines(keepends=True),
+                                                        child.splitlines(keepends=True),
+                                                        fromfile="parent.py", tofile="candidate.py"))
+                    traces = tuple(
+                        f"input {drow['input_repr']}; expected {_short(drow['expected'])}; "
+                        f"parent {_short(drow.get('parent_output'))}; child {_short(drow.get('child_output'))}"
+                        for drow in rows
+                    )
+                    ps_input = PreScreenInput(
+                        candidate_text=child,
+                        parent_text=parent,
+                        diff=diff,
+                        task_brief=task.brief,
+                        kind="code",
+                        case_targets=tuple(str(drow["expected"]) for drow in rows),
+                        selection=tuple(records),
+                        traces=traces,
+                    )
+                    prescreen_kwargs = {"prescreen": screen, "prescreen_input": ps_input,
+                                        "prescreen_mode": prescreen_mode}
                 verdict = confirm_win(
                     evaluate,
                     [family_case(i) for i in CONFIRM_FAMILIES],
@@ -255,6 +290,7 @@ def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: P
                     hooked=True,
                     parent_id=f"ac:{parent_sha}",
                     eval_id=f"bench.ac.{task.name}.sandbox:v1",
+                    **prescreen_kwargs,
                 )
                 verdict_doc = _verdict_doc(verdict)
                 calls = int(verdict.calls or 0)
@@ -300,6 +336,8 @@ def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: P
         "wall_s": round(time.time() - t0, 3),
         "statement_sha256": statement_v03_sha256(),
     }
+    if prescreen_meta is not None:
+        doc["prescreen"] = dict(prescreen_meta)
     _atomic_write_json(d / "unit.json", doc)
     return doc
 

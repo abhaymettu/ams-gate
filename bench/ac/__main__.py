@@ -9,10 +9,14 @@ import sys
 from pathlib import Path
 
 from bench.ac.corpus import build_corpus
+from bench.ac.enforce import run_enforce_unit
+from bench.ac.freeze import main as freeze_main
 from bench.ac.labels import label_units
 from bench.ac.loop import LOG_ROOT, completed_units, read_jsonl, run_unit
+from bench.ac.margin import main as margin_main
 from bench.ac.planted import PLANTED_FILE, PLANTED_SUMMARY, build_planted
 from bench.ac.sandbox import Sandbox
+from bench.ac.shadow import main as shadow_main
 from bench.ac.tasks import TASKS
 from bench.r1r2.executor import Executor, quota_left, under_quota_floor
 
@@ -36,7 +40,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(json.dumps({"stopped": "quota_floor", "left": left}))
         return 2
     ex = Executor()
-    doc = run_unit(args.task, args.seed, proposer=ex, log_root=_root(args))
+    if args.enforce:
+        doc = run_enforce_unit(args.task, args.seed, lock_path=args.enforce, proposer=ex, log_root=_root(args))
+    else:
+        doc = run_unit(args.task, args.seed, proposer=ex, log_root=_root(args))
     print(json.dumps(doc, sort_keys=True))
     return 0
 
@@ -44,13 +51,17 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_run_all(args: argparse.Namespace) -> int:
     ex = Executor()
     done = []
+    seeds = (2, 3, 4) if args.enforce else RUN_SEEDS
     for task in TASKS:
-        for seed in RUN_SEEDS:
+        for seed in seeds:
             left = _spent_account(quota_left())
             if under_quota_floor(left):
                 print(json.dumps({"stopped": "quota_floor", "left": left, "next": {"task": task, "seed": seed}}))
                 return 2
-            done.append(run_unit(task, seed, proposer=ex, log_root=_root(args)))
+            if args.enforce:
+                done.append(run_enforce_unit(task, seed, lock_path=args.enforce, proposer=ex, log_root=_root(args)))
+            else:
+                done.append(run_unit(task, seed, proposer=ex, log_root=_root(args)))
     print(json.dumps({"units": len(done), "accepts": sum(u["accepts"] for u in done)}, sort_keys=True))
     return 0
 
@@ -102,12 +113,18 @@ def parser() -> argparse.ArgumentParser:
     r = add("run", cmd_run)
     r.add_argument("--task", required=True, choices=sorted(TASKS))
     r.add_argument("--seed", required=True, type=int)
-    add("run-all", cmd_run_all)
+    r.add_argument("--enforce", default=None, help="path to prescreen.enforce.lock.json")
+    ra = add("run-all", cmd_run_all)
+    ra.add_argument("--enforce", default=None, help="path to prescreen.enforce.lock.json")
     l = add("labels", cmd_labels)
     l.add_argument("--force", action="store_true")
     pl = add("planted", cmd_planted)
     pl.add_argument("-n", type=int, default=30)
     add("corpus", cmd_corpus)
+    sh = add("shadow", shadow_main)
+    sh.add_argument("--max-usd", type=float, default=None)
+    add("freeze", freeze_main)
+    add("margin", margin_main)
     add("status", cmd_status)
     return p
 
