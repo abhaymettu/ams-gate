@@ -150,6 +150,10 @@ def gate(
                          plan=plan, bounds=bounds, outcome=outcome, min_effect=min_effect, alpha_f=alpha_f,
                          cache=cache, prescreen=prescreen, prescreen_input=prescreen_input,
                          prescreen_mode=prescreen_mode, **auto_kwargs)
+    ps_state_dir = ".ams-gate"
+    if prescreen is not None and prescreen != "none" and "state_dir" in auto_kwargs:
+        # Stage-0 lock and kill-switch state follow the caller's state_dir; with Stage 0 off v0.1 still refuses it
+        ps_state_dir = str(auto_kwargs.pop("state_dir"))
     if outcome is not None or min_effect is not None or cache:
         auto_kwargs = {**auto_kwargs, "outcome": outcome, "min_effect": min_effect, "cache": cache}
     if auto_kwargs:
@@ -188,7 +192,7 @@ def gate(
             should_drop,
         )
 
-        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=".ams-gate")
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=ps_state_dir)
         if screen is not None:
             inp = input_or_default(prescreen_input, parent=parent, child=child, selection=sel)
             ps_result = run_prescreen(screen, inp, mode=prescreen_mode)
