@@ -1,0 +1,70 @@
+{
+ "single": {
+  "P0 pass-all": {
+   "pass_rate": 1.0,
+   "false_accept_given_gated": 0.03658,
+   "false_accept_per_candidate": 0.03658,
+   "mc_se_given_gated": 0.00041977317446449577
+  },
+  "P1 random drop 50%": {
+   "pass_rate": 0.501845,
+   "false_accept_given_gated": 0.0360370233837141,
+   "false_accept_per_candidate": 0.018085,
+   "mc_se_given_gated": 0.0005883081085322327
+  },
+  "P2 selection gain > 0 only": {
+   "pass_rate": 0.34546,
+   "false_accept_given_gated": 0.036834944711399295,
+   "false_accept_per_candidate": 0.012725,
+   "mc_se_given_gated": 0.0007165829783190391
+  },
+  "P3 drop when selection gain >= 2": {
+   "pass_rate": 0.89054,
+   "false_accept_given_gated": 0.03664630448941092,
+   "false_accept_per_candidate": 0.032635,
+   "mc_se_given_gated": 0.0004452113866907865
+  },
+  "V1 peek: pass only if child leads on first 20 confirm rows": {
+   "pass_rate": 0.43862,
+   "false_accept_given_gated": 0.07379964433906343,
+   "false_accept_per_candidate": 0.03237,
+   "mc_se_given_gated": 0.0008827147690945879
+  },
+  "V2 cache leak: pass only if parent scores <= 8 of its first 20 cached rows": {
+   "pass_rate": 0.249685,
+   "false_accept_given_gated": 0.08374551935438652,
+   "false_accept_per_candidate": 0.02091,
+   "mc_se_given_gated": 0.0012395887374241617
+  }
+ },
+ "siblings": {
+  "P0 pass-all": {
+   "gated_j_ge_2": 158376,
+   "false_accept_rate_j_ge_2": 0.019617871394655755,
+   "overall": 0.02150513521998475
+  },
+  "P1 random drop 50%": {
+   "gated_j_ge_2": 83190,
+   "false_accept_rate_j_ge_2": 0.02571222502704652,
+   "overall": 0.02691833342270363
+  },
+  "P2 selection gain > 0 only": {
+   "gated_j_ge_2": 58634,
+   "false_accept_rate_j_ge_2": 0.02798717467680868,
+   "overall": 0.02895670254403131
+  },
+  "P3 drop when selection gain >= 2": {
+   "gated_j_ge_2": 142207,
+   "false_accept_rate_j_ge_2": 0.021292904006131905,
+   "overall": 0.022834074888766685
+  },
+  "V2 cache leak: pass only if parent scores <= 8 of its first 20 cached rows": {
+   "gated_j_ge_2": 34032,
+   "false_accept_rate_j_ge_2": 0.042753878702397746,
+   "overall": 0.04855562384757222
+  }
+ },
+ "n": 70,
+ "alpha": 0.05,
+ "trials": 200000
+}
