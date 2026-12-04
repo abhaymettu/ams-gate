@@ -92,7 +92,7 @@ def audit_r1() -> dict:
         ]
         looks: list[dict] = []
         with recording(looks):
-            gate_module.gate(records=records)
+            gate_module.gate(records=records, mode="sequential")
         gates.append(looks)
     return _summary(gates)
 
@@ -138,7 +138,7 @@ def _r2_gates() -> Iterator[tuple[dict, Callable[[str, str, int], float] | None,
 def _replay(evaluate: Callable[[str, str, int], float], seeds: range, looks: list[dict]):
     cases = [f"confirm:{i}" for i in range(CONFIRM_CASES)]
     with recording(looks):
-        return gate_module.gate(evaluate, cases=cases, seeds=seeds, max_pairs=CONFIRM_MAX_PAIRS)
+        return gate_module.gate(evaluate, cases=cases, seeds=seeds, max_pairs=CONFIRM_MAX_PAIRS, mode="sequential")
 
 
 def audit_r2() -> dict:
@@ -184,7 +184,7 @@ def fixed_gate_replay(r1_candidates: list[dict]) -> tuple[dict, dict]:
         row = rows[(cand["run"], cand["index"])]
         records = [EvalRecord(c_, c, s, "confirm", score)
                    for c, s, p, ch in row["pairs"] for c_, score in (("parent", p), ("child", ch))]
-        w = gate_module.gate(records=records)
+        w = gate_module.gate(records=records, mode="sequential")
         r1["replayed"] += 1
         if w.verdict != cand["verdict"]:
             r1["changed"].append({"run": cand["run"], "index": cand["index"], "logged": cand["verdict"],

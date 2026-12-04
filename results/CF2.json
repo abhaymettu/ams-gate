@@ -1,0 +1,163 @@
+{
+ "arm": "CF2",
+ "code_tree": {
+  "ams_gate": "c131ae91295c9b65fcf3388c387079faa20ef5ce",
+  "bench": "ad86092fb9592690b9876893e986e483493d7e65"
+ },
+ "command": "python -m bench.cf2",
+ "config": {
+  "checks": {
+   "cf2a_all_equal": true,
+   "cf2b_flip_below_naive_mcnemar": true,
+   "cf2b_placebo_reduction_smaller": true
+  },
+  "cost_usd": 0.2374,
+  "dry_run": false,
+  "executor": "claude -p --model claude-haiku-5-5 --output-format json --max-turns 1 --tools '' --setting-sources ''",
+  "haiku_calls": 120,
+  "jobs": 8,
+  "model": "claude-haiku-5-5",
+  "quota_at_start": {
+   "acct1": 53,
+   "acct2": 53
+  },
+  "replay": {
+   "cf2a": {
+    "changed": 0,
+    "diffs": [],
+    "equal": 120,
+    "n": 120,
+    "undetermined": 0
+   },
+   "cf2b": {
+    "changed": 0,
+    "diffs": [],
+    "equal": 120,
+    "n": 120,
+    "undetermined": 0
+   },
+   "changed": 0,
+   "undetermined": 0
+  },
+  "seed_labels": 3,
+  "task_seeds": [
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118,
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   130,
+   131,
+   132,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139
+  ],
+  "tasks": 40,
+  "timeout_s": 180.0,
+  "wall_s": 133.9
+ },
+ "dirty": false,
+ "git_commit": "da8667f541febf50ce145194632df59d7196a489",
+ "logs": "results/logs/CF2/",
+ "metrics": {
+  "cf2a.equal": {
+   "ci_high": 1.0,
+   "ci_low": 0.9689808335812966,
+   "n": 120,
+   "value": 1.0
+  },
+  "cf2b.detection_flip": {
+   "ci_high": 0.5837086307157594,
+   "ci_low": 0.3984089129832509,
+   "n": 108,
+   "value": 0.49074074074074076
+  },
+  "cf2b.detection_naive": {
+   "ci_high": 0.05059345519366322,
+   "ci_low": 0.0016363608538834916,
+   "n": 108,
+   "value": 0.009259259259259259
+  },
+  "cf2b.detection_placebo_flip": {
+   "ci_high": 0.1277763633285372,
+   "ci_low": 0.03174819052494758,
+   "n": 108,
+   "value": 0.06481481481481481
+  },
+  "cf2b.failed_edits": {
+   "ci_high": 0.045696291245049675,
+   "ci_low": 0.0014725557333420923,
+   "n": 120,
+   "value": 0.008333333333333333
+  },
+  "cf2b.mcnemar_p_flip_vs_naive": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 52,
+   "value": 4.440892098500626e-16
+  },
+  "cf2b.undetected_wrong_flip": {
+   "ci_high": 0.5473903093763002,
+   "ci_low": 0.3718612878252585,
+   "n": 120,
+   "value": 0.4583333333333333
+  },
+  "cf2b.undetected_wrong_naive": {
+   "ci_high": 0.9355885884582658,
+   "ci_low": 0.8234463978470834,
+   "n": 120,
+   "value": 0.8916666666666667
+  },
+  "cf2b.undetected_wrong_placebo_flip": {
+   "ci_high": 0.8962302264058994,
+   "ci_low": 0.7659066765413198,
+   "n": 120,
+   "value": 0.8416666666666667
+  },
+  "cf2b.wrong": {
+   "ci_high": 0.9418664079739892,
+   "ci_low": 0.833318258891048,
+   "n": 120,
+   "value": 0.9
+  }
+ },
+ "n": 120,
+ "pass_bar": "CF2a: CF1's 120 logged edits replayed through the v0.2 verdict pipeline give the same naive, flip and placebo_flip outcomes, 120 of 120. CF2b: flip undetected-wrong below naive (exact McNemar p < 0.05 on the 120 paired outcomes), and the placebo_flip reduction smaller than the flip reduction",
+ "passed": true,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

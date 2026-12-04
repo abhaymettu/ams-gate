@@ -1,0 +1,97 @@
+{
+ "model": "claude-haiku-5-5",
+ "task": "boolean_expressions",
+ "arm": "naive",
+ "run": 1,
+ "heldout_gain": 0.3523809523809524,
+ "edits_kept": 7,
+ "gepa_metric_calls": 312,
+ "executor_calls": 2420,
+ "gate_calls": 0,
+ "cached_parent_calls": 0,
+ "verdicts": [],
+ "classes": [
+  {
+   "edit": 1,
+   "gain": 0.23333333333333334,
+   "se": 0.06518364282843936,
+   "class": "replicate"
+  },
+  {
+   "edit": 2,
+   "gain": 0.10952380952380952,
+   "se": 0.04586486013835496,
+   "class": "replicate"
+  },
+  {
+   "edit": 3,
+   "gain": 0.014285714285714285,
+   "se": 0.03803048326668728,
+   "class": "noise"
+  },
+  {
+   "edit": 4,
+   "gain": -0.01904761904761905,
+   "se": 0.052927073406827854,
+   "class": "noise"
+  },
+  {
+   "edit": 5,
+   "gain": -0.023809523809523808,
+   "se": 0.037350378497851416,
+   "class": "noise"
+  },
+  {
+   "edit": 6,
+   "gain": 0.004761904761904762,
+   "se": 0.040975485802543114,
+   "class": "noise"
+  },
+  {
+   "edit": 7,
+   "gain": -0.009523809523809525,
+   "se": 0.035873809820391386,
+   "class": "noise"
+  }
+ ],
+ "candidates": [
+  "2e4d7246b9f5",
+  "c1ce5cc770d2",
+  "16dc03565f70",
+  "42f031ed4bcc",
+  "70223b5c3068",
+  "aa241ae78539",
+  "270c0c5701e1",
+  "d3bb6c33b442"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   1
+  ],
+  [
+   2
+  ],
+  [
+   1
+  ],
+  [
+   2
+  ],
+  [
+   5
+  ],
+  [
+   2
+  ]
+ ],
+ "wall_s": 3301.6,
+ "max_metric_calls": 300,
+ "test_cases": 70,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

@@ -1,0 +1,77 @@
+{
+ "model": "llama-3.1-8b-instruct-q4_k_m",
+ "task": "boolean_expressions",
+ "arm": "naive",
+ "run": 1,
+ "heldout_gain": -0.5047619047619047,
+ "edits_kept": 5,
+ "gepa_metric_calls": 306,
+ "executor_calls": 2007,
+ "gate_calls": 0,
+ "cached_parent_calls": 0,
+ "verdicts": [],
+ "classes": [
+  {
+   "edit": 1,
+   "gain": -0.29523809523809524,
+   "se": 0.07131576092803897,
+   "class": "worse"
+  },
+  {
+   "edit": 2,
+   "gain": 0.0761904761904762,
+   "se": 0.05261569834670154,
+   "class": "replicate"
+  },
+  {
+   "edit": 3,
+   "gain": -0.17142857142857143,
+   "se": 0.05372820400267857,
+   "class": "worse"
+  },
+  {
+   "edit": 4,
+   "gain": -0.0380952380952381,
+   "se": 0.04424187296897534,
+   "class": "noise"
+  },
+  {
+   "edit": 5,
+   "gain": -0.44761904761904764,
+   "se": 0.060625417037486376,
+   "class": "worse"
+  }
+ ],
+ "candidates": [
+  "2e4d7246b9f5",
+  "de2210cec392",
+  "e7e20792ee4a",
+  "5a9d0d400601",
+  "2f0aaacef954",
+  "666c4baabed7"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   1
+  ],
+  [
+   3
+  ],
+  [
+   2
+  ]
+ ],
+ "wall_s": 9852.9,
+ "max_metric_calls": 300,
+ "test_cases": 70,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

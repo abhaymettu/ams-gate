@@ -8,24 +8,40 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 Split = Literal["selection", "confirm", "pilot", "heldout"]
-VerdictName = Literal["ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED"]
+VerdictName = Literal["ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR"]
+Status = Literal["KEEP_SAMPLING", "ACCEPT", "REJECT", "NOISE", "FUTILE", "ERROR"]
+Route = Literal["EXACT", "BET-FIXED", "T"]
+Outcome = Literal["binary", "bounded", "unbounded"]
 StopReason = Literal[
     "lcb_above_min_gain",
     "ucb_below_min_gain",
     "budget_exhausted",
     "flip_failed",
     "placebo_matched",
+    "horizon_reached",
+    "certificate",
+    "futility_e",
+    "host_budget",
+    "contract_error",
+    "eval_error",
 ]
 ReliabilitySource = Literal["prior", "plan", "self"]
-Mode = Literal["sequential", "fixed", "betting"]
+Mode = Literal["sequential", "fixed", "betting", "auto"]
+V01_MODES: tuple[str, ...] = ("sequential", "fixed", "betting")
 
-VERDICTS: tuple[str, ...] = ("ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED")
+VERDICTS: tuple[str, ...] = ("ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR")
 STOP_REASONS: tuple[str, ...] = (
     "lcb_above_min_gain",
     "ucb_below_min_gain",
     "budget_exhausted",
     "flip_failed",
     "placebo_matched",
+    "horizon_reached",
+    "certificate",
+    "futility_e",
+    "host_budget",
+    "contract_error",
+    "eval_error",
 )
 
 
@@ -65,10 +81,37 @@ class Verdict:
     fresh_seeds: list[int] = field(default_factory=list)
     selection_seeds: list[int] = field(default_factory=list)
     selection_gain: float | None = None  # mean paired gain on selection records, never used to decide
+    # v0.2.0 fields (DESIGN-V02 11.3). Set only in mode "auto"; a v0.1-mode verdict omits them from its JSON.
+    outcome: Outcome | None = None
+    type_source: str | None = None  # bool | eval | adapter | config | pilot | default
+    route: Route | None = None
+    guarantee: Literal["finite", "asymptotic"] | None = None
+    horizon: int | None = None
+    min_effect: float | None = None
+    min_effect_source: Literal["user", "mde", "cold"] | None = None
+    alpha_f: float | None = None
+    futility_e: float | None = None  # futility e-value at the stop (EXACT, BET-FIXED); None on T
+    calls: int | None = None  # evaluate() calls this gate spent (cached parent scores cost 0)
+    cached_parent_calls: int | None = None  # parent scores read from the cache
+    stored_gain: float | None = None  # DESIGN-V02 8: what a host adds to the stored score on ACCEPT
+    selection_shrinkage: float | None = None  # paired_gain / selection_gain
+    stratum_gains: dict[str, Any] | None = None
+    plan_source: Literal["pilot", "history", "cold", "user"] | None = None
+    realized_over_planned_se: float | None = None
+    # {"flip": pass|fail|not_run, "placebo": pass|fail|not_run}; flip pass = the flip changed the output as the
+    # claimed rule predicts; placebo fail = a placebo flip also changed it (placebo_matched); not_run also covers a
+    # probe that ran but could not discriminate
+    counterfactual: dict[str, str] | None = None
+    cases_used: int | None = None  # distinct confirm cases read
 
     def to_dict(self) -> dict[str, Any]:
-        """JSON-safe: a non-finite float (the unbounded CI of a no-decision look) becomes None (null)."""
-        return {k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in asdict(self).items()}
+        """JSON-safe: a non-finite float (the unbounded CI of a no-decision look) becomes None (null).
+        A v0.1-mode verdict keeps its v0.1.0 key set exactly (DESIGN-V02 claim A3)."""
+        d = asdict(self)
+        if self.mode in V01_MODES:
+            for k in V02_FIELDS:
+                d.pop(k)
+        return {k: _json_safe(v) for k, v in d.items()}
 
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), sort_keys=True, allow_nan=False)
@@ -80,6 +123,50 @@ class Verdict:
             f"reliability {self.reliability:.2f} ({self.reliability_source}), shrunk gain {self.shrunk_gain:+.4g}, "
             f"n {self.n}, stop {self.stop_reason} [{self.mode}, alpha {self.alpha:g}]"
         )
+
+V02_FIELDS: tuple[str, ...] = (
+    "outcome", "type_source", "route", "guarantee", "horizon", "min_effect", "min_effect_source", "alpha_f",
+    "futility_e", "calls", "cached_parent_calls", "stored_gain", "selection_shrinkage", "stratum_gains",
+    "plan_source", "realized_over_planned_se", "counterfactual", "cases_used",
+)
+
+
+def _json_safe(v: Any) -> Any:
+    if isinstance(v, float) and not math.isfinite(v):
+        return None
+    if isinstance(v, dict):
+        return {k: _json_safe(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_json_safe(x) for x in v]
+    return v
+
+
+class ContractError(ValueError):
+    """A score outside the gate's declared outcome type or bounds (DESIGN-V02 4.1). The gate ends ERROR."""
+
+
+@dataclass(frozen=True)
+class Row:
+    """One scheduled confirm row: a distinct case and its seed label (DESIGN-V02 4.2, 6)."""
+
+    case: str
+    seed: int
+    parent_cached: bool = False  # the parent score comes from the parent-stream cache (I7)
+
+
+@dataclass(frozen=True)
+class State:
+    """Result of one `Gate.step(records)`: KEEP_SAMPLING with the next rows to score, or terminal with a Verdict."""
+
+    status: Status
+    t: int  # completed rows so far
+    horizon: int
+    verdict: Verdict | None = None  # set once status is terminal
+    pending: tuple[Row, ...] = ()  # the next rows the gate wants, in order
+
+    def next_rows(self, k: int) -> list[Row]:
+        return list(self.pending[:k])
+
 
 @dataclass(frozen=True)
 class VarianceComponents:
@@ -109,7 +196,6 @@ class Plan:
     expected_se: float
     g_coefficient: float
     max_pairs: int  # n_cases * n_seeds, the fixed-n budget
-    predicted_sequential_pairs: int  # deterministic boundary crossing at min_effect
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -118,8 +204,7 @@ class Plan:
         """One human line for stderr; stdout carries the JSON."""
         return (
             f"plan: {self.n_cases} cases x {self.n_seeds} seed(s) = {self.max_pairs} pairs for SE {self.expected_se:.3g}"
-            f" (detect {self.min_effect:g} at power {self.power:g}, alpha {self.alpha:g}); sequential stops near"
-            f" {self.predicted_sequential_pairs} pairs at that effect; G {self.g_coefficient:.2f}"
+            f" (detect {self.min_effect:g} at power {self.power:g}, alpha {self.alpha:g}); G {self.g_coefficient:.2f}"
         )
 
 

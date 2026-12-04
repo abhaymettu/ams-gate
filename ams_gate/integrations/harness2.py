@@ -26,7 +26,7 @@ from typing import Any
 
 from ams_gate.contracts import Verdict
 from ams_gate.gate import gate
-from ams_gate.integrations import OnVerdict, stderr_verdict
+from ams_gate.integrations import OnVerdict, auto_extras, stderr_verdict
 
 UPSTREAM_MODULES: list[str] = ["harness2.core.selection"]
 ACCEPT_STEP = "harness2.core.selection.reflect_adoption"
@@ -53,14 +53,22 @@ def _gated(original: Callable) -> Callable:
         cases = [c for c in _config["cases"] if c != str(task_id)]
         dirs = {"parent": Path(adapter.base_harness()), "child": Path(work_dir) / "harnesses" / sel.chosen_label}
 
-        def evaluate(candidate: str, case: str, seed: int) -> float:
-            return float(evaluate_dir(dirs[candidate], case, seed))
+        def evaluate(candidate: str, case: str, seed: int) -> Any:
+            return evaluate_dir(dirs[candidate], case, seed)  # raw: a bool or {"type": ...} declares the type (4.1)
 
         kw = _config["gate_kwargs"]
-        n_seeds = math.ceil(kw.get("max_pairs", 200) / max(1, len(cases)))
+        n_seeds = max(math.ceil(kw.get("max_pairs", 200) / max(1, len(cases))),
+                      int(getattr(kw.get("plan"), "n_seeds", 1) or 1))
         with _seed_lock:
             first, _next_seed = _next_seed, _next_seed + n_seeds
-        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), **kw)
+        extra = auto_extras(kw, parent_id=f"harness2:{dirs['parent']}", eval_fn=evaluate_dir, stream_seed=first)
+        # selection.json carries the full verdict to the host: more than one bit, so the cache stays off (6)
+        extra.pop("cache", None)
+        extra.pop("hooked", None)
+        kw = {k: v for k, v in kw.items() if k != "cache"}
+        if kw.get("mode", "auto") == "auto":
+            kw["cache"] = False
+        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), **kw, **extra)
         label = f"{task_id} {sel.mode}{sel.k} {sel.chosen_label}"
         verdicts.append((label, v))
         (_config["on_verdict"] or stderr_verdict("harness2"))(label, v)

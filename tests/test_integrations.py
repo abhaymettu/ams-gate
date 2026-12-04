@@ -431,13 +431,13 @@ def test_h1_result_has_the_s7_schema_c77_c78():
     import json
     from pathlib import Path
 
-    from bench.common import statement_sha256
+    from bench.common import expected_statement_sha
 
     d = json.loads((Path(__file__).resolve().parents[1] / "results" / "H1.json").read_text())
     required = {"arm", "statement_sha256", "git_commit", "command", "config", "seeds", "n", "metrics", "pass_bar",
                 "passed", "logs"}
     assert required <= d.keys() and d["arm"] == "H1"
-    assert d["statement_sha256"] == statement_sha256()
+    assert d["statement_sha256"] == expected_statement_sha(d)
     assert isinstance(d["passed"], bool) and d["metrics"]
     for m in d["metrics"].values():
         assert {"value", "ci_low", "ci_high", "n"} <= m.keys()
@@ -457,7 +457,7 @@ def test_hillclimb_confirm_seeds_advance_across_calls_and_avoid_later_selection_
     for step in range(steps):  # the doctor-printed line: selected_on=(batch, step)
         confirm_pairs.append(set())
         v = hillclimb.confirm_win(evaluate, cases, parent="a", child="b", selected_on=(cases[:3], step),
-                                  selection_score=(0.5, 0.9), max_pairs=40)
+                                  selection_score=(0.5, 0.9), max_pairs=40, mode="sequential")
         assert v.selection_seeds == [step]
     for i, pi in enumerate(confirm_pairs):
         assert not {s for _, s in pi} & set(range(steps)), f"step {i} confirmed on a loop selection seed"

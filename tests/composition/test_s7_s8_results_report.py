@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -15,7 +14,7 @@ import pytest
 
 import ams_gate
 
-VALID_ARMS = {"N0", "K1", "S1", "CF1", "R1", "R2", "H1"}
+VALID_ARMS = {"N0", "K1", "S1", "CF1", "R1", "R2", "H1", "N0v2", "K1v2", "S1v2", "G2", "H1v2", "CF2", "R2v2"}
 NULL_PASS_ARMS = {"R1", "R2"}
 REQUIRED_RESULT_KEYS = {
     "arm", "statement_sha256", "git_commit", "command", "config",
@@ -80,8 +79,7 @@ def test_results_json_schema_if_present() -> None:
     if not files:
         pytest.skip("no results/*.json files present yet")
 
-    stmt_path = root / "bench" / "STATEMENT.md"
-    stmt_sha = hashlib.sha256(stmt_path.read_bytes()).hexdigest() if stmt_path.is_file() else None
+    from bench.common import expected_statement_sha
 
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -89,8 +87,7 @@ def test_results_json_schema_if_present() -> None:
         assert REQUIRED_RESULT_KEYS.issubset(data.keys()), f"{path.name} missing keys"
         assert data["arm"] == path.stem and data["arm"] in VALID_ARMS
         assert isinstance(data["statement_sha256"], str) and len(data["statement_sha256"]) == 64
-        if stmt_sha is not None:
-            assert data["statement_sha256"] == stmt_sha, f"{path.name} statement_sha256 mismatch"
+        assert data["statement_sha256"] == expected_statement_sha(data), f"{path.name} statement_sha256 mismatch"
         assert isinstance(data["git_commit"], str) and len(data["git_commit"]) > 0
         assert isinstance(data["command"], str) and len(data["command"]) > 0
         assert isinstance(data["config"], dict)

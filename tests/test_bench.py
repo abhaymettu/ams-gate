@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from bench import k1, n0, s1
-from bench.common import RESULTS, statement_sha256
+from bench.common import RESULTS, expected_statement_sha
 
 ARMS = ("N0", "K1", "S1", "R1", "R2")
 SIM_ARMS = ("N0", "K1", "S1")
@@ -37,7 +37,7 @@ def test_c77_c78_schema_and_statement_hash(arm: str) -> None:
     doc = load(arm)
     assert set(doc) == KEYS
     assert doc["arm"] == arm
-    assert doc["statement_sha256"] == statement_sha256(), "STATEMENT.md changed after this arm ran: rerun the arm"
+    assert doc["statement_sha256"] == expected_statement_sha(doc), "the arm's statement changed after it ran: rerun"
     assert isinstance(doc["seeds"], list) and doc["seeds"]
     assert isinstance(doc["n"], int) and doc["n"] > 0
     assert doc["pass_bar"]
@@ -102,8 +102,12 @@ def test_c52_k1_fixed_matches_analytic_power_and_plan_replays() -> None:
             key = f"fixed.k{k:g}.sd{sigma:g}"
             assert doc["metrics"][f"{key}.expected_accept_rate"]["value"] == pytest.approx(k1.expected_fixed(k))
     p = k1.plan(k1.pilot_records(), min_effect=3 / math.sqrt(k1.N), alpha=k1.ALPHA)
-    assert p.to_dict() == doc["config"]["plan_pilot"]["plan"]
-    assert doc["metrics"]["plan.predicted_sequential_pairs"]["value"] == p.predicted_sequential_pairs
+    pinned = dict(doc["config"]["plan_pilot"]["plan"])
+    predicted = pinned.pop("predicted_sequential_pairs")  # a v0.1.0 Plan field, recomputed by bench/k1.py
+    assert p.to_dict() == pinned
+    sd = math.sqrt(2.0 * (p.components.pc + p.components.ps_c_e))
+    assert predicted == k1.v01_predicted_sequential_pairs(sd, 3 / math.sqrt(k1.N), k1.ALPHA, p.max_pairs)
+    assert doc["metrics"]["plan.predicted_sequential_pairs"]["value"] == predicted
 
 
 def test_c88_k1_betting_replay() -> None:
@@ -163,7 +167,7 @@ def test_r1r2_look_audit_counts_zero_se_looks() -> None:
                    for i in range(60) for cand, score in (("parent", 0.0), ("child", diff(i)))]
         looks: list[dict] = []
         with recording(looks):
-            gate_module.gate(records=records)
+            gate_module.gate(records=records, mode="sequential")
         return looks
 
     constant = _summary([looks_of(lambda i: 1.0)])  # every pair +1: SE 0 with a nonzero mean at every look

@@ -257,7 +257,7 @@ def test_c77_cf1_dry_run_writes_schema(tmp_path: Path, capsys: pytest.CaptureFix
     doc = json.loads((tmp_path / "CF1.json").read_text())
     assert set(doc) == {"arm", "statement_sha256", "git_commit", "command", "config", "seeds", "n", "metrics",
                         "pass_bar", "passed", "logs"}
-    assert doc["statement_sha256"] == common.statement_sha256() and isinstance(doc["passed"], bool)
+    assert doc["statement_sha256"] == common.expected_statement_sha(doc) and isinstance(doc["passed"], bool)
     assert doc["arm"] == "CF1" and doc["n"] == 9 and doc["command"].startswith("python -m bench.cf1")
     for m in doc["metrics"].values():
         assert set(m) == {"value", "ci_low", "ci_high", "n"}

@@ -1,4 +1,5 @@
-"""`python -m bench.r1r2 <step>`: pilot | r2 --arm A [--runs 1 2 3] | rescore [--runs ...] [--limit N] | write | replay | all.
+"""`python -m bench.r1r2 <step>`: pilot | r2 --arm A [--runs 1 2 3] | rescore [--runs ...] [--limit N] | write | replay | all
+| pilot-v2 [--model haiku|local ...] (R2-v2b task pilots, `bench.r1r2.pilot_v2`).
 
 `all` is the STATEMENT order: R2 naive, R2 ams-gate (run 3 only if the floors allow), naive runs 4 to 6 if R1 needs them
 and the floors allow, the R1 re-score, then both results files. Quota and time floors (bench.r1r2.floors) are applied at each step and logged to
@@ -31,8 +32,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("write")
     sub.add_parser("replay", help="add config.fixed_gate_replay: logged gate verdicts under the gate checked out now")
     sub.add_parser("all")
+    pv = sub.add_parser("pilot-v2", help="R2-v2b task pilots (bench.r1r2.pilot_v2); logs to results/logs/R2v2/")
+    pv.add_argument("--model", choices=("haiku", "local"), default="haiku")
+    pv.add_argument("--url", help="local: llama-server base URL (OpenAI-compatible)")
+    pv.add_argument("--gguf", help="local: the GGUF file, hashed with sha256")
+    pv.add_argument("--gguf-sha256", help="local: the GGUF's sha256 when the file is on another machine")
+    pv.add_argument("--name", help="local: model label in the logs (default 'local')")
     args = ap.parse_args(argv)
     step = " ".join(sys.argv[1:] if argv is None else argv)
+    if args.step == "pilot-v2":
+        from bench.r1r2 import pilot_v2
+
+        return pilot_v2.main(args)
     if args.step == "replay":
         print(json.dumps(looks.add_fixed_gate_replay()))
         return 0

@@ -1,8 +1,9 @@
 # Exit test for the epic and for CI: `make verify`.
 PY ?= .venv/bin/python
+PARITY_FLAGS ?= --require-all
 UV ?= uv
 
-.PHONY: venv verify lint test selftest numbers
+.PHONY: venv verify lint test selftest numbers parity sims
 
 venv:
 	test -x $(PY) || $(UV) venv -q .venv
@@ -21,5 +22,16 @@ numbers:
 	$(PY) -m report.render --check --require-all
 	$(PY) -m report.figures --check
 
-verify: venv lint test selftest numbers
+parity:
+	$(PY) -m bench.parity $(PARITY_FLAGS)
+
+# v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
+sims:
+	heavy-slot run -- $(PY) -m bench.n0v2
+	heavy-slot run -- $(PY) -m bench.k1v2
+	heavy-slot run -- $(PY) -m bench.s1v2
+	heavy-slot run -- $(PY) -m bench.g2
+	$(PY) -m bench.h1v2
+
+verify: venv lint test selftest numbers parity
 	@echo "make verify: ok"

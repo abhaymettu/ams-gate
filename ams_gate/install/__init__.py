@@ -95,10 +95,16 @@ class _Exit(Exception):
         self.code = code
 
 
-def _parse(cmd: str, argv: list[str], *, repo: bool = True, force: bool = False) -> argparse.Namespace:
+def _parse(cmd: str, argv: list[str], *, repo: bool = True, force: bool = False,
+           pilot: bool = False) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog=f"ams-gate {cmd}")
     if repo:
         p.add_argument("repo", nargs="?", default=".", help="repository root (default: .)")
+    if pilot:
+        p.add_argument("--pilot", metavar="FILE", help="pilot or history EvalRecord JSONL: write the proposed outcome "
+                       "type to .ams-gate/config.json (DESIGN-V02 4.1)")
+        p.add_argument("--cases", metavar="FILE", help="the host adapter's confirm split, one case id per line: "
+                       "written to .ams-gate/confirm_cases.txt, the default --cases of `ams-gate run` (11.1)")
     if force:
         p.add_argument("--force", action="store_true", help="remove files even when their hash changed since init")
     try:
@@ -305,7 +311,7 @@ def cli_doctor(argv: list[str]) -> int:
 @_returns_code
 def cli_init(argv: list[str]) -> int:
     """Write the entry files additively, back up any file modified, record the manifest."""
-    args = _parse("init", argv)
+    args = _parse("init", argv, pilot=True)
     try:
         root = _root(args.repo)
         hosts = detect(root)
@@ -315,8 +321,13 @@ def cli_init(argv: list[str]) -> int:
             if changed:
                 raise Refused(f"{', '.join(changed)} changed since ams-gate wrote it; ams-gate will not overwrite. "
                               "Restore it or run `ams-gate uninstall --force .` first")
+            proposed, ids = _check_inputs(args.pilot, args.cases)
+            outcome = _record_outcome(root, proposed)
+            n_cases = _record_cases(root, ids)
             return _emit(f"ams-gate init: already installed ({len(manifest.files)} file(s)); nothing written",
-                         {"ok": True, "written": [], "manifest": manifest.to_dict()}, 0)
+                         {"ok": True, "written": [], "manifest": manifest.to_dict(), "outcome": outcome,
+                          "confirm_cases": n_cases}, 0)
+        proposed, ids = _check_inputs(args.pilot, args.cases)  # every input checked before the first write
         plan = _plan(root, hosts)
         conflicts = [s.path for s in plan if s.action == "conflict"]
         if conflicts:
@@ -352,9 +363,64 @@ def cli_init(argv: list[str]) -> int:
     mpath.write_text(json.dumps(manifest.to_dict(), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     human = [f"ams-gate init: {root} (host {hosts[0]})"]
     human += [f"  {f.action:<7}{f.path}" + (f"  (backup {f.backup_path})" if f.backup_path else "") for f in files]
+    outcome = _record_outcome(root, proposed)
+    if outcome:
+        human.append(f"  outcome {outcome} written to {STATE_DIR}/config.json (type_source pilot)")
+    n_cases = _record_cases(root, ids)
+    if n_cases:
+        human.append(f"  {n_cases} confirm case(s) written to {STATE_DIR}/{CONFIRM_CASES}")
     human.append(f"  manifest {MANIFEST}; next: `ams-gate doctor .` for the accept-step patch, then "
                  "`ams-gate verify .`")
-    return _emit("\n".join(human), {"ok": True, "written": [f.path for f in files], "manifest": manifest.to_dict()}, 0)
+    return _emit("\n".join(human), {"ok": True, "written": [f.path for f in files], "manifest": manifest.to_dict(),
+                                    "outcome": outcome, "confirm_cases": n_cases}, 0)
+
+
+CONFIRM_CASES = "confirm_cases.txt"
+
+
+def _check_inputs(pilot: str | None, cases: str | None) -> tuple[str | None, list[str] | None]:
+    """Read and check --pilot and --cases before init writes anything (Refused on a bad file): the outcome the pilot
+    proposes (binary on at least 50 scores all in {0, 1}; DESIGN-V02 4.1) and the confirm case ids (unique,
+    non-empty; 11.1)."""
+    proposed = None
+    if pilot:
+        from ams_gate.auto.planner import pilot_stats, propose_outcome
+        from ams_gate.contracts import read_jsonl
+
+        try:
+            proposed = propose_outcome(pilot_stats(read_jsonl(pilot)))
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise Refused(f"cannot use --pilot {pilot}: {e}") from None
+    ids = None
+    if cases:
+        try:
+            ids = [ln.strip() for ln in Path(cases).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        except OSError as e:
+            raise Refused(f"cannot read --cases {cases}: {e}") from None
+        if not ids:
+            raise Refused(f"--cases {cases} lists no case ids")
+        if len(set(ids)) != len(ids):
+            raise Refused(f"--cases {cases} repeats a case id; confirm cases are distinct")
+    return proposed, ids
+
+
+def _record_outcome(root: Path, proposed: str | None) -> str | None:
+    """Write the pilot's proposed outcome once to .ams-gate/config.json. Returns the outcome written, else None."""
+    from ams_gate.auto.planner import write_outcome_config
+
+    if proposed is None or not write_outcome_config(str(root / STATE_DIR), proposed):
+        return None
+    return proposed
+
+
+def _record_cases(root: Path, ids: list[str] | None) -> int | None:
+    """Write the host adapter's confirm split to .ams-gate/confirm_cases.txt, one id per line. Returns the count."""
+    if not ids:
+        return None
+    path = _inside(root, f"{STATE_DIR}/{CONFIRM_CASES}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(ids) + "\n", encoding="utf-8")
+    return len(ids)
 
 
 def _changed(root: Path, manifest: InstallManifest) -> list[str]:
@@ -392,6 +458,14 @@ def selftest_report() -> list[dict[str, Any]]:
         except (ValueError, TypeError, KeyError, ArithmeticError) as e:  # a failed vector, reported
             row.update(ok=False, error=f"{type(e).__name__}: {e}")
         rows.append(row)
+    from ams_gate.auto import golden as golden_v02
+
+    try:
+        bad = golden_v02.check()
+        rows.append({"name": "v02", "expect": ["exact"], "ok": not bad,
+                     "summary": "v0.2 McNemar cutoffs, certificates, futility, G-study: exact" if not bad else "; ".join(bad)})
+    except (OSError, ValueError, KeyError) as e:  # a missing or unreadable vector, reported
+        rows.append({"name": "v02", "ok": False, "error": f"{type(e).__name__}: {e}"})
     return rows
 
 

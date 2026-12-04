@@ -11,8 +11,7 @@ import pytest
 from ams_gate.contracts import EvalRecord, VarianceComponents
 from ams_gate.gate import gate
 from ams_gate.stats import dstudy_se, fixed_power, g_coefficient, gstudy, norm_cdf, norm_ppf, plan, t_cdf, t_ppf
-from ams_gate.stats.core import cs_radius_factor
-from ams_gate.stats.gstudy import choose_design, predicted_sequential_pairs
+from ams_gate.stats.gstudy import choose_design
 
 # Tabulated Student-t quantiles (Abramowitz and Stegun 26.7; any standard t table), 6 decimals.
 T_TABLE = {
@@ -104,7 +103,7 @@ def test_k1_c50_sequential_stops_early_at_4_se():
     delta = 4 / math.sqrt(N_PAIRS)
     ns, accepts = [], 0
     for _ in range(sims):
-        v = gate(records=_records(np.zeros(N_PAIRS), rng.normal(delta, 1.0, size=N_PAIRS)), max_pairs=N_PAIRS)
+        v = gate(records=_records(np.zeros(N_PAIRS), rng.normal(delta, 1.0, size=N_PAIRS)), max_pairs=N_PAIRS, mode="sequential")
         ns.append(v.n)
         accepts += v.verdict == "ACCEPT"
     assert np.mean(ns) < 0.9 * N_PAIRS, np.mean(ns)
@@ -167,16 +166,6 @@ def test_c61_dstudy_choice_hand_worked():
     assert choose_design(vc, 0.05, 0.025, 0.8)[0] > 396
 
 
-def test_c62_predicted_sequential_pairs_brute_force():
-    # Claims: C62
-    vc = VarianceComponents(p=0.01, c=0.0, s_c=0.0, pc=0.02, ps_c_e=0.06)
-    sd = math.sqrt(2 * (0.02 + 0.06))
-    t_pred = predicted_sequential_pairs(vc, 0.05, 0.05, 396)
-    radius = [sd * cs_radius_factor(t, 0.05, 396) for t in range(1, t_pred + 1)]
-    assert radius[-1] < 0.05 and all(r >= 0.05 for r in radius[:-1])
-    assert t_pred > 396  # anytime-valid bound needs more pairs than the fixed-n design
-
-
 def _pilot(n_p=3, n_c=6, n_s=2, seed=1):
     rng = np.random.default_rng(seed)
     return [
@@ -228,3 +217,18 @@ def test_c37_cli_plan(tmp_path):
     short.write_text(f.read_text(encoding="utf-8").split("\n", 1)[1], encoding="utf-8")
     p2 = subprocess.run(cmd[:5] + [str(short), "--min-effect", "0.5"], capture_output=True, text=True, check=False)
     assert p2.returncode == 2 and "unbalanced" in p2.stderr
+
+
+
+def test_c46_clustered_se_rounding_floor():
+    # Claims: C46, C148, C93. Below 64 eps max|d| the float SE is rounding residue and reads 0 (tied pairs); above it the
+    # value is the CR1 formula itself.
+    from ams_gate.stats.core import clustered_se
+
+    assert clustered_se(np.full(50, 0.1), np.arange(50)) == 0.0
+    d = np.array([0.1, 0.3, 0.3, 0.1, 0.7, -0.3])
+    assert clustered_se(d, np.array([0, 0, 1, 1, 2, 2])) == 0.0  # equal case means: the formula is 0
+    idx = np.array([0, 0, 1, 2, 1, 2])  # case means 0.2, 0.5, -0.1
+    sums = np.bincount(idx, weights=d - d.mean())
+    want = math.sqrt(float(np.dot(sums, sums)) * 3 / 2) / 6
+    assert want > 64 * np.finfo(float).eps * 0.7 and clustered_se(d, idx) == pytest.approx(want, rel=1e-12)

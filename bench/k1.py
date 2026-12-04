@@ -13,7 +13,7 @@ import sys
 import numpy as np
 
 from ams_gate import EvalRecord, gate, plan
-from ams_gate.stats.core import norm_cdf, norm_ppf
+from ams_gate.stats.core import cs_radius_factor, norm_cdf, norm_ppf
 from bench.common import metric, rate_metric, write_result
 from bench.n0 import CODE, REPLAY, chunks, gate_arrays, mean_metric, pmap, replay_counts
 
@@ -36,6 +36,22 @@ PASS_BAR = (
     " of ACCEPTed sequential gates at k = 3, sigma = 1; betting: at k = 0 the betting ACCEPT rate <= alpha + 3 MC SE"
 )
 COMMAND = "heavy-slot run -- .venv/bin/python -m bench.k1"
+
+
+def v01_predicted_sequential_pairs(sd: float, min_effect: float, alpha: float, t_star: int) -> int:
+    """The v0.1.0 planner's sequential prediction, kept here so the v0.1 K1 row stays reproducible: the smallest t
+    with min_effect > radius(t), radius from the CS with per-pair sd sqrt(2 (pc + ps:c,e))."""
+    if sd == 0.0:
+        return 1
+    start, chunk = 1, 4096
+    while start <= 10_000_000:
+        t = np.arange(start, start + chunk, dtype=float)
+        hit = np.flatnonzero(sd * np.asarray(cs_radius_factor(t, alpha, t_star)) < min_effect)
+        if hit.size:
+            return int(t[hit[0]])
+        start += chunk
+        chunk *= 2
+    raise ValueError("min_effect too small: no sequential crossing within 1e7 pairs")
 
 
 def has_betting() -> bool:
@@ -130,8 +146,10 @@ def main(n: int = GATES) -> int:
     ci3 = cells().index((3.0, 1.0))
     accepted = pairs[ci3, 1][codes[ci3, 1] == 0]
     emp = float(np.median(accepted))
-    rel = abs(p.predicted_sequential_pairs - emp) / emp
-    metrics["plan.predicted_sequential_pairs"] = metric(float(p.predicted_sequential_pairs), n=1)
+    predicted = v01_predicted_sequential_pairs(math.sqrt(2.0 * (p.components.pc + p.components.ps_c_e)), min_effect,
+                                               ALPHA, p.max_pairs)
+    rel = abs(predicted - emp) / emp
+    metrics["plan.predicted_sequential_pairs"] = metric(float(predicted), n=1)
     metrics["plan.empirical_median_accept_pairs"] = metric(emp, n=int(accepted.size))
     metrics["plan.relative_error"] = metric(rel, n=int(accepted.size))
     checks["plan"] = rel <= 0.35
@@ -177,7 +195,7 @@ def main(n: int = GATES) -> int:
     out = write_result("K1", config=config, seeds=seeds, n=total, metrics=metrics, pass_bar=PASS_BAR, passed=passed,
                        command=COMMAND)
     failed = [c for c, ok in checks.items() if not ok]
-    print(f"K1 plan: predicted {p.predicted_sequential_pairs} vs empirical median {emp:g} (rel error {rel:.3f})",
+    print(f"K1 plan: predicted {predicted} vs empirical median {emp:g} (rel error {rel:.3f})",
           file=sys.stderr)
     for sigma in SIGMAS:
         row = ", ".join(f"k{k:g} {metrics[f'sequential.k{k:g}.sd{sigma:g}.mean_pairs']['value']:.0f}" for k in KS)

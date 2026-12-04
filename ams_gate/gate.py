@@ -121,7 +121,7 @@ def gate(
     seeds: Sequence[int] | None = None,
     records: Sequence[EvalRecord] | None = None,
     selection: Sequence[EvalRecord] = (),
-    mode: str = "sequential",
+    mode: str = "auto",
     alpha: float = 0.05,
     min_gain: float = 0.0,
     max_pairs: int = 200,
@@ -130,8 +130,26 @@ def gate(
     prior: tuple[float, float] | None = None,
     plan: Plan | None = None,
     bounds: tuple[float, float] | None = None,
+    outcome: str | None = None,
+    min_effect: float | None = None,
+    alpha_f: float = 0.20,
+    cache: bool = False,
+    **auto_kwargs: Any,
 ) -> Verdict:
-    """Decide ACCEPT, REJECT or NOISE for child over parent on fresh pairs (CONTRACTS S4, DESIGN 2.1 to 2.6)."""
+    """Decide for child over parent on fresh pairs. mode="auto" (default, DESIGN-V02) routes by the declared outcome
+    (`outcome`, `min_effect`, `alpha_f`, `cache`, `horizon`, `budget`, `state_dir`, ...); the explicit v0.1 modes
+    "sequential", "fixed" and "betting" keep their v0.1.0 behaviour (CONTRACTS S4, DESIGN 2.1 to 2.6)."""
+    if mode == "auto":
+        from ams_gate.auto.engine import gate_auto
+
+        return gate_auto(evaluate, parent=parent, child=child, cases=cases, seeds=seeds, records=records,
+                         selection=selection, alpha=alpha, min_gain=min_gain, max_pairs=max_pairs, prior=prior,
+                         plan=plan, bounds=bounds, outcome=outcome, min_effect=min_effect, alpha_f=alpha_f,
+                         cache=cache, **auto_kwargs)
+    if outcome is not None or min_effect is not None or cache:
+        auto_kwargs = {**auto_kwargs, "outcome": outcome, "min_effect": min_effect, "cache": cache}
+    if auto_kwargs:
+        raise ValueError(f"{sorted(auto_kwargs)} apply to mode='auto' only, not mode={mode!r}")
     if (evaluate is None) == (records is None):
         raise ValueError("give exactly one of evaluate (live mode) or records (offline mode)")
     if mode not in BOUNDS:
@@ -317,12 +335,21 @@ def cli_run(argv: list[str]) -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--records", help="EvalRecord .jsonl (offline mode)")
     src.add_argument("--eval-cmd", help="'CMD {candidate} {case} {seed}', score on the last stdout line (live mode)")
+    src.add_argument("--eval", dest="eval_json", help="auto: 'CMD {candidate} {case} {seed}' printing one JSON value")
     ap.add_argument("--cases", help="file with one case per line (live mode)")
     ap.add_argument("--parent", default="parent")
     ap.add_argument("--child", default="child")
     ap.add_argument("--selection", help="EvalRecord .jsonl of the runs that picked the child")
-    ap.add_argument("--mode", choices=tuple(BOUNDS), default="sequential")
+    ap.add_argument("--mode", choices=("auto", *BOUNDS), default="auto")
     ap.add_argument("--alpha", type=float, default=0.05)
+    ap.add_argument("--outcome", choices=("binary", "bounded", "unbounded"), help="auto: declared outcome type")
+    ap.add_argument("--min-effect", type=float, help="auto: futility target (default: the plan's MDE)")
+    ap.add_argument("--alpha-f", type=float, default=0.20)
+    ap.add_argument("--budget", type=int, help="auto: eval calls the host will pay; a cut before the horizon is NOISE")
+    ap.add_argument("--horizon", type=int, help="auto: fixed horizon in rows (default: plan, else cold)")
+    ap.add_argument("--state-dir", default=".ams-gate")
+    ap.add_argument("--json", action="store_true", help="auto: JSON only, no human line")
+    ap.add_argument("--flip", help="auto: counterfactual spec JSON probed after an ACCEPT")
     ap.add_argument("--min-gain", type=float, default=0.0)
     ap.add_argument("--max-pairs", type=int, default=200)
     ap.add_argument("--batch", type=int, default=10)
@@ -332,6 +359,13 @@ def cli_run(argv: list[str]) -> int:
         args = ap.parse_args(argv)
     except SystemExit as e:
         return 0 if e.code == 0 else 2
+    if args.mode == "auto":
+        from ams_gate.auto.output import cli_run_auto
+
+        return cli_run_auto(args)
+    if args.eval_json:
+        print("ams-gate run: --eval is the auto-mode eval; v0.1 modes take --eval-cmd", file=sys.stderr)
+        return 2
     try:
         kw: dict[str, Any] = {
             "parent": args.parent,

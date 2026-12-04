@@ -1,0 +1,29 @@
+{
+ "model": "llama-3.1-8b-instruct-q4_k_m",
+ "task": "boolean_expressions",
+ "arm": "v0.2",
+ "run": 1,
+ "heldout_gain": 0.0,
+ "edits_kept": 0,
+ "gepa_metric_calls": 303,
+ "executor_calls": 737,
+ "gate_calls": 179,
+ "cached_parent_calls": 55,
+ "verdicts": [
+  "NOISE",
+  "REJECT"
+ ],
+ "classes": [],
+ "candidates": [
+  "2e4d7246b9f5"
+ ],
+ "parents": [
+  [
+   null
+  ]
+ ],
+ "wall_s": 12465.7,
+ "max_metric_calls": 300,
+ "test_cases": 70,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

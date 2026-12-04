@@ -1,0 +1,237 @@
+{
+ "claude-haiku-5-5": {
+  "band": [
+   0.3,
+   0.7
+  ],
+  "code_tree": {
+   "ams_gate": "c131ae91295c9b65fcf3388c387079faa20ef5ce",
+   "bench": "062d437435418988249cd555dc08a432c902b483"
+  },
+  "instruction": "Answer the question. Reply with only the final answer.",
+  "model": "claude-haiku-5-5",
+  "need": 3,
+  "order": [
+   "logical_deduction_seven_objects",
+   "tracking_shuffled_objects_seven_objects",
+   "temporal_sequences",
+   "date_understanding",
+   "word_sorting",
+   "dyck_languages",
+   "boolean_expressions",
+   "causal_judgement",
+   "disambiguation_qa",
+   "formal_fallacies",
+   "geometric_shapes",
+   "hyperbaton",
+   "logical_deduction_five_objects",
+   "logical_deduction_three_objects",
+   "movie_recommendation",
+   "multistep_arithmetic_two",
+   "navigate",
+   "object_counting",
+   "penguins_in_a_table",
+   "reasoning_about_colored_objects",
+   "ruin_names",
+   "salient_translation_error_detection",
+   "snarks",
+   "sports_understanding",
+   "tracking_shuffled_objects_five_objects",
+   "tracking_shuffled_objects_three_objects",
+   "web_of_lies"
+  ],
+  "pilot_n": 30,
+  "pilot_seed_label": 0,
+  "quota_at_start": {
+   "acct1": 53,
+   "acct2": 53
+  },
+  "table": [
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "logical_deduction_seven_objects"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "tracking_shuffled_objects_seven_objects"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "temporal_sequences"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "date_understanding"
+   },
+   {
+    "accuracy": 0.06666666666666667,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "word_sorting"
+   },
+   {
+    "accuracy": 0.5666666666666667,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R1/pilot.jsonl",
+    "task": "dyck_languages"
+   },
+   {
+    "accuracy": 0.4,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "boolean_expressions"
+   },
+   {
+    "accuracy": 0.43333333333333335,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "causal_judgement"
+   }
+  ],
+  "tasks": [
+   "dyck_languages",
+   "boolean_expressions",
+   "causal_judgement"
+  ]
+ },
+ "llama-3.1-8b-instruct-q4_k_m": {
+  "band": [
+   0.3,
+   0.7
+  ],
+  "code_tree": {
+   "ams_gate": "1db2ae6bd9a871d9a336490a36611ba60a883cc7",
+   "bench": "fa54c79fb8c43643cb8fdddf98f8b451c84d5689"
+  },
+  "gguf_sha256": "7b064f5842bf9532c91456deda288a1b672397a54fa729aa665952863033557c",
+  "instruction": "Answer the question. Reply with only the final answer.",
+  "model": "llama-3.1-8b-instruct-q4_k_m",
+  "need": 3,
+  "order": [
+   "logical_deduction_seven_objects",
+   "tracking_shuffled_objects_seven_objects",
+   "temporal_sequences",
+   "date_understanding",
+   "word_sorting",
+   "dyck_languages",
+   "boolean_expressions",
+   "causal_judgement",
+   "disambiguation_qa",
+   "formal_fallacies",
+   "geometric_shapes",
+   "hyperbaton",
+   "logical_deduction_five_objects",
+   "logical_deduction_three_objects",
+   "movie_recommendation",
+   "multistep_arithmetic_two",
+   "navigate",
+   "object_counting",
+   "penguins_in_a_table",
+   "reasoning_about_colored_objects",
+   "ruin_names",
+   "salient_translation_error_detection",
+   "snarks",
+   "sports_understanding",
+   "tracking_shuffled_objects_five_objects",
+   "tracking_shuffled_objects_three_objects",
+   "web_of_lies"
+  ],
+  "pilot_n": 30,
+  "pilot_seed_label": 0,
+  "table": [
+   {
+    "accuracy": 0.23333333333333334,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "logical_deduction_seven_objects"
+   },
+   {
+    "accuracy": 0.16666666666666666,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "tracking_shuffled_objects_seven_objects"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "temporal_sequences"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "date_understanding"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "word_sorting"
+   },
+   {
+    "accuracy": 0.0,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "dyck_languages"
+   },
+   {
+    "accuracy": 0.5666666666666667,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "boolean_expressions"
+   },
+   {
+    "accuracy": 0.5666666666666667,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "causal_judgement"
+   },
+   {
+    "accuracy": 0.16666666666666666,
+    "n": 30,
+    "qualifies": false,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "disambiguation_qa"
+   },
+   {
+    "accuracy": 0.6666666666666666,
+    "n": 30,
+    "qualifies": true,
+    "source": "results/logs/R2v2/pilot.jsonl",
+    "task": "formal_fallacies"
+   }
+  ],
+  "tasks": [
+   "boolean_expressions",
+   "causal_judgement",
+   "formal_fallacies"
+  ],
+  "temperature": 0.7,
+  "url": "http://127.0.0.1:18088"
+ }
+}

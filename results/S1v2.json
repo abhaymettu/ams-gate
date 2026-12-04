@@ -1,0 +1,838 @@
+{
+ "arm": "S1v2",
+ "code_tree": {
+  "ams_gate": "d0a3b3c298a22d337dfcb057d29f51f42dc3702c",
+  "bench": "bff75973217441fbe00a64a557ecf96d6b40606d"
+ },
+ "command": "heavy-slot run -- .venv/bin/python -m bench.s1v2",
+ "config": {
+  "arms": [
+   "naive",
+   "v0.1",
+   "v0.2",
+   "v0.2-nocache",
+   "naive_matched"
+  ],
+  "binary_start": 0.6,
+  "bootstrap": {
+   "interval": "percentile 2.5 to 97.5",
+   "resamples": 10000,
+   "seed": 7
+  },
+  "checks": {
+   "binary.S1-P1": true,
+   "binary.S1-P2": true,
+   "binary.S1-P3": true,
+   "binary.S1-P4": true,
+   "continuous.S1-P1": true,
+   "continuous.S1-P2": false,
+   "continuous.S1-P3": true,
+   "continuous.S1-P4": true
+  },
+  "confirm_pool": 500,
+  "edits": 200,
+  "minibatch": 20,
+  "minibatch_sizes": {
+   "binary": {
+    "naive": 20,
+    "naive_matched": 82,
+    "v0.1": 20,
+    "v0.2": 20,
+    "v0.2-nocache": 20
+   },
+   "continuous": {
+    "naive": 20,
+    "naive_matched": 146,
+    "v0.1": 20,
+    "v0.2": 20,
+    "v0.2-nocache": 20
+   }
+  },
+  "noise_sd": 0.25,
+  "pilot_runs": 50,
+  "rng": "numpy default_rng([303, law, run, stream]); pilot runs 100,000 + r",
+  "runs": 1000,
+  "smoke": false
+ },
+ "dirty": false,
+ "git_commit": "9dce20f2288d73207308f967de9397c6c70cce62",
+ "logs": null,
+ "metrics": {
+  "binary.P1.false_keeps_v02_minus_naive": {
+   "ci_high": -1.5220854259650356,
+   "ci_low": -1.7279145740349644,
+   "n": 1000,
+   "value": -1.625
+  },
+  "binary.P1.final_true_v02_minus_naive": {
+   "ci_high": 0.23617810444364865,
+   "ci_low": 0.2206637728757843,
+   "n": 1000,
+   "value": 0.22842093865971647
+  },
+  "binary.P2.gate_calls_per_gate_ratio": {
+   "ci_high": 0.3088448255005106,
+   "ci_low": 0.30029786356275867,
+   "n": 1000,
+   "value": 0.3044920356175499
+  },
+  "binary.P3.final_true_v02_minus_v01": {
+   "ci_high": 0.15866156656835792,
+   "ci_low": 0.14299691633587838,
+   "n": 1000,
+   "value": 0.15082924145211815
+  },
+  "binary.cache.gate_calls_v02_minus_nocache": {
+   "ci_high": -7334.616165295069,
+   "ci_low": -8512.18383470493,
+   "n": 1000,
+   "value": -7923.4
+  },
+  "binary.matched.final_true_v02_minus_naive_matched": {
+   "ci_high": 0.1379316145199447,
+   "ci_low": 0.11820577801969202,
+   "n": 1000,
+   "value": 0.12806869626981837
+  },
+  "binary.naive.bar_inflation": {
+   "ci_high": 0.26971548599656325,
+   "ci_low": 0.2649787440267788,
+   "n": 1000,
+   "value": 0.267347115011671
+  },
+  "binary.naive.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 114933.00056421697
+  },
+  "binary.naive.false_keeps": {
+   "ci_high": 3.0931007379929465,
+   "ci_low": 2.960899262007054,
+   "n": 1000,
+   "value": 3.027
+  },
+  "binary.naive.final_true": {
+   "ci_high": 0.037824177537787294,
+   "ci_low": 0.03178159243887079,
+   "n": 1000,
+   "value": 0.03480288498832904
+  },
+  "binary.naive.gate_calls": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive.gate_pairs": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive.gates": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive.kept": {
+   "ci_high": 3.8432998557767846,
+   "ci_low": 3.6947001442232157,
+   "n": 1000,
+   "value": 3.769
+  },
+  "binary.naive.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "binary.naive.total_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "binary.naive_matched.bar_inflation": {
+   "ci_high": 0.11555829525271949,
+   "ci_low": 0.1097655963322898,
+   "n": 1000,
+   "value": 0.11266194579250464
+  },
+  "binary.naive_matched.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 121342.0483420148
+  },
+  "binary.naive_matched.false_keeps": {
+   "ci_high": 5.029956457739864,
+   "ci_low": 4.776043542260135,
+   "n": 1000,
+   "value": 4.903
+  },
+  "binary.naive_matched.final_true": {
+   "ci_high": 0.1428268939485962,
+   "ci_low": 0.127483360807858,
+   "n": 1000,
+   "value": 0.1351551273782271
+  },
+  "binary.naive_matched.gate_calls": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive_matched.gate_pairs": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive_matched.gates": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "binary.naive_matched.kept": {
+   "ci_high": 7.618183030956343,
+   "ci_low": 7.163816969043657,
+   "n": 1000,
+   "value": 7.391
+  },
+  "binary.naive_matched.selection_calls": {
+   "ci_high": 16400.0,
+   "ci_low": 16400.0,
+   "n": 1000,
+   "value": 16400.0
+  },
+  "binary.naive_matched.total_calls": {
+   "ci_high": 16400.0,
+   "ci_low": 16400.0,
+   "n": 1000,
+   "value": 16400.0
+  },
+  "binary.null_false_accept_v02_minus_v01": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 89106,
+   "value": 0.007285607661958104
+  },
+  "binary.total_gate_calls_ratio": {
+   "ci_high": 0.6823313454338797,
+   "ci_low": 0.6346200043158997,
+   "n": 1000,
+   "value": 0.658013986806206
+  },
+  "binary.v0.1.bar_inflation": {
+   "ci_high": 0.14339557490753654,
+   "ci_low": 0.13512542488197263,
+   "n": 1000,
+   "value": 0.13926049989475459
+  },
+  "binary.v0.1.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 205228.21962886237
+  },
+  "binary.v0.1.false_keeps": {
+   "ci_high": 0.3680483402527438,
+   "ci_low": 0.30395165974725624,
+   "n": 1000,
+   "value": 0.336
+  },
+  "binary.v0.1.final_true": {
+   "ci_high": 0.11696675986899824,
+   "ci_low": 0.10782240452285644,
+   "n": 1000,
+   "value": 0.11239458219592734
+  },
+  "binary.v0.1.gate_calls": {
+   "ci_high": 19598.906865891804,
+   "ci_low": 18534.173134108198,
+   "n": 1000,
+   "value": 19066.54
+  },
+  "binary.v0.1.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48689,
+   "value": 391.5985130111524
+  },
+  "binary.v0.1.gate_pairs": {
+   "ci_high": 9799.453432945902,
+   "ci_low": 9267.086567054099,
+   "n": 1000,
+   "value": 9533.27
+  },
+  "binary.v0.1.gates": {
+   "ci_high": 50.01258723893294,
+   "ci_low": 47.36541276106706,
+   "n": 1000,
+   "value": 48.689
+  },
+  "binary.v0.1.kept": {
+   "ci_high": 2.2149357795396347,
+   "ci_low": 2.0910642204603653,
+   "n": 1000,
+   "value": 2.153
+  },
+  "binary.v0.1.null_false_accept": {
+   "ci_high": 0.009346767524874847,
+   "ci_low": 0.007554828954474243,
+   "n": 39983,
+   "value": 0.008403571517895106
+  },
+  "binary.v0.1.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "binary.v0.1.total_calls": {
+   "ci_high": 23598.906865891804,
+   "ci_low": 22534.173134108198,
+   "n": 1000,
+   "value": 23066.54
+  },
+  "binary.v0.2-nocache.bar_inflation": {
+   "ci_high": 0.0209573484341378,
+   "ci_low": 0.010191387806801847,
+   "n": 1000,
+   "value": 0.015574368120469823
+  },
+  "binary.v0.2-nocache.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 86603.25049374622
+  },
+  "binary.v0.2-nocache.false_keeps": {
+   "ci_high": 1.867710916709411,
+   "ci_low": 1.696289083290589,
+   "n": 1000,
+   "value": 1.782
+  },
+  "binary.v0.2-nocache.final_true": {
+   "ci_high": 0.28956723039083293,
+   "ci_low": 0.275525877789142,
+   "n": 1000,
+   "value": 0.28254655408998747
+  },
+  "binary.v0.2-nocache.gate_calls": {
+   "ci_high": 21004.34177522279,
+   "ci_low": 19934.55822477721,
+   "n": 1000,
+   "value": 20469.45
+  },
+  "binary.v0.2-nocache.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 91220,
+   "value": 224.39651392238545
+  },
+  "binary.v0.2-nocache.gate_pairs": {
+   "ci_high": 10502.170887611395,
+   "ci_low": 9967.279112388605,
+   "n": 1000,
+   "value": 10234.725
+  },
+  "binary.v0.2-nocache.gates": {
+   "ci_high": 93.81678512175003,
+   "ci_low": 88.62321487824997,
+   "n": 1000,
+   "value": 91.22
+  },
+  "binary.v0.2-nocache.kept": {
+   "ci_high": 6.932088228241221,
+   "ci_low": 6.645911771758779,
+   "n": 1000,
+   "value": 6.789
+  },
+  "binary.v0.2-nocache.null_false_accept": {
+   "ci_high": 0.02405866744817141,
+   "ci_low": 0.02194553407304701,
+   "n": 77290,
+   "value": 0.02297839306507957
+  },
+  "binary.v0.2-nocache.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "binary.v0.2-nocache.total_calls": {
+   "ci_high": 25004.34177522279,
+   "ci_low": 23934.55822477721,
+   "n": 1000,
+   "value": 24469.45
+  },
+  "binary.v0.2.bar_inflation": {
+   "ci_high": -0.017076592784862964,
+   "ci_low": -0.028169737837420713,
+   "n": 1000,
+   "value": -0.02262316531114184
+  },
+  "binary.v0.2.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 62859.241882769675
+  },
+  "binary.v0.2.false_keeps": {
+   "ci_high": 1.4801036176012115,
+   "ci_low": 1.3238963823987884,
+   "n": 1000,
+   "value": 1.402
+  },
+  "binary.v0.2.final_true": {
+   "ci_high": 0.27082810185187184,
+   "ci_low": 0.2556195454442191,
+   "n": 1000,
+   "value": 0.2632238236480455
+  },
+  "binary.v0.2.gate_calls": {
+   "ci_high": 12818.246332429504,
+   "ci_low": 12273.853667570495,
+   "n": 1000,
+   "value": 12546.05
+  },
+  "binary.v0.2.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 105218,
+   "value": 119.23862837157141
+  },
+  "binary.v0.2.gate_pairs": {
+   "ci_high": 11386.820286881062,
+   "ci_low": 10872.339713118938,
+   "n": 1000,
+   "value": 11129.58
+  },
+  "binary.v0.2.gates": {
+   "ci_high": 107.74141392059293,
+   "ci_low": 102.69458607940707,
+   "n": 1000,
+   "value": 105.218
+  },
+  "binary.v0.2.kept": {
+   "ci_high": 6.126306826569792,
+   "ci_low": 5.8076931734302075,
+   "n": 1000,
+   "value": 5.967
+  },
+  "binary.v0.2.null_false_accept": {
+   "ci_high": 0.016526251896188882,
+   "ci_low": 0.014893863020237642,
+   "n": 89106,
+   "value": 0.01568917917985321
+  },
+  "binary.v0.2.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "binary.v0.2.total_calls": {
+   "ci_high": 16818.246332429502,
+   "ci_low": 16273.853667570495,
+   "n": 1000,
+   "value": 16546.05
+  },
+  "continuous.P1.false_keeps_v02_minus_naive": {
+   "ci_high": -1.519577120126771,
+   "ci_low": -1.8824228798732292,
+   "n": 1000,
+   "value": -1.701
+  },
+  "continuous.P1.final_true_v02_minus_naive": {
+   "ci_high": 0.2658185119868191,
+   "ci_low": 0.247139211078726,
+   "n": 1000,
+   "value": 0.25647886153277255
+  },
+  "continuous.P2.gate_calls_per_gate_ratio": {
+   "ci_high": 0.7847312787574101,
+   "ci_low": 0.7789638530654424,
+   "n": 1000,
+   "value": 0.7818052824697992
+  },
+  "continuous.P3.final_true_v02_minus_v01": {
+   "ci_high": 0.20697616155429713,
+   "ci_low": 0.18928633490824417,
+   "n": 1000,
+   "value": 0.19813124823127065
+  },
+  "continuous.cache.gate_calls_v02_minus_nocache": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.matched.final_true_v02_minus_naive_matched": {
+   "ci_high": -0.045921835259456034,
+   "ci_low": -0.06605837471948348,
+   "n": 1000,
+   "value": -0.055990104989469755
+  },
+  "continuous.naive.bar_inflation": {
+   "ci_high": 0.150952721177935,
+   "ci_low": 0.14774769236316904,
+   "n": 1000,
+   "value": 0.14935020677055202
+  },
+  "continuous.naive.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 62873.03785864507
+  },
+  "continuous.naive.false_keeps": {
+   "ci_high": 5.378032665371115,
+   "ci_low": 5.113967334628886,
+   "n": 1000,
+   "value": 5.246
+  },
+  "continuous.naive.final_true": {
+   "ci_high": 0.06779669588987831,
+   "ci_low": 0.059443855425394224,
+   "n": 1000,
+   "value": 0.06362027565763627
+  },
+  "continuous.naive.gate_calls": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive.gate_pairs": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive.gates": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive.kept": {
+   "ci_high": 7.102870649848768,
+   "ci_low": 6.717129350151232,
+   "n": 1000,
+   "value": 6.91
+  },
+  "continuous.naive.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "continuous.naive.total_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "continuous.naive_matched.bar_inflation": {
+   "ci_high": 0.04105730258897007,
+   "ci_low": 0.03884008619369193,
+   "n": 1000,
+   "value": 0.039948694391331
+  },
+  "continuous.naive_matched.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 77641.14663517554
+  },
+  "continuous.naive_matched.false_keeps": {
+   "ci_high": 15.078778933266504,
+   "ci_low": 14.373221066733498,
+   "n": 1000,
+   "value": 14.726
+  },
+  "continuous.naive_matched.final_true": {
+   "ci_high": 0.38695272880813336,
+   "ci_low": 0.36522575555162384,
+   "n": 1000,
+   "value": 0.3760892421798786
+  },
+  "continuous.naive_matched.gate_calls": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive_matched.gate_pairs": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive_matched.gates": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 1000,
+   "value": 0.0
+  },
+  "continuous.naive_matched.kept": {
+   "ci_high": 24.491111936116766,
+   "ci_low": 23.342888063883237,
+   "n": 1000,
+   "value": 23.917
+  },
+  "continuous.naive_matched.selection_calls": {
+   "ci_high": 29200.0,
+   "ci_low": 29200.0,
+   "n": 1000,
+   "value": 29200.0
+  },
+  "continuous.naive_matched.total_calls": {
+   "ci_high": 29200.0,
+   "ci_low": 29200.0,
+   "n": 1000,
+   "value": 29200.0
+  },
+  "continuous.null_false_accept_v02_minus_v01": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 69532,
+   "value": 0.03815223606008201
+  },
+  "continuous.total_gate_calls_ratio": {
+   "ci_high": 1.7780310336302085,
+   "ci_low": 1.6292400440279713,
+   "n": 1000,
+   "value": 1.7016251600352044
+  },
+  "continuous.v0.1.bar_inflation": {
+   "ci_high": 0.11077767757096661,
+   "ci_low": 0.10580742911253245,
+   "n": 1000,
+   "value": 0.10829255334174953
+  },
+  "continuous.v0.1.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 154086.62198208793
+  },
+  "continuous.v0.1.false_keeps": {
+   "ci_high": 0.43012725750022485,
+   "ci_low": 0.3638727424997752,
+   "n": 1000,
+   "value": 0.397
+  },
+  "continuous.v0.1.final_true": {
+   "ci_high": 0.12622492698194923,
+   "ci_low": 0.11771085093632715,
+   "n": 1000,
+   "value": 0.12196788895913818
+  },
+  "continuous.v0.1.gate_calls": {
+   "ci_high": 15296.52777516314,
+   "ci_low": 14290.712224836861,
+   "n": 1000,
+   "value": 14793.62
+  },
+  "continuous.v0.1.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 38514,
+   "value": 384.11019369579896
+  },
+  "continuous.v0.1.gate_pairs": {
+   "ci_high": 7648.26388758157,
+   "ci_low": 7145.356112418431,
+   "n": 1000,
+   "value": 7396.81
+  },
+  "continuous.v0.1.gates": {
+   "ci_high": 39.77449519961902,
+   "ci_low": 37.25350480038099,
+   "n": 1000,
+   "value": 38.514
+  },
+  "continuous.v0.1.kept": {
+   "ci_high": 3.0978883472392655,
+   "ci_low": 2.9481116527607347,
+   "n": 1000,
+   "value": 3.023
+  },
+  "continuous.v0.1.null_false_accept": {
+   "ci_high": 0.014052348461102242,
+   "ci_low": 0.011558203304306344,
+   "n": 31149,
+   "value": 0.012745192462037305
+  },
+  "continuous.v0.1.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "continuous.v0.1.total_calls": {
+   "ci_high": 19296.52777516314,
+   "ci_low": 18290.712224836858,
+   "n": 1000,
+   "value": 18793.62
+  },
+  "continuous.v0.2-nocache.bar_inflation": {
+   "ci_high": 0.030804878781270837,
+   "ci_low": 0.023236364861143322,
+   "n": 1000,
+   "value": 0.02702062182120708
+  },
+  "continuous.v0.2-nocache.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 91138.00260775624
+  },
+  "continuous.v0.2-nocache.false_keeps": {
+   "ci_high": 3.6753692759015584,
+   "ci_low": 3.4146307240984415,
+   "n": 1000,
+   "value": 3.545
+  },
+  "continuous.v0.2-nocache.final_true": {
+   "ci_high": 0.3297426420085789,
+   "ci_low": 0.3104556323722388,
+   "n": 1000,
+   "value": 0.32009913719040883
+  },
+  "continuous.v0.2-nocache.gate_calls": {
+   "ci_high": 25857.104486025088,
+   "ci_low": 24489.287513974912,
+   "n": 1000,
+   "value": 25173.196
+  },
+  "continuous.v0.2-nocache.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 83827,
+   "value": 300.29937848187336
+  },
+  "continuous.v0.2-nocache.gate_pairs": {
+   "ci_high": 12928.552243012544,
+   "ci_low": 12244.643756987456,
+   "n": 1000,
+   "value": 12586.598
+  },
+  "continuous.v0.2-nocache.gates": {
+   "ci_high": 86.22616200743013,
+   "ci_low": 81.42783799256986,
+   "n": 1000,
+   "value": 83.827
+  },
+  "continuous.v0.2-nocache.kept": {
+   "ci_high": 11.302161421091544,
+   "ci_low": 10.727838578908457,
+   "n": 1000,
+   "value": 11.015
+  },
+  "continuous.v0.2-nocache.null_false_accept": {
+   "ci_high": 0.052556036692305234,
+   "ci_low": 0.04928844106546489,
+   "n": 69532,
+   "value": 0.050897428522119315
+  },
+  "continuous.v0.2-nocache.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "continuous.v0.2-nocache.total_calls": {
+   "ci_high": 29857.104486025088,
+   "ci_low": 28489.287513974912,
+   "n": 1000,
+   "value": 29173.196
+  },
+  "continuous.v0.2.bar_inflation": {
+   "ci_high": 0.030804878781270837,
+   "ci_low": 0.023236364861143322,
+   "n": 1000,
+   "value": 0.02702062182120708
+  },
+  "continuous.v0.2.calls_per_true_score": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1000,
+   "value": 91138.00260775624
+  },
+  "continuous.v0.2.false_keeps": {
+   "ci_high": 3.6753692759015584,
+   "ci_low": 3.4146307240984415,
+   "n": 1000,
+   "value": 3.545
+  },
+  "continuous.v0.2.final_true": {
+   "ci_high": 0.3297426420085789,
+   "ci_low": 0.3104556323722388,
+   "n": 1000,
+   "value": 0.32009913719040883
+  },
+  "continuous.v0.2.gate_calls": {
+   "ci_high": 25857.104486025088,
+   "ci_low": 24489.287513974912,
+   "n": 1000,
+   "value": 25173.196
+  },
+  "continuous.v0.2.gate_calls_per_gate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 83827,
+   "value": 300.29937848187336
+  },
+  "continuous.v0.2.gate_pairs": {
+   "ci_high": 12928.552243012544,
+   "ci_low": 12244.643756987456,
+   "n": 1000,
+   "value": 12586.598
+  },
+  "continuous.v0.2.gates": {
+   "ci_high": 86.22616200743013,
+   "ci_low": 81.42783799256986,
+   "n": 1000,
+   "value": 83.827
+  },
+  "continuous.v0.2.kept": {
+   "ci_high": 11.302161421091544,
+   "ci_low": 10.727838578908457,
+   "n": 1000,
+   "value": 11.015
+  },
+  "continuous.v0.2.null_false_accept": {
+   "ci_high": 0.052556036692305234,
+   "ci_low": 0.04928844106546489,
+   "n": 69532,
+   "value": 0.050897428522119315
+  },
+  "continuous.v0.2.selection_calls": {
+   "ci_high": 4000.0,
+   "ci_low": 4000.0,
+   "n": 1000,
+   "value": 4000.0
+  },
+  "continuous.v0.2.total_calls": {
+   "ci_high": 29857.104486025088,
+   "ci_low": 28489.287513974912,
+   "n": 1000,
+   "value": 29173.196
+  }
+ },
+ "n": 1000,
+ "pass_bar": "per law: S1-P1 v0.2 vs naive fewer false keeps and higher final true score (95% CIs of the paired mean differences exclude 0); S1-P2 v0.2/v0.1 gate calls per gate, upper 95% bootstrap bound <= 0.60; S1-P3 lower 95% bound of v0.2 - v0.1 final true score >= -0.10 x the v0.1 mean; S1-P4 v0.2 false ACCEPTs among gated null edits <= 0.05 + 2 MC SE",
+ "passed": false,
+ "seeds": [
+  303,
+  7
+ ],
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

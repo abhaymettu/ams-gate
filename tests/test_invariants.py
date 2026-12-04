@@ -67,13 +67,13 @@ def test_i2_fresh_seeds_disjoint_and_recorded():
         seen.append(seed)
         return 0.5 + (0.3 if candidate == "child" else 0.0)
 
-    v = gate(evaluate, cases=[f"q{i}" for i in range(5)], selection=sel, max_pairs=40, min_pairs=20)
+    v = gate(evaluate, cases=[f"q{i}" for i in range(5)], selection=sel, max_pairs=40, min_pairs=20, mode="sequential")
     assert v.fresh_seeds and set(v.fresh_seeds).isdisjoint({0, 1, 2})
     assert set(seen) == set(v.fresh_seeds)
     assert sorted(v.selection_seeds) == [0, 1, 2]
     assert v.evals == len(seen) == 2 * v.n
     with pytest.raises(ValueError):
-        gate(evaluate, cases=["q0"], seeds=[2, 3], selection=sel)
+        gate(evaluate, cases=["q0"], seeds=[2, 3], selection=sel, mode="sequential")
 
 
 @pytest.mark.parametrize("name", NAMES)

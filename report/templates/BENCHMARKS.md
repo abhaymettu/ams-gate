@@ -16,8 +16,9 @@ The full method, every pre-registered arm with every metric, the limits and the 
   with the prior `(mu0, tau2)` estimated from the loop's own history of gains. Shrinkage is reported and never
   decides; the bound alone decides.
 - **G-study and D-study.** `ams-gate plan` decomposes a pilot into candidate, case and seed variance components
-  (design `p x (s:c)`, Brennan) and returns the cases and seeds that reach a target power at a minimum effect, with
-  the predicted sequential stopping point.
+  (design `p x (s:c)`, Brennan) and returns the cases and seeds that reach a target power at a minimum effect. In
+  v0.2 the horizon is checked by simulating the gate itself (K1-v2); v0.1.0 also printed a predicted sequential
+  stopping point, which v0.2 removed.
 - **Counterfactual and placebo.** An edit states its rule and the strongest rival rule that fits its evidence. The
   flip-one-fact probe changes the one fact on which the two disagree and asks an oracle which answer is right. A
   placebo flip changes a fact neither rule uses. An ACCEPT whose probe fails, or whose placebo moves the output as
@@ -55,8 +56,8 @@ scores. Bar: {{N0@pass_bar}}. Result: {{N0@status}}.
 Planted effects of k fixed-n standard errors at n = {{K1@config.n}}, {{K1@config.gates_per_cell}} gates per cell.
 Bar: {{K1@pass_bar}}. Result: {{K1@status}}, {{K1@checks}}.
 
-The plan check compares `ams-gate plan`'s predicted sequential stopping point with the empirical median stopping
-point of accepted gates: predicted {{K1:plan.predicted_sequential_pairs}} pairs, observed
+v0.1.0's plan check compared `ams-gate plan`'s predicted sequential stopping point with the empirical median
+stopping point of accepted gates (K1-v2 replaces it): predicted {{K1:plan.predicted_sequential_pairs}} pairs, observed
 {{K1:plan.empirical_median_accept_pairs}}, relative error {{K1:plan.relative_error|pct}}.
 
 {{table:K1:sequential.k3.*,sequential.k4.*}}
@@ -131,6 +132,87 @@ The deterministic Harness² demo with the `ams-gate` hook on its adopt step. Bar
 {{H1@status}}.
 
 {{table:H1}}
+{{/arm}}
+
+## Evidence, v0.2.0 (auto mode)
+
+Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on the exit tree with `code_tree` recorded; `make verify` reruns nothing but refuses a simulation result whose code tree differs from the current one and replays the live arms from their logs.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| N0v2 | null calibration, auto mode | {{N0v2@status}} | {{N0v2@checks}} |
+| K1v2 | planner calibration and estimates | {{K1v2@status}} | {{K1v2@checks}} |
+| S1v2 | greedy optimizer simulation, auto mode | {{S1v2@status}} | {{S1v2@checks}} |
+| G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
+| CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
+| R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
+| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+
+### N0v2: null calibration, auto mode
+
+{{#arm N0v2}}
+Result: **{{N0v2@status}}**; {{N0v2@checks}}. Pass bar: {{N0v2@pass_bar}}. Command: `{{N0v2@command}}`.
+
+{{table:N0v2:*.false_accept_rate,*.accept_rate,*.futile_rate,*.false_accept_per_gated,*.pr_accept_jge2_given_gated,*.mean_pairs,*.mean_calls,L1.referee_policy.*}}
+
+T route contract warning (DESIGN-V02, the T route): iid rows, finite variance; heavy tails or strong skew can push the
+false-futility rate above alpha_f. Measured on skewed nulls: lognormal C3 false ACCEPT
+{{N0v2:C3.false_accept_rate|pctci}}, false FUTILE {{N0v2:C3.futile_rate|pctci}}; mirrored C4 false ACCEPT
+{{N0v2:C4.false_accept_rate|pctci}}, false FUTILE {{N0v2:C4.futile_rate|pctci}}.
+{{/arm}}
+
+### K1v2: planner calibration and estimates
+
+{{#arm K1v2}}
+Result: **{{K1v2@status}}**; {{K1v2@checks}}. Pass bar: {{K1v2@pass_bar}}. Command: `{{K1v2@command}}`.
+
+{{table:K1v2:a.*,b.*,c.pooled.*,d.*,e.*}}
+{{/arm}}
+
+### S1v2: greedy optimizer simulation, auto mode
+
+{{#arm S1v2}}
+Result: **{{S1v2@status}}**; {{S1v2@checks}}. Pass bar: {{S1v2@pass_bar}}. Command: `{{S1v2@command}}`.
+
+{{table:S1v2:*.P1.*,*.P2.*,*.P3.*,*.null_false_accept,*.gate_calls_per_gate,*.total_gate_calls_ratio,*.final_true,*.false_keeps,*.bar_inflation,*.total_calls}}
+{{/arm}}
+
+### G2: G-study and D-study recovery
+
+{{#arm G2}}
+Result: **{{G2@status}}**; {{G2@checks}}. Pass bar: {{G2@pass_bar}}. Command: `{{G2@command}}`.
+
+{{table:G2}}
+{{/arm}}
+
+### CF2: counterfactual flip probe, second domain
+
+{{#arm CF2}}
+Result: **{{CF2@status}}**; {{CF2@checks}}. Pass bar: {{CF2@pass_bar}}. Command: `{{CF2@command}}`.
+
+{{table:CF2}}
+{{/arm}}
+
+### R2v2: live GEPA loops, cost and held-out gain
+
+{{#arm R2v2}}
+Result: **{{R2v2@status}}**; {{R2v2@checks}}. Pass bar: {{R2v2@pass_bar}}. Command: `{{R2v2@command}}`.
+
+{{table:R2v2:*.heldout_gain,*.edits_kept,*.gate_calls,*.cached_parent_calls,*.replicate_share,*.cache_share,P2.*,v2a.*}}
+{{/arm}}
+
+### H1v2: Harness² demo with the v0.2 hook
+
+{{#arm H1v2}}
+Result: **{{H1v2@status}}**; {{H1v2@checks}}. Pass bar: {{H1v2@pass_bar}}. Command: `{{H1v2@command}}`.
+
+{{table:H1v2}}
+{{/arm}}
+
+### R2v2: replay of v0.1.0 R2 under auto mode
+
+{{#arm R2v2}}
+The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): {{R2v2:v2a.undetermined|n}} gates, {{R2v2:v2a.undetermined|pct}} of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{{R2v2@config.v2a.cross}}`.
 {{/arm}}
 
 ## Limits

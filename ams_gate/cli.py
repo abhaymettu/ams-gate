@@ -1,6 +1,7 @@
 """`ams-gate <command>`: dispatch only. Owner: lead. Each command lives in its packet's module as `cli_<name>(argv) -> int`.
 
-Exit codes for `run`: 0 ACCEPT, 10 REJECT, 11 NOISE, 12 UNDISCRIMINATED, 2 usage error.
+Exit codes for `run`: 0 ACCEPT, 10 REJECT, 11 NOISE, 12 UNDISCRIMINATED, 13 FUTILE, 14 KEEP_SAMPLING, 15 ERROR,
+2 usage error.
 """
 
 from __future__ import annotations
@@ -10,7 +11,8 @@ import sys
 
 COMMANDS: dict[str, tuple[str, str]] = {
     "run": ("ams_gate.gate", "gate a child against its parent on fresh (case, seed) pairs"),
-    "plan": ("ams_gate.stats.gstudy", "G-study and D-study from pilot runs: cases and seeds needed"),
+    "plan": ("ams_gate.auto.planner", "auto plan (horizon, MDE) from a pilot or the loop's history; v0.1 --pilot form"),
+    "report": ("ams_gate.auto.many", "loop ledger: gates, selection shrinkage, realized vs planned SE, false-keep bound"),
     "counterfactual": ("ams_gate.counterfactual", "flip-one-fact probe of an edit's stated rule vs its rival"),
     "placebo": ("ams_gate.counterfactual", "gate an edit against its placebo"),
     "doctor": ("ams_gate.install", "detect the agent harness and accept steps; print the plan"),
@@ -19,7 +21,8 @@ COMMANDS: dict[str, tuple[str, str]] = {
     "selftest": ("ams_gate.install", "golden vectors: null edit not accepted, +3 SE accepted, selection-only rejected"),
     "uninstall": ("ams_gate.install", "restore every file byte for byte from the manifest"),
 }
-RUN_EXIT = {"ACCEPT": 0, "REJECT": 10, "NOISE": 11, "UNDISCRIMINATED": 12}
+RUN_EXIT = {"ACCEPT": 0, "REJECT": 10, "NOISE": 11, "UNDISCRIMINATED": 12, "FUTILE": 13, "KEEP_SAMPLING": 14,
+            "ERROR": 15}
 
 
 def main(argv: list[str] | None = None) -> int:

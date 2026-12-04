@@ -89,9 +89,10 @@ _FENCE = re.compile(r"```[ \t]*(?:python|py)?[ \t]*\n(.*?)```", re.DOTALL | re.I
 _LINE = {k: re.compile(rf"^[ \t*_>-]*{k}[ \t*_]*:[ \t*_]*(.+?)[ \t*_]*$", re.MULTILINE | re.IGNORECASE) for k in ("RULE", "RIVAL")}
 
 
-def parse_reply(text: str) -> Reply:
+def parse_reply(text: str, facts: tuple[str, ...] = FACTS) -> Reply:
     """Code from the first fenced block defining `applies` (else from `def applies` to the RULE line); RULE and RIVAL
-    lines, each a boolean expression over the five facts. Raises ValueError naming what is missing."""
+    lines, each a boolean expression over `facts` (default: this domain's five). Raises ValueError naming what is
+    missing."""
     code = next((b for b in _FENCE.findall(text) if "def applies" in b), None)
     if code is None:
         m = re.search(r"^def applies.*?(?=^\s*\**RULE|\Z)", text, re.DOTALL | re.MULTILINE)
@@ -105,8 +106,8 @@ def parse_reply(text: str) -> Reply:
             raise ValueError(f"no {key}: line")
         expr = m.group(1).strip().strip("`").strip()
         names = expr_names(expr)
-        if not names <= set(FACTS):
-            raise ValueError(f"{key} reads unknown facts {sorted(names - set(FACTS))}")
+        if not names <= set(facts):
+            raise ValueError(f"{key} reads unknown facts {sorted(names - set(facts))}")
         stated[key] = expr
     return Reply(code, stated["RULE"], stated["RIVAL"])
 

@@ -1,0 +1,87 @@
+{
+ "model": "llama-3.1-8b-instruct-q4_k_m",
+ "task": "causal_judgement",
+ "arm": "naive",
+ "run": 1,
+ "heldout_gain": 0.09523809523809523,
+ "edits_kept": 6,
+ "gepa_metric_calls": 306,
+ "executor_calls": 511,
+ "gate_calls": 0,
+ "cached_parent_calls": 0,
+ "verdicts": [],
+ "classes": [
+  {
+   "edit": 1,
+   "gain": -0.047619047619047616,
+   "se": 0.11335600680226746,
+   "class": "noise"
+  },
+  {
+   "edit": 2,
+   "gain": -0.5238095238095238,
+   "se": 0.19047619047619047,
+   "class": "worse"
+  },
+  {
+   "edit": 3,
+   "gain": 0.5238095238095238,
+   "se": 0.22837292968155806,
+   "class": "replicate"
+  },
+  {
+   "edit": 4,
+   "gain": 0.38095238095238093,
+   "se": 0.16947743257192555,
+   "class": "replicate"
+  },
+  {
+   "edit": 5,
+   "gain": 0.047619047619047616,
+   "se": 0.047619047619047616,
+   "class": "replicate"
+  },
+  {
+   "edit": 6,
+   "gain": -0.047619047619047616,
+   "se": 0.08694008849288351,
+   "class": "noise"
+  }
+ ],
+ "candidates": [
+  "2e4d7246b9f5",
+  "b58a0096972a",
+  "ea7c8b7620f0",
+  "e1ec7531446e",
+  "4b38c3132d51",
+  "6b6466320dd6",
+  "e9acdafdb363"
+ ],
+ "parents": [
+  [
+   null
+  ],
+  [
+   0
+  ],
+  [
+   0
+  ],
+  [
+   2
+  ],
+  [
+   2
+  ],
+  [
+   2
+  ],
+  [
+   3
+  ]
+ ],
+ "wall_s": 3744.1,
+ "max_metric_calls": 300,
+ "test_cases": 7,
+ "statement_sha256": "c4ceaf0907a254b5d2e8fcf75539274338f2058914d65f10ed08946ab28ce4d4"
+}

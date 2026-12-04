@@ -41,15 +41,16 @@ ams-gate selftest
 ams-gate run --eval-cmd 'python eval.py {candidate} {case} {seed}' --cases confirm.txt --parent v1 --child v2
 ```
 
-`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict on stderr and the full verdict as
-JSON on stdout; the exit code is 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED.
+`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict, then the full verdict as JSON.
+Exit codes: 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED;
+13 for FUTILE, 14 for KEEP_SAMPLING and 15 for ERROR (KEEP_SAMPLING: an offline step that wants more rows).
 
 ```python
 from ams_gate import gate
 
 v = gate(evaluate, parent="v1", child="v2", cases=confirm_cases, selection=selection_records)
 if v.verdict == "ACCEPT":
-    best_score += v.paired_gain  # incumbent score plus the fresh gain, never the selection score
+    best_score += v.stored_gain  # incumbent score plus the fresh gain, corrected for stopping early
 ```
 
 Python 3.10+, numpy only, MIT.
@@ -81,6 +82,31 @@ p = {{CF1:mcnemar_p_flip_vs_naive}}).
 Every arm was pre-registered in `bench/STATEMENT.md` before it ran, and every number on this page renders from
 `results/*.json`. Null calibration, known-answer power, the optimizer simulation, the AMS protocol replication and
 the Harness² demo are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), with every metric and interval.
+
+## v0.2 evidence
+
+v0.2 makes `mode="auto"` the default: an exact fixed-horizon test for binary scores, a betting e-process for bounded
+ones, futility stops for null edits, and a parent-score cache. Each arm below was pre-registered in
+`bench/STATEMENT.md`; a missed bar is shown as fail.
+
+{{#arm R2v2}}
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-v02-dark.png">
+  <img alt="Three bar charts with intervals: null false-ACCEPT rates of the auto gate on three cells against the pre-registered bar, gate calls per gate of the v0.1 and v0.2 gates in the greedy loop simulation, and the held-out gain of GEPA naive versus GEPA with the v0.2 hook on Haiku dyck_languages. Values are in docs/BENCHMARKS.md." src="docs/assets/results-v02-light.png">
+</picture>
+{{/arm}}
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| N0v2 | null calibration, auto mode | {{N0v2@status}} | {{N0v2@checks}} |
+| K1v2 | planner calibration and estimates | {{K1v2@status}} | {{K1v2@checks}} |
+| S1v2 | greedy optimizer simulation, auto mode | {{S1v2@status}} | {{S1v2@checks}} |
+| G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
+| CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
+| R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
+| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+
+Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
 
 ## Limits
 
