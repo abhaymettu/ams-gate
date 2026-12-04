@@ -1,3 +1,4 @@
+# ruff: noqa
 """Design-time probe (no API calls): what could a text-only Stage-0 see in v0.1.0 R2's 31 gates?
 Reads results/logs/R2/{gate_verdicts,confirm,candidates,gepa}.jsonl of the public ams-gate repo. Prints a table."""
 import json, sys, collections, difflib, re, statistics as st

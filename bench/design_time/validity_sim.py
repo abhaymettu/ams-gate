@@ -1,3 +1,4 @@
+# ruff: noqa
 """Design-time check of the Stage-0 independence invariant (SPEC I10). stdlib only, seed 20261203.
 Null children (true gain 0), binary rows iid Bernoulli(0.5), n = 70 fresh rows, exact one-sided McNemar at alpha 0.05
 (smallest k with P(Bin(m, 1/2) >= k) <= alpha; ACCEPT iff child-only wins b >= k(m)); no futility, no certificates
