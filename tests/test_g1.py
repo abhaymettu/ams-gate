@@ -68,3 +68,38 @@ def test_g1_result_writer_hashes_the_v03_statement(tmp_path, monkeypatch) -> Non
     assert doc["statement_sha256"] == want
     assert common.expected_statement_sha(doc) == want
     assert isinstance(doc["dirty"], bool) and "code_tree" in doc
+
+
+def test_m1_runs_with_the_kill_switch_live() -> None:
+    r = g1.run(150, cells=("M1",), screens=("P2",), n_workers=1)
+    ks = r["rows"][0]["killswitch"]
+    assert ks["audited"] > 0 and ks["folded"] > 0 and ks["rotations"] > 0
+    assert ks["tripped"] is False  # a null world gives Stage-1 ACCEPT far below eps_drop
+    assert r["checks"]["m1.killswitch_exercised"] is True
+
+
+def test_m1_audit_wrapper_turns_some_drops_into_audited_passes_and_a_trip_passes_all(tmp_path) -> None:
+    from ams_gate.prescreen.killswitch import ensure_state, initial_state, save_state
+
+    drop = g1.make_screen("P2", candidate_id="x", parent="p", child="c")
+    inp = g1.screen_input("p", "c", ())
+    assert drop(inp).action == "DROP"
+    ensure_state(tmp_path, g1.M1_EPS_DROP)
+    outs = [g1.m1_audited(drop, str(tmp_path), f"M1-0-{j}")(inp) for j in range(64)]
+    audited = [o for o in outs if o.audited]
+    assert all(o.action == "PASS" for o in audited) and all(o.action == "DROP" for o in outs if not o.audited)
+    assert 16 <= len(audited) <= 48
+    state = initial_state(g1.M1_EPS_DROP)
+    state["tripped"] = True
+    save_state(tmp_path, state)
+    out = g1.m1_audited(drop, str(tmp_path), "M1-0-1")(inp)
+    assert out.action == "PASS" and out.status == "disabled:shadow_revert"
+
+
+def test_v3_reports_both_panel_sizes_and_checks_only_the_twenty_parent_panel() -> None:
+    assert g1.V3_PANELS == {"V3": 20, "V3x4": 4}
+    assert "V3x4" in g1.screens_for_cell("L1") and "V3x4" not in g1.screens_for_cell("L2")
+    rows = [{"cell": "L1", "screen": "V3", "false_accept": 0.01}, {"cell": "L1", "screen": "V3x4", "false_accept": 0.9}]
+    checks: dict = {}
+    g1.negative_control_checks(rows, checks)
+    assert checks["negative_control.v3_l1_or_l2_exceeds_bar"] is False

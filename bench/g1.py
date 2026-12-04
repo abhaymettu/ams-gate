@@ -21,6 +21,7 @@ import shutil
 import sys
 import tempfile
 import time
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from ams_gate.auto.cache import H
 from ams_gate.auto.engine import ACCEPT, FUTILE, NOISE, REJECT, gate_auto, run_batch
 from ams_gate.auto.many import gate_many
 from ams_gate.contracts import EvalRecord, Verdict
+from ams_gate.prescreen.killswitch import ensure_state, is_tripped, load_state
 from ams_gate.prescreen.plumbing import run_prescreen, should_drop
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 from bench import common, n0v2
@@ -43,9 +45,13 @@ CELLS = ("B1", "B2", "B3", "F1", "C1", "U1", "L1", "L2", "L3", "M1")
 PLAIN_CELLS = ("B1", "B2", "B3", "F1", "C1", "U1")
 CACHE_CELLS = ("L1", "L2", "L3")
 CONTRACT_SCREENS = ("P0", "P1", "P2", "P3")
-SCREEN_ORDER = ("P0", "P1", "P2", "P3", "V1", "V2", "V3")
+SCREEN_ORDER = ("P0", "P1", "P2", "P3", "V1", "V2", "V3", "V3x4")
 M1_K = 4
-V3_PANEL = 20  # fixed multi-parent panel: twenty parents, each judged on its first twenty rows
+# the statement fixes the V3 peek (P[:20] per parent) but not the L1 panel size: V3 uses twenty parents and is the
+# negative-control check; V3x4 (four parents) is reported beside it and carries no check
+V3_PANELS = {"V3": 20, "V3x4": 4}
+M1_EPS_DROP = 0.10  # kill-switch H0 bound, the jev lock default
+M1_AUDIT_RHO = 0.5  # share of M1 drops audited: turned into PASS with audited=True so Stage 1 runs on them
 EVAL_L = "bench.g1.L"
 EVAL_M1 = "bench.g1.M1"
 SELECT_SEEDS = (10_001, 10_002, 10_003)
@@ -53,7 +59,7 @@ COMMAND = "heavy-slot run -- .venv/bin/python -m bench.g1"
 PASS_BAR = (
     "false ACCEPT given gated <= 0.05436 for every (cell, contract screen), and Pr(A_j | gated) <= 0.05436 "
     "for j >= 2 on L1, L2, L3 and M1; negative controls V1 and V2 exceed 0.05436 on B1, and V3 exceeds it on "
-    "L1 or L2, otherwise the arm is vacuous"
+    "L1 or L2, and the M1 kill switch folds audited outcomes; otherwise the arm is vacuous"
 )
 CODE_NAME = {ACCEPT: "accept", REJECT: "reject", FUTILE: "futile", NOISE: "noise"}
 
@@ -70,6 +76,8 @@ def screens_for_cell(cell: str) -> tuple[str, ...]:
         out += ["V1", "V2"]
     if cell in ("L1", "L2"):
         out.append("V3")
+    if cell == "L1":
+        out.append("V3x4")
     return tuple(out)
 
 
@@ -120,7 +128,7 @@ def make_screen(name: str, *, candidate_id: str, parent: str, child: str,
             return result(child_wins > parent_wins, "peek_confirm_20")
         if name == "V2":
             return result(float(sum(ctx["parent_rows"][:20])) <= 8.0, "peek_parent_cache_20")
-        if name == "V3":
+        if name in V3_PANELS:
             panel = list(ctx["parent_panel"])
             weakest = min(panel, key=lambda x: (x[1], x[0]))[0]
             return result(weakest == parent, "peek_weakest_parent_cache")
@@ -366,7 +374,7 @@ def run_l_stream(cell: str, stream_index: int, screen_name: str, root: str, me70
             context["confirm_rows"] = first_confirm_pairs(world, parent, child, 0, cases)
         elif screen_name == "V2":
             context["parent_rows"] = parent_cache_scores(world, parent, 0, cases)
-        elif screen_name == "V3":
+        elif screen_name in V3_PANELS:
             context["parent_panel"] = panel or []
         scr = make_screen(screen_name, candidate_id=f"{cell}-{stream_index}-{j}", parent=parent, child=child,
                           context=context)
@@ -383,12 +391,13 @@ def cache_l13_combo(cell: str, screen_name: str, target: int, me: dict[str, Any]
     stats = empty_stats()
     root = tempfile.mkdtemp(prefix=f"g1-{cell}-{screen_name}-")
     try:
-        if screen_name == "V3":
+        if screen_name in V3_PANELS:
+            size = V3_PANELS[screen_name]
             group = 0
             while stats["gated"] < target:
                 entries = []
-                for offset in range(V3_PANEL):
-                    stream_index = V3_PANEL * group + offset
+                for offset in range(size):
+                    stream_index = size * group + offset
                     ss = stream_parts(cell, stream_index)
                     world = n0v2.Law(np.random.default_rng(ss), hetero=False)
                     parent = f"PG1-{cell}-{stream_index}"
@@ -487,11 +496,29 @@ def m1_selection(stream_index: int, parent: str, children: list[str],
     return all_records, by_child
 
 
+def m1_audited(screen: Any, root: str, candidate_id: str) -> Any:
+    """The kill switch live on M1 (I14): a tripped switch passes everything; otherwise a hash-chosen M1_AUDIT_RHO
+    share of drops pass with audited=True, so gate_many parks their Stage-1 outcomes and folds them at rotations."""
+
+    def audited(inp: PreScreenInput) -> PreScreenResult:
+        if is_tripped(root):
+            return replace(result(True, "kill_switch"), status="disabled:shadow_revert")
+        out = screen(inp)
+        digest = hashlib.sha256(f"G1-M1-audit|{candidate_id}".encode()).digest()
+        if out.action == "DROP" and digest[0] < int(256 * M1_AUDIT_RHO):
+            return replace(out, action="PASS", audited=True)
+        return out
+
+    return audited
+
+
 def cache_m1_combo(cell: str, screen_name: str, target: int, me: dict[str, Any], wrap: Any = None) -> dict[str, Any]:
     stats = empty_stats()
     root = tempfile.mkdtemp(prefix=f"g1-M1-{screen_name}-")
     cases = confirm_cases()
+    audits = 0
     try:
+        ensure_state(root, M1_EPS_DROP)
         stream_index = 0
         while stats["gated"] < target:
             ss = stream_parts(cell, stream_index)
@@ -504,10 +531,14 @@ def cache_m1_combo(cell: str, screen_name: str, target: int, me: dict[str, Any],
 
             def multiplex(inp: PreScreenInput, *, _ids=ids, _parent=parent, _stream=stream_index,
                           _children=tuple(children)) -> PreScreenResult:
+                nonlocal audits
                 child = _ids[id(inp)]
                 j = _children.index(child) + 1
-                scr = make_screen(screen_name, candidate_id=f"M1-{_stream}-{j}", parent=_parent, child=child)
-                return scr(inp)
+                cid = f"M1-{_stream}-{j}"
+                scr = m1_audited(make_screen(screen_name, candidate_id=cid, parent=_parent, child=child), root, cid)
+                out = scr(inp)
+                audits += int(out.audited)
+                return out
 
             scr = wrap(multiplex) if wrap is not None else multiplex
             _winner, verdicts = gate_many(world.score, parent=parent, children=children, cases=cases,
@@ -519,9 +550,14 @@ def cache_m1_combo(cell: str, screen_name: str, target: int, me: dict[str, Any],
                 record_verdict(stats, verdicts[child], j)
             stats["streams_or_runs"] += 1
             stream_index += 1
+        ks = load_state(root) or {}
     finally:
         shutil.rmtree(root, ignore_errors=True)
-    return finalize_stats(cell, screen_name, stats)
+    row = finalize_stats(cell, screen_name, stats)
+    row["killswitch"] = {"eps_drop": M1_EPS_DROP, "audit_rho": M1_AUDIT_RHO, "audited": audits,
+                         "folded": int(ks.get("n", 0)), "rotations": int(ks.get("rotations", 0)),
+                         "e_value": float(ks.get("e_value", 1.0)), "tripped": bool(ks.get("tripped", False))}
+    return row
 
 
 def run_combo(task: tuple[str, str, int, dict[str, Any], Any]) -> dict[str, Any]:
@@ -606,6 +642,11 @@ def negative_control_checks(rows: list[dict[str, Any]], checks: dict[str, bool])
     v3 = [by[f"{cell}.V3"]["false_accept"] for cell in ("L1", "L2") if f"{cell}.V3" in by]
     if v3:
         checks["negative_control.v3_l1_or_l2_exceeds_bar"] = bool(max(v3) > BAR)
+    ks = [row["killswitch"] for row in rows if row["cell"] == "M1" and row["screen"] != "P0" and "killswitch" in row]
+    if ks:
+        # the M1 cell is the statement's "gate_many cell with the kill switch live": vacuous unless audited drops
+        # reached Stage 1 and were folded at a rotation
+        checks["m1.killswitch_exercised"] = bool(any(k["audited"] > 0 and k["folded"] > 0 for k in ks))
 
 
 def run(n: int, cells: tuple[str, ...] = CELLS, screens: tuple[str, ...] | None = None,
@@ -663,7 +704,8 @@ def main(argv: list[str] | None = None) -> int:
         "l": {"siblings": n0v2.L_SIBLINGS, "horizon": n0v2.N_F, "pool": n0v2.L_POOL,
               "l2_parents": n0v2.L2_PARENTS, "l2_proposals": n0v2.L2_PROPOSALS},
         "m1": {"children": M1_K, "horizon": n0v2.N_F, "bonferroni": "alpha / 4 over all four children",
-               "min_effect": "n0v2 L1 planner MDE"},
+               "min_effect": "n0v2 L1 planner MDE", "killswitch": {"eps_drop": M1_EPS_DROP, "audit_rho": M1_AUDIT_RHO}},
+        "v3_panels": V3_PANELS,
         "rows": r["rows"], "checks": r["checks"], "smoke": args.smoke is not None,
         "elapsed_seconds": elapsed, "workers": r["workers"],
     }
