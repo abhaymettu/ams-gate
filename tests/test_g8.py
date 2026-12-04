@@ -1,4 +1,4 @@
-"""G8 arm: seeded smoke properties plus the committed full-run results bars."""
+"""S0G8 arm: seeded smoke properties plus the committed full-run results bars."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ def test_g8_one_run_is_seeded_and_rotation_only() -> None:
 
 def test_g8_smoke_writes_v03_result(tmp_path: Path) -> None:
     assert g8.main(["--smoke", "5", "--out", str(tmp_path)]) in (0, 1)
-    doc = json.loads((tmp_path / "G8.json").read_text(encoding="utf-8"))
-    assert doc["arm"] == "G8" and doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
+    doc = json.loads((tmp_path / "S0G8.json").read_text(encoding="utf-8"))
+    assert doc["arm"] == "S0G8" and doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
     assert {"code_tree", "dirty", "git_commit"} <= set(doc)
 
 
 def test_g8_committed_results_meet_preregistered_bars() -> None:
-    doc = json.loads((ROOT / "results" / "G8.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "results" / "S0G8.json").read_text(encoding="utf-8"))
     assert doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
     assert doc["passed"] is True
     assert doc["metrics"]["bad.trip_within_100"]["value"] >= 0.80

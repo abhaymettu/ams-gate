@@ -14,7 +14,7 @@ import pytest
 
 import ams_gate
 
-VALID_ARMS = {"N0", "K1", "S1", "CF1", "R1", "R2", "H1", "N0v2", "K1v2", "S1v2", "G2", "H1v2", "CF2", "R2v2", "G8"}
+VALID_ARMS = {"N0", "K1", "S1", "CF1", "R1", "R2", "H1", "N0v2", "K1v2", "S1v2", "G2", "H1v2", "CF2", "R2v2", "S0G2", "S0G3", "S0G4", "S0G5", "S0G8"}
 NULL_PASS_ARMS = {"R1", "R2"}
 REQUIRED_RESULT_KEYS = {
     "arm", "statement_sha256", "git_commit", "command", "config",

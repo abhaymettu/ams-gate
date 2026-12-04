@@ -40,6 +40,7 @@ sims:
 # v0.3 simulation arms, from a clean tree of the exit commit
 sims-v03:
 	heavy-slot run -- $(PY) -m bench.g1
+	$(PY) -m bench.g8
 
 verify: venv lint test selftest mutants numbers parity
 	@echo "make verify: ok"

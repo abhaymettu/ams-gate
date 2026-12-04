@@ -1,6 +1,6 @@
-"""G8 (bench/STATEMENT-V03.md): audited-drop kill-switch simulation, seed 408.
+"""S0G8 (bench/STATEMENT-V03.md): audited-drop kill-switch simulation, seed 408.
 
-    .venv/bin/python -m bench.g8                 # 1,000 bad and 1,000 honest runs, results/G8.json
+    .venv/bin/python -m bench.g8                 # 1,000 bad and 1,000 honest runs, results/S0G8.json
     .venv/bin/python -m bench.g8 --smoke 20      # 20 runs per cell, to a temp dir
 
 A rotation occurs exactly where an audited outcome is Stage-1 ACCEPT (x = 1). Pending outcomes fold only there. The
@@ -69,9 +69,9 @@ def run(runs: int = RUNS, t: int = T) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m bench.g8", description="G8: audit and kill-switch simulation.")
+    ap = argparse.ArgumentParser(prog="python -m bench.g8", description="S0G8: audit and kill-switch simulation.")
     ap.add_argument("--smoke", type=int, default=None, help="N runs per cell, to a temp dir")
-    ap.add_argument("--out", help="directory for G8.json (default results/, or a temp dir with --smoke)")
+    ap.add_argument("--out", help="directory for S0G8.json (default results/, or a temp dir with --smoke)")
     args = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.smoke is None:
         common.require_clean()
@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     saved, common.RESULTS = common.RESULTS, outdir
     try:
         path = common.write_result(
-            "G8",
+            "S0G8",
             config={"runs": runs, "T": T, "rho": RHO, "bad_d": BAD_D, "honest_d": HONEST_D,
                     "eps_drop": 0.10, "trip_e": TRIP_E, "bets": list(RHO_BETS), "cells": CELLS,
                     "smoke": args.smoke is not None, "checks": checks},
@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         common.RESULTS = saved
     failed = [k for k, v in checks.items() if not v]
-    print(f"G8 {'PASS' if passed else 'FAIL'}: bad<=100 {bad100}/{runs}, honest<=500 {honest500}/{runs}"
+    print(f"S0G8 {'PASS' if passed else 'FAIL'}: bad<=100 {bad100}/{runs}, honest<=500 {honest500}/{runs}"
           + (f"; failed {failed}" if failed else "") + f"; wrote {path}", file=sys.stderr)
     return 0 if passed else 1
 
