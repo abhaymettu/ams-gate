@@ -30,6 +30,7 @@ def test_g1_tiny_smoke_table_shape() -> None:
 
 
 def test_g1_v1_fixed_seed_well_above_p0_at_2000_gated() -> None:
+    """C223: the V1 peek control exceeds the 0.05436 bar on B1."""
     r = g1.run(2000, cells=("B1",), screens=("P0", "V1"), n_workers=1)
     rows = by_key(r["rows"])
     p0 = rows[("B1", "P0")]["false_accept"]
@@ -41,6 +42,7 @@ def test_g1_v1_fixed_seed_well_above_p0_at_2000_gated() -> None:
 
 
 def test_cache_cell_screens_reach_gate_through_prescreen_counting_wrapper() -> None:
+    """C222, C223: screens reach the gate through prescreen= on the cache cells."""
     calls = []
 
     def wrap(screen):
@@ -71,6 +73,7 @@ def test_g1_result_writer_hashes_the_v03_statement(tmp_path, monkeypatch) -> Non
 
 
 def test_m1_runs_with_the_kill_switch_live() -> None:
+    """C222: the gate_many cell M1 runs with the kill switch live and the arm checks that it folds."""
     r = g1.run(150, cells=("M1",), screens=("P2",), n_workers=1)
     ks = r["rows"][0]["killswitch"]
     assert ks["audited"] > 0 and ks["folded"] > 0 and ks["rotations"] > 0
@@ -97,9 +100,20 @@ def test_m1_audit_wrapper_turns_some_drops_into_audited_passes_and_a_trip_passes
 
 
 def test_v3_reports_both_panel_sizes_and_checks_only_the_twenty_parent_panel() -> None:
+    """C223: the multi-parent cache-leak screen is checked on L1 or L2."""
     assert g1.V3_PANELS == {"V3": 20, "V3x4": 4}
     assert "V3x4" in g1.screens_for_cell("L1") and "V3x4" not in g1.screens_for_cell("L2")
     rows = [{"cell": "L1", "screen": "V3", "false_accept": 0.01}, {"cell": "L1", "screen": "V3x4", "false_accept": 0.9}]
     checks: dict = {}
     g1.negative_control_checks(rows, checks)
     assert checks["negative_control.v3_l1_or_l2_exceeds_bar"] is False
+
+
+def test_g1_covers_the_listed_cells_and_screens_at_ten_thousand_gated_cases() -> None:
+    """C222, C223: B1 B2 B3 F1 C1 U1 L1 to L3 and the M1 gate_many cell; screens P1 to P3; 10,000 gated cases."""
+    assert g1.CELLS == ("B1", "B2", "B3", "F1", "C1", "U1", "L1", "L2", "L3", "M1")
+    assert g1.GATED == 10_000 and g1.BAR == 0.05436
+    for cell in g1.CELLS:
+        assert {"P1", "P2", "P3"} <= set(g1.screens_for_cell(cell))
+    assert "V1" in g1.screens_for_cell("B1") and "V2" in g1.screens_for_cell("L1")
+    assert "V3" in g1.screens_for_cell("L1") and "V3" in g1.screens_for_cell("L2")

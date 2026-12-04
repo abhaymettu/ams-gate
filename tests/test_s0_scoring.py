@@ -76,6 +76,7 @@ def fixture_transport(rows: list[dict], lock_doc: dict, state_dir: Path, tmp_pat
 
 def test_shadow_writes_rows_store_files_and_freeze_writes_lock(synthetic_corpus: Path, tmp_path: Path,
                                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    """C204, C205, C206, C203: shadow rows and the frozen enforce lock; dev numbers sit beside held-out numbers."""
     rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
     lock_doc = lock_document("jev", "shadow")
     transport = fixture_transport(rows, lock_doc, synthetic_corpus, tmp_path)
@@ -109,6 +110,7 @@ def _shadow_row(label: str, score: float, split: str) -> dict:
 
 
 def test_freeze_tau_fallback_and_smallest_zero_drop_tie() -> None:
+    """C205, C206: tau is chosen on dev rows only and frozen."""
     assert choose_tau([_shadow_row("non-good", 0.99, "dev")])[0] == NO_GOOD_TAU
     rows = [_shadow_row("good", 0.80, "dev"), _shadow_row("good", 0.20, "dev")]
     tau, rule = choose_tau(rows)
@@ -116,6 +118,7 @@ def test_freeze_tau_fallback_and_smallest_zero_drop_tie() -> None:
 
 
 def test_cp_upper_matches_the_preregistered_design_time_values() -> None:
+    """C224: the one-sided 95% Clopper-Pearson upper bounds used by the G2 FRR bar."""
     assert cp_upper(0, 29) == pytest.approx(0.098, abs=0.0005)
     assert cp_upper(0, 59) == pytest.approx(0.050, abs=0.0005)
     assert cp_upper(1, 60) == pytest.approx(0.077, abs=0.0005)
@@ -123,11 +126,13 @@ def test_cp_upper_matches_the_preregistered_design_time_values() -> None:
 
 
 def test_fisher_matches_hand_computed_hypergeometric_tail() -> None:
+    """C225: the exact one-sided Fisher enrichment test of G3."""
     # good 0/4 dropped, non-good 3/4 dropped: P(X >= 3) = C(4,3) / C(8,3) = 4/56.
     assert fisher_drop_enriched(0, 4, 3, 4) == pytest.approx(4 / 56)
 
 
 def test_irls_recovers_known_logistic_coefficients() -> None:
+    """C225, C207: the local logistic rival is fit by IRLS on labels."""
     rng = np.random.default_rng(3)
     n = 5_000
     x = np.column_stack([np.ones(n), rng.normal(size=n), rng.normal(size=n), rng.normal(size=n)])
@@ -157,6 +162,7 @@ def _g4_row(task: str, seed: int, iteration: int, parent: str, n: int, calls: in
 
 
 def test_g4_no_drop_replay_equals_logged_calls_and_planted_drop_saves_known_amount() -> None:
+    """C226: G4 forward-simulates the parent cache over the passing subsequence."""
     lock_sha = "1" * 64
     rows = [
         _g4_row("format_duration", 2, 0, "parent", 2, 4, lock_sha=lock_sha),
@@ -175,6 +181,7 @@ def test_g4_no_drop_replay_equals_logged_calls_and_planted_drop_saves_known_amou
 
 
 def test_g4_dropped_accept_is_flagged_and_descendant_savings_are_excluded() -> None:
+    """C226: a dropped logged ACCEPT is flagged and its descendants contribute no savings."""
     lock_sha = "2" * 64
     rows = [
         _g4_row("format_duration", 2, 0, "parent", 2, 4, drop=True, verdict="ACCEPT", lock_sha=lock_sha),
@@ -189,6 +196,7 @@ def test_g4_dropped_accept_is_flagged_and_descendant_savings_are_excluded() -> N
 
 
 def test_g5_requires_margin_and_reports_enforce_locked(tmp_path: Path) -> None:
+    """C227: G5 needs the frozen margin and is not run while enforce is locked."""
     with pytest.raises(FileNotFoundError, match="margin.json"):
         compute_g5(tmp_path)
     atomic_write_json(tmp_path / "margin.json", {"margin": 0.01})
@@ -199,6 +207,7 @@ def test_g5_requires_margin_and_reports_enforce_locked(tmp_path: Path) -> None:
 
 
 def test_margin_task_stratified_between_run_se_matches_hand_calculation() -> None:
+    """C227: m is the task-stratified between-run SE of the v0.2.0 arm."""
     rows = [
         {"task": "a", "heldout_gain": 1.0}, {"task": "a", "heldout_gain": 3.0},
         {"task": "b", "heldout_gain": 2.0}, {"task": "b", "heldout_gain": 6.0},
@@ -209,6 +218,7 @@ def test_margin_task_stratified_between_run_se_matches_hand_calculation() -> Non
 
 
 def test_margin_refuses_overwrite(tmp_path: Path) -> None:
+    """C227: the margin is frozen once and never rewritten."""
     (tmp_path / "margin.json").write_text("{}\n", encoding="utf-8")
     with pytest.raises(FileExistsError):
         write_margin(tmp_path)
@@ -231,6 +241,7 @@ def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) ->
 
 def test_enforce_runner_logs_screened_rows_for_planted_like_junk(synthetic_corpus: Path, tmp_path: Path,
                                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    """C227: the enforce arm runs the AC loop live and logs SCREENED rows."""
     rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
     lock_path, transport = _enforce_lock_and_transport(synthetic_corpus, rows, tmp_path)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
@@ -253,6 +264,7 @@ def test_enforce_runner_logs_screened_rows_for_planted_like_junk(synthetic_corpu
 
 def test_s0_g2_writes_undetermined_result_below_n_good_floor(synthetic_corpus: Path, tmp_path: Path,
                                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    """C224: below n_good = 29 the G2 arm reports undetermined, not a pass."""
     if not (synthetic_corpus / "shadow.jsonl").is_file():
         rows = read_jsonl(synthetic_corpus / "corpus.jsonl")
         transport = fixture_transport(rows, lock_document("jev", "shadow"), synthetic_corpus, tmp_path / "fx")
@@ -263,3 +275,31 @@ def test_s0_g2_writes_undetermined_result_below_n_good_floor(synthetic_corpus: P
     assert rc == 0
     doc = json.loads((tmp_path / "S0G2.json").read_text(encoding="utf-8"))
     assert doc["arm"] == "S0G2" and doc["passed"] is None and doc["config"]["status"] == "undetermined"
+
+
+def test_g4_audited_drops_are_paid_not_saved() -> None:
+    """C201, C226: an audited would-be DROP reaches the gate, so its eval calls are not counted as savings."""
+    lock_sha = "3" * 64
+    rows = [_g4_row("format_duration", 2, i, "parent", n, c, lock_sha=lock_sha)
+            for i, (n, c) in enumerate(((2, 4), (3, 4), (4, 5)))]
+    for h in (hashlib.sha256(f"audit-{i}".encode()).hexdigest() for i in range(10_000)):
+        if audit_selected(lock_sha, h, 0.10):
+            rows[1]["shadow"].update(lint_action="DROP", max_score=0.99, request_hash=h)
+            break
+    got = compute_g4(rows, 0.90, lock_sha=lock_sha, rho=0.10, boot=20)
+    assert got["audited_drops_paid"] == 1
+    assert got["calls"]["stage0_formula"] == got["calls"]["baseline_formula"] and got["reduction"]["point"] == 0.0
+
+
+def test_split_is_by_loop_run_and_the_rival_never_reads_jev_outputs() -> None:
+    """C205, C207: every edit of a run shares its split; the rival's features ignore the Jev scores."""
+    from bench.ac.corpus import split_for
+    from bench.ac.scoring import design_matrix
+
+    assert {split_for(1)} == {"dev"} and {split_for(2), split_for(3)} == {"heldout"}
+    row = _g4_row("format_duration", 2, 0, "parent", 2, 4)
+    row["selection"] = [{"candidate": "parent", "case": "c", "seed": 1, "split": "selection", "score": 0.0},
+                        {"candidate": "child", "case": "c", "seed": 1, "split": "selection", "score": 1.0}]
+    other = json.loads(json.dumps(row))
+    other["shadow"].update(max_score=0.01, scores={"degenerate": 0.01}, lint_action="DROP")
+    assert np.array_equal(design_matrix([row]), design_matrix([other]))

@@ -23,6 +23,7 @@ def fixed_request(tmp_path):
 
 
 def test_replay_hits_store_with_zero_network_calls(monkeypatch, tmp_path):
+    """C195: a stored answer is reused and reported with status ok and cached."""
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.95))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
@@ -46,6 +47,7 @@ def test_replay_hits_store_with_zero_network_calls(monkeypatch, tmp_path):
 
 
 def test_parent_and_traces_are_part_of_store_key(monkeypatch, tmp_path):
+    """C182: another parent or other traces is another store key."""
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.01))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
@@ -62,6 +64,7 @@ def test_parent_and_traces_are_part_of_store_key(monkeypatch, tmp_path):
 
 
 def test_store_holds_no_state_text_and_no_temp_files(monkeypatch, tmp_path):
+    """C183, C184: entries hold the response and request hash only, and writes leave no temp files."""
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.95))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
@@ -81,6 +84,7 @@ def test_store_holds_no_state_text_and_no_temp_files(monkeypatch, tmp_path):
 
 
 def test_spend_cap_stops_later_sends(monkeypatch, tmp_path):
+    """C196: reaching the spend cap is a hard stop that PASSes with unavailable:spend_cap."""
     request = fixed_request(tmp_path)
     cap = 120 * PRICE_PER_INPUT_TOKEN
     with CaptureServer([(200, response_bytes(request, 0.95, input_tokens=120))]) as server:
@@ -97,7 +101,25 @@ def test_spend_cap_stops_later_sends(monkeypatch, tmp_path):
 
 
 def test_store_key_contains_lock_and_canonical_request(tmp_path):
+    """C182: the store key is a hash of the lock SHA and the canonical request."""
     request = fixed_request(tmp_path)
     doc = lock_document("jev", "enforce", shadow_evidence=EVIDENCE)
     want = request_key(lock_sha256(doc), canonical_json(request))
     assert len(want) == 64 and want != canonical_json(request)
+
+
+def test_response_store_is_per_lock_and_keys_cover_lock_and_request(monkeypatch, tmp_path):
+    """C182, C239: another lock (here another tau) never reuses a stored answer, and the key covers lock and request."""
+    request = fixed_request(tmp_path)
+    assert request_key("a" * 64, canonical_json(request)) != request_key("b" * 64, canonical_json(request))
+    assert request_key("a" * 64, canonical_json(request)) != request_key("a" * 64, canonical_json({**request, "model": "x"}))
+    with CaptureServer([(200, response_bytes(request, 0.01))]) as server:
+        monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+        for tau in (0.90, 0.91):
+            screen = make_screen("jev", state_dir=tmp_path, allow_egress="typesafe", tau=tau, _base_url=server.url)
+            assert screen is not None
+            r = screen(fixed_input())
+            assert r.status == "ok" and not r.cached
+        assert len(server.bodies) == 2
+        again = make_screen("jev", state_dir=tmp_path, allow_egress="typesafe", tau=0.91, _base_url=server.url)
+        assert again is not None and again(fixed_input()).cached is True

@@ -39,6 +39,7 @@ def run(screen):
 
 @pytest.mark.parametrize("exc", [Exception("x"), TimeoutError("x"), OSError("x"), ValueError("x")])
 def test_exceptions_pass_with_error_class(exc) -> None:
+    """C188: an exception inside the screen is PASS and leaves the gate verdict unchanged."""
     def screen(inp):
         raise exc
 
@@ -50,6 +51,7 @@ def test_exceptions_pass_with_error_class(exc) -> None:
 
 @pytest.mark.parametrize("bad", [None, object(), "PASS"])
 def test_wrong_result_type_passes(bad) -> None:
+    """C188: a malformed screen result is PASS and leaves the gate verdict unchanged."""
     v = run(lambda inp: bad)
     assert strip(v) == strip(baseline())
     assert v.prescreen["action"] == "PASS"
@@ -57,12 +59,14 @@ def test_wrong_result_type_passes(bad) -> None:
 
 
 def test_accept_action_is_malformed_and_passes() -> None:
+    """C176, C188: Stage-0 can never return ACCEPT; an ACCEPT result is PASS."""
     v = run(lambda inp: result(action="ACCEPT"))
     assert strip(v) == strip(baseline())
     assert v.prescreen["status"] == "error:malformed"
 
 
 def test_drop_with_non_ok_status_passes() -> None:
+    """C186, C188: a DROP whose status is not ok is PASS."""
     v = run(lambda inp: result(action="DROP", status="error:schema"))
     assert strip(v) == strip(baseline())
     assert (v.prescreen["action"], v.prescreen["status"]) == ("PASS", "error:schema")
@@ -78,6 +82,7 @@ def test_keyboard_interrupt_is_not_caught() -> None:
 
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root can write a read-only directory")
 def test_unwritable_lock_dir_passes_error_io(tmp_path) -> None:
+    """C193: a lock write failure is PASS with error:io."""
     locked = tmp_path / "locked"
     locked.mkdir()
     locked.chmod(0o500)

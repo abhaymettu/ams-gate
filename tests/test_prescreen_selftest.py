@@ -9,6 +9,7 @@ from ams_gate.install import selftest_report
 
 
 def test_lint_golden_vectors_in_selftest() -> None:
+    """C232: the golden vectors cover one noop drop, one answer_leak drop and one id-collision PASS."""
     rows = {r["name"]: r for r in selftest_report()}
     for name in ("lint_noop", "lint_answer_leak", "lint_case_collision"):
         assert rows[name]["ok"] is True

@@ -17,16 +17,19 @@ def run(**kw):
 
 
 def test_noop_whitespace_case_and_unicode_nfkc_drop() -> None:
+    """C169, C171: noop drops on whitespace and case differences with the named reason noop."""
     r = run(child="Follow the  instructions carefully.\n", parent="follow the instructions carefully.")
     assert (r.action, r.stage, r.reason, r.status) == ("DROP", "lint", "noop", "ok")
 
 
 def test_empty_diff_is_noop_drop() -> None:
+    """C169: an empty diff is a noop."""
     r = run(child="child", parent="parent", diff=" \n\t")
     assert (r.action, r.reason) == ("DROP", "noop")
 
 
 def test_answer_leak_drop() -> None:
+    """C170, C171: a pasted case target absent from the parent drops with reason answer_leak."""
     r = run(child=f"Solve it. The answer is {TARGET}.", parent="Solve it.", case_targets=(TARGET,))
     assert (r.action, r.reason) == ("DROP", "answer_leak")
 
@@ -39,26 +42,31 @@ def test_case_id_and_numbered_list_collision_pass() -> None:
 
 @pytest.mark.parametrize("target", ["1234567", "12345678", "abcdefg"])
 def test_short_or_all_digit_target_not_matched(target: str) -> None:
+    """C170: targets under 8 characters or all digits never match."""
     r = run(child=f"new {target} text", parent="old text", case_targets=(target,))
     assert r.action == "PASS"
 
 
 def test_target_inside_longer_word_not_matched() -> None:
+    """C170: a target inside a longer word never matches."""
     r = run(child=f"xx{TARGET}yy", parent="clean", case_targets=(TARGET,))
     assert r.action == "PASS"
 
 
 def test_target_already_in_parent_not_matched() -> None:
+    """C170: a target already in the parent never matches."""
     r = run(child=f"new {TARGET}", parent=f"old {TARGET}", case_targets=(TARGET,))
     assert r.action == "PASS"
 
 
 def test_case_targets_none_reports_rule_off() -> None:
+    """C170: with no case_targets the rule is off and says so."""
     r = run(child="child text", parent="parent text", case_targets=None)
     assert (r.action, r.reason) == ("PASS", "answer_leak_off:no_case_targets")
 
 
 def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    """C168, C209: Stage-0a is local and prescreen none and lint send zero network bytes."""
     calls = []
 
     def connect(self, address):
@@ -72,3 +80,33 @@ def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, 
     assert LINT_VERSION == "lint-1"
     screen(PreScreenInput(candidate_text="child", parent_text="parent"))
     assert calls == []
+
+
+def test_noop_applies_nfkc_before_comparing() -> None:
+    """C169: full-width letters equal their ASCII forms after NFKC, so the edit is a noop; a real edit still passes."""
+    r = run(child="\uff26ollow  the\u3000Instructions", parent="follow the instructions")
+    assert (r.action, r.reason) == ("DROP", "noop")
+    assert run(child="follow the instructions twice", parent="follow the instructions").action == "PASS"
+
+
+def test_case_id_target_is_never_matched() -> None:
+    """C170: a selection case id is not a pasted answer even when it is long, non-numeric and new to the child."""
+    case_id = "case-abc1234"
+    sel = (EvalRecord("parent", case_id, 7, "selection", 1.0),)
+    leak = run(child=f"see {case_id}", parent="Plan.", case_targets=(case_id,))
+    assert (leak.action, leak.reason) == ("DROP", "answer_leak")
+    assert run(child=f"see {case_id}", parent="Plan.", case_targets=(case_id,), selection=sel).action == "PASS"
+
+
+def test_lint_exception_passes_with_error_lint(monkeypatch: pytest.MonkeyPatch) -> None:
+    """C171: anything raising inside the rules is PASS with status error:lint, never a DROP or a crash."""
+    import importlib
+
+    lint_module = importlib.import_module("ams_gate.prescreen.lint")
+
+    def boom(text):
+        raise RuntimeError("rule failure")
+
+    monkeypatch.setattr(lint_module, "_normal", boom)
+    r = run(child="same", parent="same")
+    assert (r.action, r.stage, r.status) == ("PASS", "lint", "error:lint")

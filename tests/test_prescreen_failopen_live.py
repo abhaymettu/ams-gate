@@ -77,16 +77,20 @@ def run_server_case(monkeypatch, tmp_path, responses, want, delay=0.0, timeout_s
 
 @pytest.mark.parametrize("status", [400, 401, 403, 404, 413, 415, 422, 500, 501, 502, 503, 504])
 def test_http_errors_pass_exactly(monkeypatch, tmp_path, status):
-    run_server_case(monkeypatch, tmp_path, [(status, b"error")], f"error:http_{status}")
+    """C188, C191, C229: any non-200 status is PASS with error:http_<code> and the gate record is the pass-all record."""
+    server = run_server_case(monkeypatch, tmp_path, [(status, b"error")], f"error:http_{status}")
+    assert len(server.bodies) == 1
 
 
 @pytest.mark.parametrize("status", [429, 529])
 def test_rate_limit_retries_then_passes(monkeypatch, tmp_path, status):
+    """C188, C190, C229: 429 or 529 beyond the budget is PASS error:rate_limited after exactly one retry."""
     server = run_server_case(monkeypatch, tmp_path, [(status, b"busy"), (status, b"busy")], "error:rate_limited")
     assert len(server.bodies) == 2
 
 
 def test_timeout_redirect_network_dns_and_tls_errors_pass(monkeypatch, tmp_path):
+    """C188, C190, C191, C229: timeout, redirect, connection, DNS and TLS failures are PASS."""
     run_server_case(monkeypatch, tmp_path, [(200, b"{}")], "error:timeout", delay=0.35, timeout_s=0.08)
     run_server_case(monkeypatch, tmp_path, [(307, b"redirect")], "error:http_307")
 
@@ -115,6 +119,7 @@ def test_timeout_redirect_network_dns_and_tls_errors_pass(monkeypatch, tmp_path)
 
 @pytest.mark.parametrize("case_index", range(6))
 def test_schema_errors_pass_exactly(monkeypatch, tmp_path, case_index):
+    """C186, C188, C192, C229: invalid JSON, wrong model, missing answer, NaN, boolean or out-of-range probability is PASS error:schema."""
     request = fixed_request(tmp_path)
     good = json.loads(response_bytes(request, 0.01))
     docs = []
@@ -125,10 +130,12 @@ def test_schema_errors_pass_exactly(monkeypatch, tmp_path, case_index):
     docs = [b"not json", json.dumps(wrong).encode(), json.dumps(missing).encode(),
             b'{"model":"jev-1.14.0","answers":{"degenerate":{"type":"noul","noul":NaN}},"usage":{"input_tokens":1,"output_tokens":0}}',
             json.dumps(boolean).encode(), json.dumps(high).encode()]
-    run_server_case(monkeypatch, tmp_path, [(200, docs[case_index])], "error:schema")
+    server = run_server_case(monkeypatch, tmp_path, [(200, docs[case_index])], "error:schema")
+    assert len(server.bodies) == 1
 
 
 def test_oversize_corrupt_store_no_key_and_no_egress(monkeypatch, tmp_path):
+    """C184, C188, C189, C193, C229: oversize sends nothing, a corrupt store entry is a miss, no key and no egress flag PASS."""
     big = fixed_input().__dict__ | {"candidate_text": "x" * 48001}
     inp = PreScreenInput(**big)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
@@ -170,6 +177,7 @@ def test_oversize_corrupt_store_no_key_and_no_egress(monkeypatch, tmp_path):
 
 
 def test_circuit_opens_after_three_consecutive_errors(monkeypatch, tmp_path):
+    """C194, C229: the circuit opens after 3 consecutive errors and passes with disabled:circuit."""
     with CaptureServer([(500, b"error")]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
         screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
@@ -181,6 +189,7 @@ def test_circuit_opens_after_three_consecutive_errors(monkeypatch, tmp_path):
 
 
 def test_429_then_200_inside_budget_honors_drop(monkeypatch, tmp_path):
+    """C186, C190: a 429 followed by a valid 200 inside the budget is honored as DROP."""
     request = fixed_request(tmp_path)
     payload = response_bytes(request, 0.95)
     with CaptureServer([(429, b"busy"), (200, payload)]) as server:

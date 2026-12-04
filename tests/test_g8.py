@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_g8_one_run_is_seeded_and_rotation_only() -> None:
+    """C230: the G8 simulation is seeded and the kill switch changes only at a stream rotation."""
     a = g8.one_run(g8.BAD_D, 3, g8.CELLS["bad"])
     b = g8.one_run(g8.BAD_D, 3, g8.CELLS["bad"])
     c = g8.one_run(g8.BAD_D, 4, g8.CELLS["bad"])
@@ -25,6 +26,7 @@ def test_g8_smoke_writes_v03_result(tmp_path: Path) -> None:
 
 
 def test_g8_committed_results_meet_preregistered_bars() -> None:
+    """C230: the committed S0G8 result meets the bad-screen, honest-screen and no-mid-epoch bars."""
     doc = json.loads((ROOT / "results" / "S0G8.json").read_text(encoding="utf-8"))
     assert doc["statement_sha256"] == common.statement_sha256(common.STATEMENT_V03)
     assert doc["passed"] is True

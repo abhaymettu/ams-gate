@@ -41,6 +41,7 @@ def audit_results(tmp_path, monkeypatch, count=100):
 
 
 def test_audit_selection_is_deterministic_and_independent_of_rows(tmp_path, monkeypatch):
+    """C177, C197: audit selection is a deterministic hash of lock and request, independent of every row."""
     results = audit_results(tmp_path, monkeypatch)
     audited = [r for r in results if r.audited]
     drops = [r for r in results if r.action == "DROP"]
@@ -63,6 +64,7 @@ def test_audit_selection_is_deterministic_and_independent_of_rows(tmp_path, monk
 
 
 def test_pending_outcomes_fold_only_on_rotation(tmp_path):
+    """C178, C200, C234: outcomes fold into the e-process only at a stream rotation, never mid-epoch."""
     state = ensure_state(tmp_path, 0.10)
     before = (state["n"], state["e_value"], state["tripped"], list(state["logw"]))
     record_outcome(tmp_path, True)
@@ -78,6 +80,7 @@ def test_pending_outcomes_fold_only_on_rotation(tmp_path):
 
 
 def test_tripped_switch_passes_disabled_shadow_revert(tmp_path, monkeypatch):
+    """C200: a tripped switch reverts the screen to shadow with disabled:shadow_revert."""
     state = ensure_state(tmp_path, 0.10)
     state["tripped"] = True
     save_state(tmp_path, state)
@@ -90,8 +93,68 @@ def test_tripped_switch_passes_disabled_shadow_revert(tmp_path, monkeypatch):
 
 
 def test_enforce_jev_requires_shadow_evidence_floor(tmp_path):
+    """C203: enforce is not selectable below n_good = 29."""
     with pytest.raises(ValueError, match="n_good >= 29"):
         make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
     screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
                          shadow_evidence={"n_good": 29})
     assert screen is not None
+
+
+def test_lock_carries_the_frozen_parameters_at_their_defaults():
+    """C175, C180, C190, C196, C197, C199: model, questions, tau 0.90, 3.0 s, rho 0.10, eps_drop 0.10, $2.00 cap."""
+    from ams_gate.prescreen.lock import lock_document
+
+    doc = lock_document("jev", "shadow")
+    assert doc["model_id"] == "jev-1.14.0" and set(doc["questions"]) == {"degenerate", "answer_leak",
+                                                                        "weakens_check", "off_task"}
+    assert (doc["tau"], doc["max_chars"], doc["timeout_s"], doc["rho"], doc["eps_drop"], doc["spend_cap_usd"]) == \
+        (0.90, 48_000, 3.0, 0.10, 0.10, 2.00)
+    assert doc["scrubber_version"] and doc["lint_version"] and doc["shadow_evidence"] == {"n_good": 0}
+    with pytest.raises(ValueError, match="n_good >= 29"):
+        make_screen("jev", mode="enforce", state_dir=".", allow_egress="typesafe", shadow_evidence={"n_good": 28})
+
+
+def test_audit_rule_is_the_fixed_hash_below_rho_times_1000():
+    """C197: audited iff sha256(lock_sha + request_hash) mod 1000 < 1000 * rho, with no run-time randomness."""
+    import hashlib
+
+    from ams_gate.prescreen.jev import audit_selected
+
+    lock_sha = "ab" * 32
+    hashes = [hashlib.sha256(str(i).encode()).hexdigest() for i in range(3000)]
+    picked = [audit_selected(lock_sha, h, 0.10) for h in hashes]
+    assert picked == [int(hashlib.sha256((lock_sha + h).encode()).hexdigest(), 16) % 1000 < 100 for h in hashes]
+    assert picked == [audit_selected(lock_sha, h, 0.10) for h in hashes]
+    assert 0.07 < sum(picked) / len(picked) < 0.13
+    assert not any(audit_selected(lock_sha, h, 0.0) for h in hashes)
+
+
+def test_kill_switch_is_an_anytime_e_process_tripping_at_one_over_alpha():
+    """C199: a betting e-process for H0 d <= eps_drop that trips at E >= 20 and stays quiet at d = eps_drop."""
+    from ams_gate.prescreen.killswitch import TRIP_E, fold, initial_state
+
+    assert TRIP_E == 1 / 0.05
+    honest = initial_state(0.10)
+    for i in range(500):
+        fold(honest, [1 if i % 10 == 0 else 0])
+        assert not honest["tripped"]
+    bad = initial_state(0.10)
+    fold(bad, [1, 1, 1])
+    assert bad["tripped"] and bad["e_value"] >= TRIP_E
+
+
+def test_lock_and_thresholds_are_not_tuned_by_the_run(tmp_path, monkeypatch):
+    """C234: a run of screened edits changes neither the lock nor the kill-switch state between rotations."""
+    from ams_gate.prescreen.lock import LOCK_FILE
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
+    first = audit_results(tmp_path, monkeypatch, count=5)
+    lock_bytes = (tmp_path / LOCK_FILE).read_bytes()
+    state = load_state(tmp_path)
+    audit_results(tmp_path, monkeypatch, count=60)
+    assert first and (tmp_path / LOCK_FILE).read_bytes() == lock_bytes
+    after = load_state(tmp_path)
+    assert after is not None and state is not None
+    assert (after["eps_drop"], after["n"], after["e_value"], after["tripped"]) == \
+        (state["eps_drop"], state["n"], state["e_value"], state["tripped"])

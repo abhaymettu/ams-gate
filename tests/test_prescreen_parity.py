@@ -36,6 +36,7 @@ def generated_outputs() -> dict[str, str]:
 
 @pytest.mark.parametrize("path", sorted(GOLDEN.glob("*.json")), ids=lambda p: p.stem)
 def test_stage_zero_off_matches_v020_golden_byte_for_byte(path: Path) -> None:
+    """C176, C221, C232: with Stage-0 off the v0.2.0 golden verdicts are byte-identical."""
     assert generated_outputs()[path.stem] == path.read_bytes().decode()
 
 
@@ -55,6 +56,7 @@ def strip(v):
 
 
 def test_pass_all_enforce_identical_verdict_and_evaluate_sequence() -> None:
+    """C176, C221, C232: a pass-all screen leaves the verdict and the eval sequence unchanged."""
     calls_a, calls_b = [], []
     def ev_a(*args):
         calls_a.append(args)
@@ -71,6 +73,7 @@ def test_pass_all_enforce_identical_verdict_and_evaluate_sequence() -> None:
 
 
 def test_pass_all_enforce_gate_many_identical_after_removing_prescreen(tmp_path) -> None:
+    """C176, C221: a pass-all screen leaves gate_many unchanged."""
     kids = ["child1", "child2", "child3"]
     kw = {"cases": CASES, "parent": "parent", "children": kids, "outcome": "binary", "horizon": 8,
             "state_dir": None, "cache": False}
@@ -81,6 +84,7 @@ def test_pass_all_enforce_gate_many_identical_after_removing_prescreen(tmp_path)
 
 
 def test_bench_parity_accepts_pass_all_flag() -> None:
+    """C221: bench parity takes the --prescreen pass-all flag."""
     from bench import parity
 
     assert parity.main(["--prescreen", "definitely-not"]) == 2

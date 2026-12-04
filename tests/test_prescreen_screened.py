@@ -28,6 +28,7 @@ def pass_input() -> PreScreenInput:
 
 
 def test_screened_schema_zero_calls_and_json_nulls(tmp_path) -> None:
+    """C165, C241: a SCREENED verdict draws no rows and serializes the report fields as JSON null."""
     calls = []
     def counted(*args):
         calls.append(args)
@@ -45,6 +46,7 @@ def test_screened_schema_zero_calls_and_json_nulls(tmp_path) -> None:
 
 
 def test_shadow_drop_is_recorded_but_not_enforced(tmp_path) -> None:
+    """C202: shadow mode records the Stage-0 result, drops nothing and sends the edit to the gate."""
     v = gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=str(tmp_path),
              prescreen="lint", prescreen_input=drop_input(), prescreen_mode="shadow")
     assert v.verdict != "SCREENED"
@@ -59,6 +61,7 @@ def test_gate_constructor_can_screen() -> None:
 
 
 def test_cli_exit_16_and_missing_text_exit_2(tmp_path) -> None:
+    """C166, C242: the SCREENED exit is 16; enforce mode is spelled --prescreen-mode enforce."""
     cases = tmp_path / "cases.txt"
     cases.write_text("c1\nc2\n", encoding="utf-8")
     child = tmp_path / "child.txt"
@@ -77,6 +80,7 @@ def test_cli_exit_16_and_missing_text_exit_2(tmp_path) -> None:
 
 
 def test_report_excludes_screened_and_counts_them(tmp_path) -> None:
+    """C217, C218: the ledger counts SCREENED gates and reports the post-screen ACCEPT rate beside the pre-screen rate."""
     state = str(tmp_path)
     gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=state,
          prescreen="lint", prescreen_input=drop_input(), prescreen_mode="enforce")
@@ -91,6 +95,7 @@ def test_report_excludes_screened_and_counts_them(tmp_path) -> None:
 
 
 def test_gate_many_screens_all_children_before_rows() -> None:
+    """C179, C215: gate_many screens all K children before any row is drawn and keeps alpha / K."""
     events = []
     def screen(inp):
         events.append(("screen", inp.candidate_text))
@@ -108,6 +113,7 @@ def test_gate_many_screens_all_children_before_rows() -> None:
 
 
 def test_all_screened_gate_many_zero_eval_and_no_cache(tmp_path) -> None:
+    """C216: a SCREENED child draws no rows and never touches the parent-score cache."""
     calls = []
     def scored(*args):
         calls.append(args)
@@ -122,6 +128,7 @@ def test_all_screened_gate_many_zero_eval_and_no_cache(tmp_path) -> None:
 
 
 def test_lock_written_before_first_eval_and_sha_in_verdict(tmp_path) -> None:
+    """C180: the lock is written before the first confirm row and its SHA-256 is in the verdict."""
     seen = []
     def scored(candidate, case, seed):
         seen.append((tmp_path / "prescreen.lock.json").is_file())
@@ -136,6 +143,7 @@ def test_lock_written_before_first_eval_and_sha_in_verdict(tmp_path) -> None:
 
 
 def test_changed_lock_config_writes_new_segment(tmp_path) -> None:
+    """C180, C175: a changed lock parameter writes a new segment and never mutates the existing lock."""
     s1 = make_screen("lint", state_dir=tmp_path)
     assert s1 is not None
     base = tmp_path / "prescreen.lock.json"
@@ -144,3 +152,159 @@ def test_changed_lock_config_writes_new_segment(tmp_path) -> None:
     assert s2 is not None
     segments = sorted(tmp_path.glob("prescreen.lock.*.json"))
     assert segments and base.read_bytes() == before
+
+
+def _cli(tmp_path, *extra):
+    cases = tmp_path / "cases.txt"
+    cases.write_text("".join(f"c{i}\n" for i in range(12)), encoding="utf-8")
+    same = tmp_path / "same.txt"
+    same.write_text("same", encoding="utf-8")
+    eval_py = tmp_path / "eval.py"
+    eval_py.write_text("import sys\nprint(1)\n", encoding="utf-8")
+    cmd = [sys.executable, "-m", "ams_gate.cli", "run", "--eval-cmd",
+           f"{sys.executable} {eval_py} {{candidate}} {{case}} {{seed}}", "--cases", str(cases),
+           "--state-dir", str(tmp_path / "state"), "--candidate-text", str(same), "--parent-text", str(same), *extra]
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+
+
+def test_prescreen_seam_arguments_and_cli_choices_default_none_and_shadow(tmp_path) -> None:
+    """C162, C242: gate, gate_many and Gate take prescreen= (default None); the CLI offers none, lint, jev, defaults
+    to none and to shadow mode."""
+    import inspect
+
+    for fn in (gate, gate_many, Gate.__init__):
+        param = inspect.signature(fn).parameters["prescreen"]
+        assert param.default is None
+    for fn in (gate, gate_many, Gate.__init__):
+        assert inspect.signature(fn).parameters["prescreen_mode"].default == "shadow"
+    assert inspect.signature(make_screen).parameters["mode"].default == "shadow"
+    help_text = _cli(tmp_path, "--help").stdout
+    assert "--prescreen {none,lint,jev}" in help_text and "--prescreen-mode {shadow,enforce}" in help_text
+    assert _cli(tmp_path, "--prescreen", "bogus").returncode == 2
+    assert _cli(tmp_path, "--prescreen-mode", "bogus").returncode == 2
+    # identical texts would be a noop DROP, so exit 16 shows the screen ran in enforce mode only
+    assert _cli(tmp_path, "--prescreen", "none", "--prescreen-mode", "enforce").returncode != 16
+    assert _cli(tmp_path, "--prescreen", "lint").returncode not in (2, 16)
+    assert _cli(tmp_path, "--prescreen", "lint", "--prescreen-mode", "enforce").returncode == 16
+
+
+def test_screened_verdict_keeps_every_i3_key_and_is_not_accepted(tmp_path) -> None:
+    """C165, C241: a SCREENED verdict carries every key an evaluated verdict carries, null report fields, evals 0."""
+    kw = {"evaluate": ev, "cases": CASES, "outcome": "binary", "horizon": 8, "seeds": [3],
+          "state_dir": str(tmp_path), "prescreen": "lint", "prescreen_mode": "enforce"}
+    screened = gate(prescreen_input=drop_input(), **kw)
+    evaluated = gate(prescreen_input=pass_input(), **kw)
+    assert evaluated.verdict == "ACCEPT" and screened.verdict == "SCREENED"
+    assert set(screened.to_dict()) == set(evaluated.to_dict())
+    doc = json.loads(screened.to_json())
+    assert doc["evals"] == 0 and doc["stop_reason"] == "prescreen" and doc["prescreen"]["action"] == "DROP"
+    for key in ("paired_gain", "se", "ci_low", "ci_high", "reliability", "shrunk_gain"):
+        assert key in doc and doc[key] is None
+
+
+def test_screened_gates_leave_the_history_plan_and_stay_in_the_ledger(tmp_path) -> None:
+    """C217: a SCREENED gate has no rows, so history plans ignore it, and it is still counted in the ledger."""
+    from ams_gate.auto.planner import history_stats
+
+    state = str(tmp_path)
+    gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=state,
+         prescreen="lint", prescreen_input=drop_input(), prescreen_mode="enforce")
+    entries = read_ledger(state)
+    assert len(entries) == 1 and entries[0]["verdict"]["verdict"] == "SCREENED" and entries[0]["stats"] is None
+    assert history_stats(state, None) is None
+
+
+def test_gate_many_alpha_over_all_children_when_some_are_screened() -> None:
+    """C215, C236: Bonferroni stays alpha / K over every child, screened or not, never alpha / K'."""
+    from ams_gate.prescreen.types import PreScreenResult
+
+    def screen(inp):
+        action = "DROP" if inp.candidate_text == "child1" else "PASS"
+        return PreScreenResult(action=action, stage="lint", reason="noop" if action == "DROP" else None, scores={},
+                               max_score=None, model_id=None, lock_sha=None, latency_ms=0.0, status="ok")
+
+    inputs = {c: PreScreenInput(candidate_text=c, parent_text="parent") for c in ("child1", "child2", "child3")}
+    _w, vs = gate_many(evaluate=lambda c, k, s: float(c.startswith("child")), cases=CASES, parent="parent",
+                       children=list(inputs), state_dir=None, prescreen=screen, prescreen_inputs=inputs,
+                       prescreen_mode="enforce", outcome="binary", horizon=8)
+    assert vs["child1"].verdict == "SCREENED"
+    assert {v.alpha for v in vs.values()} == {0.05 / 3}
+
+
+def _kill_state_after_gate(tmp_path, audited: bool):
+    from ams_gate.prescreen.killswitch import ensure_state, load_state
+    from ams_gate.prescreen.types import PreScreenResult
+
+    def screen(inp):
+        return PreScreenResult(action="PASS", stage="jev", reason=None, scores={}, max_score=None, model_id=None,
+                               lock_sha=None, latency_ms=0.0, status="ok", audited=audited)
+
+    ensure_state(tmp_path, 0.10)
+    v = gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=str(tmp_path), cache=True,
+             prescreen=screen, prescreen_input=pass_input(), prescreen_mode="enforce")
+    return v, load_state(tmp_path)
+
+
+def test_accept_rotates_the_kill_switch_and_audited_accepts_feed_it(tmp_path) -> None:
+    """C178, C198: a Stage-1 ACCEPT rotates the kill switch, which folds audited outcomes; unaudited ones add none."""
+    v, state = _kill_state_after_gate(tmp_path / "audited", True)
+    assert v.verdict == "ACCEPT" and state["rotations"] == 1 and state["pending"] == []
+    assert state["n"] == 1 and state["e_value"] > 1.0
+    v, state = _kill_state_after_gate(tmp_path / "plain", False)
+    assert v.verdict == "ACCEPT" and state["rotations"] == 1 and state["n"] == 0 and state["e_value"] == 1.0
+
+
+def test_flip_probe_runs_after_stage_zero_unchanged(tmp_path, monkeypatch) -> None:
+    """C219, C235: a candidate that passed Stage-0 and the gate still faces the probe, called exactly as without it."""
+    from ams_gate.auto import output
+    from ams_gate.contracts import CounterfactualResult
+    from ams_gate.counterfactual import probe
+
+    v = gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=None,
+             prescreen="lint", prescreen_input=pass_input(), prescreen_mode="enforce")
+    assert v.verdict == "ACCEPT" and v.prescreen["action"] == "PASS"
+    seen = []
+
+    def flip(spec, agent, oracle=None):
+        seen.append((spec.task_id, oracle))
+        return CounterfactualResult(spec.task_id, True, True, False)
+
+    monkeypatch.setattr(probe, "flip_test", flip)
+    spec = tmp_path / "flip.json"
+    spec.write_text(json.dumps({"agent_cmd": "true", "spec": {"task_id": "t", "rule": "a", "rival": "not a",
+                                                              "base_case": {"a": True}, "flip_fact": "a"}}))
+    out = output.run_flip(v, str(spec))
+    assert seen == [("t", None)] and out.counterfactual["flip"] == "pass" and out.verdict == "ACCEPT"
+    assert out.prescreen == v.prescreen
+
+
+def test_prescreen_input_and_result_carry_exactly_the_listed_fields() -> None:
+    """C163, C164: the screen reads only the listed inputs and returns the listed result fields."""
+    import dataclasses
+
+    from ams_gate.prescreen import PreScreenResult
+
+    assert [f.name for f in dataclasses.fields(PreScreenInput)] == [
+        "candidate_text", "parent_text", "diff", "task_brief", "kind", "case_targets", "selection", "traces"]
+    result_fields = {f.name for f in dataclasses.fields(PreScreenResult)}
+    assert {"action", "stage", "reason", "scores", "max_score", "model_id", "lock_sha", "latency_ms", "status",
+            "trace_truncated", "audited"} <= result_fields
+    assert result_fields - {"action", "stage", "reason", "scores", "max_score", "model_id", "lock_sha", "latency_ms",
+                            "status", "trace_truncated", "audited"} == {"enforced", "cached", "egress"}
+
+
+def test_hillclimb_adapter_builds_the_screen_input_from_parent_and_child_text(tmp_path) -> None:
+    """C167: the host adapter hands the loop's parent and child text to Stage-0 through prescreen_input(parent, child)."""
+    from ams_gate.integrations import hillclimb
+
+    seen = []
+
+    def build(parent, child):
+        seen.append((parent, child))
+        return PreScreenInput(candidate_text=child, parent_text=parent)
+
+    v = hillclimb.confirm_win(lambda cand, case, seed: 1.0, CASES, parent="same text", child="Same  Text",
+                              prescreen="lint", prescreen_input=build, prescreen_mode="enforce",
+                              state_dir=str(tmp_path), outcome="binary")
+    assert seen == [("same text", "Same  Text")]
+    assert v.verdict == "SCREENED" and v.prescreen["reason"] == "noop"
