@@ -12,7 +12,7 @@ from bench.ac.corpus import build_corpus
 from bench.ac.enforce import run_enforce_unit
 from bench.ac.freeze import main as freeze_main
 from bench.ac.labels import label_units
-from bench.ac.loop import LOG_ROOT, completed_units, read_jsonl, run_unit
+from bench.ac.loop import LOG_ROOT, completed_units, read_jsonl, run_unit, statement_v03_sha256
 from bench.ac.margin import main as margin_main
 from bench.ac.planted import PLANTED_FILE, PLANTED_SUMMARY, build_planted
 from bench.ac.sandbox import Sandbox
@@ -85,6 +85,53 @@ def cmd_corpus(args: argparse.Namespace) -> int:
     return 0
 
 
+def summarize(root: Path) -> dict[str, object]:
+    """AC.json content from the labelled shadow units: corpus size, gate traffic and each run's held-out gain."""
+    import math
+
+    from bench import common
+
+    units = completed_units(root)
+    if not units:
+        raise ValueError(f"no completed AC units under {root}")
+    per_unit, gains = [], []
+    totals = {"proposals": 0, "gated": 0, "accepts": 0, "parse_fail": 0, "gate_calls": 0, "good": 0}
+    for d, unit in units:
+        if unit.get("statement_sha256") != statement_v03_sha256():
+            raise ValueError(f"{d}: unit ran under another statement")
+        held = json.loads((d / "heldout.json").read_text(encoding="utf-8"))
+        props = read_jsonl(d / "proposals.jsonl")
+        labels = read_jsonl(d / "labels.jsonl")
+        row = {"task": unit["task"], "run_seed": unit["run_seed"], "proposals": len(props),
+               "gated": sum(1 for r in props if r["gated"]), "accepts": sum(1 for r in props if r["accepted"]),
+               "parse_fail": sum(1 for r in props if r["parse_fail"]), "gate_calls": sum(int(r["calls"]) for r in props),
+               "good": sum(1 for r in labels if float(r["p"]) < 0.05), "heldout_gain": float(held["heldout_gain"])}
+        per_unit.append(row)
+        gains.append(row["heldout_gain"])
+        for k in totals:
+            totals[k] += int(row[k])
+    metrics = {f"AC.{k}": common.metric(float(v), n=len(units)) for k, v in totals.items()}
+    m = sum(gains) / len(gains)
+    half = (1.959963984540054 * math.sqrt(sum((g - m) ** 2 for g in gains) / (len(gains) - 1)) / math.sqrt(len(gains))
+            if len(gains) > 1 else None)
+    metrics["AC.heldout_gain_mean"] = common.metric(m, m - half if half is not None else None,
+                                                    m + half if half is not None else None, len(gains))
+    metrics["AC.good_rate"] = common.rate_metric(totals["good"], totals["proposals"])
+    return {"units": per_unit, "metrics": metrics, "n": totals["proposals"]}
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    from bench import common
+
+    got = summarize(_root(args))
+    path = common.write_result("AC", config={"units": got["units"], "log_root": "results/logs/AC"}, seeds=[410],
+                               n=int(got["n"]), metrics=got["metrics"],  # type: ignore[arg-type]
+                               pass_bar="none: AC is the corpus for G2 to G5; it is reported, not gated",
+                               passed=None, logs="results/logs/AC", command="python -m bench.ac summary")
+    print(json.dumps({"wrote": str(path), "units": len(got["units"])}, sort_keys=True))  # type: ignore[arg-type]
+    return 0
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     root = _root(args)
     units = completed_units(root)
@@ -126,6 +173,7 @@ def parser() -> argparse.ArgumentParser:
     add("freeze", freeze_main)
     add("margin", margin_main)
     add("status", cmd_status)
+    add("summary", cmd_summary)
     return p
 
 
