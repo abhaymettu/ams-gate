@@ -154,4 +154,5 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
             circuit["errors"] = 0
         return replace(out, lock_sha=sha, enforced=mode == "enforce")
 
+    screen.state_dir = str(state_dir)  # type: ignore[attr-defined]  # where its kill switch lives (I14)
     return screen

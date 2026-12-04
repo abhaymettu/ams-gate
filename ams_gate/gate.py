@@ -183,6 +183,7 @@ def gate(
     sel_keys, sel_seeds, selection_gain = _selection_summary(sel, parent, child)
 
     ps_result = None
+    screen = None
     if prescreen is not None and prescreen != "none":
         from ams_gate.prescreen.plumbing import (
             input_or_default,
@@ -321,17 +322,10 @@ def gate(
         selection_gain=selection_gain,
     )
     if ps_result is not None:
-        from ams_gate.prescreen.plumbing import with_prescreen
+        from ams_gate.prescreen.plumbing import fold_audited, switch_dir, with_prescreen
 
-        if getattr(ps_result, "audited", False) and v.verdict in ("ACCEPT", "REJECT", "NOISE", "FUTILE"):
-            try:
-                from ams_gate.prescreen.killswitch import on_rotation, record_outcome
-
-                # v0.1 modes keep no parent stream, so each gate is its own epoch and the outcome folds at once (I14)
-                record_outcome(".ams-gate", v.verdict == "ACCEPT")
-                on_rotation(".ams-gate")
-            except OSError:
-                pass
+        # v0.1 modes keep no parent stream, so each gate is its own epoch and the outcome folds at once (I14)
+        fold_audited(ps_result, v.verdict, switch_dir(screen, ps_state_dir))
         return with_prescreen(v, ps_result)
     return v
 

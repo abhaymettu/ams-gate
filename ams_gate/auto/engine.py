@@ -362,13 +362,15 @@ class Gate:
         self.calls = 0
         self.cached_parent_calls = 0
         self.prescreen = _prescreen_result
+        self._audit_dir: str | None = None  # set when this Gate ran the screen itself and must record its audit (I14)
         if self.prescreen is None and prescreen is not None and prescreen != "none":
-            from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
+            from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen, switch_dir
 
             screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=".ams-gate")
             if screen is not None:
                 inp = input_or_default(prescreen_input, parent=parent, child=child)
                 self.prescreen = run_prescreen(screen, inp, mode=prescreen_mode)
+                self._audit_dir = switch_dir(screen, ".ams-gate")
         if self.prescreen is not None:
             from ams_gate.prescreen.plumbing import screened_verdict, should_drop
 
@@ -428,7 +430,17 @@ class Gate:
         if self.state.status == "KEEP_SAMPLING":
             self.state = State("NOISE", len(self.used), self.core.horizon,
                                verdict=self._verdict("NOISE", "host_budget"))
+            self._fold_audit()
         return self.state
+
+    def _fold_audit(self) -> None:
+        """Step API only: a Gate that ran its own screen has no parent stream, so an audited outcome folds once, at
+        its final verdict (I14). gate()/gate_many() pass the screen result in and record it themselves."""
+        if self._audit_dir is not None:
+            from ams_gate.prescreen.plumbing import fold_audited
+
+            fold_audited(self.prescreen, self.state.status, self._audit_dir)
+            self._audit_dir = None
 
     # -------------------------------------------------------------- the loop
     def _next_key(self) -> tuple[str, int] | None:
@@ -466,6 +478,7 @@ class Gate:
             if cd[0] != OPEN:
                 name = NAMES[int(cd[0])]
                 self.state = State(name, rows, core.horizon, verdict=self._verdict(name, REASONS[int(rs[0])]))
+                self._fold_audit()
                 return
         self.state = State("KEEP_SAMPLING", len(self.used), core.horizon, pending=self._pending())
 
@@ -679,7 +692,8 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
               cache_root: str | None = None, return_state: bool = False, shared_rows: bool = False,
               hooked: bool = False, ledger: bool = True, strata: dict[str, str] | None = None,
               strata_weights: dict[str, float] | None = None, prescreen: Any = None,
-              prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None) -> Any:
+              prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None,
+              _prescreen_state_dir: str | None = None) -> Any:
     """mode="auto" (DESIGN-V02): route by the declared outcome, fix the horizon before the first row, then run Gate."""
     from ams_gate.auto import cache as cache_mod
     from ams_gate.auto import planner
@@ -705,6 +719,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
     sel_cases = {c for c, _ in sel_keys}
 
     ps_result = _prescreen_result
+    screen = None
     if ps_result is None and prescreen is not None and prescreen != "none":
         from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
 
@@ -726,7 +741,8 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
             st = State("SCREENED", 0, int(horizon or 0), verdict=v)
             return (st, None) if return_state else v
 
-    prescreen_state_dir = state_dir or cache_root or ".ams-gate"
+    prescreen_state_dir = str(getattr(screen, "state_dir", None) or _prescreen_state_dir or state_dir or cache_root
+                              or ".ams-gate")
     audit_recorded = False
     audit_fold_now = True  # no parent stream: each gate is its own epoch, so an audited outcome folds at once (I14)
 

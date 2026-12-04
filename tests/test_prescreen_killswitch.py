@@ -185,3 +185,73 @@ def test_stage0a_drops_are_audited_and_a_trip_turns_lint_enforce_off(tmp_path) -
     assert out.action == "PASS" and out.status == "disabled:shadow_revert"
     shadow = make_screen("lint", mode="shadow", state_dir=tmp_path / "s")
     assert not any(shadow(i).audited for i in inps)
+
+
+def _audited_lint_input(sha: str):
+    from ams_gate.prescreen import PreScreenInput, input_digest
+    from ams_gate.prescreen.jev import audit_selected
+
+    for i in range(10000):
+        inp = PreScreenInput(candidate_text=f"same text {i}", parent_text=f"same text {i}")
+        if audit_selected(sha, input_digest(inp), 0.10):
+            return inp
+    raise AssertionError("no audited input found")
+
+
+def test_audited_outcome_reaches_the_switch_the_screen_reads_on_every_entry_point(tmp_path, monkeypatch) -> None:
+    """C200, C245: the outcome of an audited drop is recorded in the screen's own kill-switch state for a v0.1 mode
+    with state_dir, a screen object built on another directory (gate and gate_many), and the Gate step API; nothing
+    lands in the cwd."""
+    from ams_gate import gate
+    from ams_gate.auto.engine import Core, Gate, GateMeta
+    from ams_gate.contracts import EvalRecord, Row
+    from ams_gate.prescreen import make_screen
+    from ams_gate.prescreen.killswitch import load_state
+    from ams_gate.prescreen.lock import lock_document, lock_sha256
+
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    inp = _audited_lint_input(lock_sha256(lock_document("lint", "enforce")))
+    cases = [f"c{i}" for i in range(12)]
+
+    def ev(candidate: str, case: str, seed: int) -> float:
+        return float(candidate.startswith("child"))
+
+    def folded(d) -> int:
+        s = load_state(d)
+        return int(s["n"]) if s else 0
+
+    sd = tmp_path / "a"
+    v = gate(ev, parent="p", child="child", cases=cases, seeds=range(3, 40), mode="sequential",
+             prescreen="lint", prescreen_mode="enforce", prescreen_input=inp, state_dir=str(sd))
+    assert v.prescreen["audited"] and folded(sd) == 1
+
+    sdb = tmp_path / "b"
+    v = gate(evaluate=ev, cases=cases, outcome="binary", horizon=8, seeds=[3],
+             prescreen=make_screen("lint", mode="enforce", state_dir=sdb), prescreen_input=inp,
+             prescreen_mode="enforce")
+    assert v.prescreen["audited"] and folded(sdb) == 1
+
+    sdc = tmp_path / "c"
+    g = Gate(Core("EXACT", 8), parent="p", child="child", schedule=[Row(c, 1) for c in cases[:8]],
+             meta=GateMeta(outcome="binary"), prescreen=make_screen("lint", mode="enforce", state_dir=sdc),
+             prescreen_input=inp, prescreen_mode="enforce")
+    st = g.state
+    while st.status == "KEEP_SAMPLING":
+        recs = []
+        for row in st.pending:
+            recs += [EvalRecord("p", row.case, row.seed, "confirm", 0.0),
+                     EvalRecord("child", row.case, row.seed, "confirm", 1.0)]
+        st = g.step(recs)
+    assert g.prescreen.audited and folded(sdc) == 1
+
+    from ams_gate import gate_many
+
+    sdd = tmp_path / "d"
+    _winner, out = gate_many(ev, parent="p", children=["child1"], cases=cases, outcome="binary", horizon=8, seeds=[3],
+                             state_dir=None, cache=False,
+                             prescreen=make_screen("lint", mode="enforce", state_dir=sdd),
+                             prescreen_inputs={"child1": inp}, prescreen_mode="enforce")
+    assert out["child1"].prescreen["audited"] and folded(sdd) == 1
+    assert not (cwd / ".ams-gate").exists()

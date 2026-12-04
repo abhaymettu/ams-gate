@@ -25,6 +25,27 @@ def resolve_screen(prescreen: Screen | str | None, *, mode: str, state_dir: str 
     raise ValueError(f"prescreen must be a screen, one of none, lint, jev, or None, got {type(prescreen).__name__}")
 
 
+def switch_dir(screen: Screen | None, fallback: str | None) -> str:
+    """The kill-switch state an audited outcome belongs to: the one the screen reads, else the gate's own."""
+    return str(getattr(screen, "state_dir", None) or fallback or ".ams-gate")
+
+
+def fold_audited(result: PreScreenResult | None, status: str, state_dir: str, *, fold_now: bool = True) -> bool:
+    """Record an audited drop's final Stage-1 outcome (I14); fold at once when the gate has no parent stream.
+    True when an outcome was recorded. A state write that fails is skipped (fail-open)."""
+    if result is None or not getattr(result, "audited", False) or status not in ("ACCEPT", "REJECT", "NOISE", "FUTILE"):
+        return False
+    from ams_gate.prescreen.killswitch import on_rotation, record_outcome
+
+    try:
+        record_outcome(state_dir, status == "ACCEPT")
+        if fold_now:
+            on_rotation(state_dir)
+    except OSError:
+        return False
+    return True
+
+
 def input_or_default(inp: PreScreenInput | None, *, parent: str, child: str,
                      selection: Sequence[EvalRecord] = ()) -> PreScreenInput | None:
     """The host's text, or None when it gave none. Candidate labels are never judged as text: a label pair such as

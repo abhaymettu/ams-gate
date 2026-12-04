@@ -120,10 +120,12 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         raise ValueError("children must be distinct, non-empty, and differ from the parent")
     k = len(kids)
     screen_results: dict[str, Any] = {}
+    switch_state = state_dir or ".ams-gate"
     if prescreen is not None and prescreen != "none":
-        from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
+        from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen, switch_dir
 
         screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or ".ams-gate")
+        switch_state = switch_dir(screen, state_dir)
         if screen is not None:
             for child in kids:
                 supplied = prescreen_inputs.get(child) if prescreen_inputs else None
@@ -160,7 +162,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         st, g = gate_auto(shared, parent=parent, child=child, cases=cases, selection=selection, alpha=alpha / k,
                           state_dir=state_dir, cache_root=state_dir, cache=cache, stream_seed=seed_base, rotate=False,
                           shared_rows=True, hooked=hooked, ledger=False, return_state=True,
-                          _prescreen_result=res, **kw)
+                          _prescreen_result=res, _prescreen_state_dir=switch_state, **kw)
         out[child], gates[child] = st.verdict, g
     accepted = [c for c in kids if out[c].verdict == "ACCEPT"]
     winner = max(accepted, key=lambda c: out[c].stored_gain or 0.0) if accepted else None
@@ -170,7 +172,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         try:
             from ams_gate.prescreen.killswitch import on_rotation
 
-            on_rotation(state_dir or ".ams-gate")
+            on_rotation(switch_state)
         except OSError:
             pass
         rotate_parent_stream(evaluate, parent=kw.get("parent_id", parent), cases=cases, root=state_dir or ".ams-gate",
