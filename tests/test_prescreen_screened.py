@@ -329,7 +329,7 @@ def test_harness2_without_an_input_builder_screens_nothing_rather_than_path_stri
 
 
 def test_audited_outcome_folds_at_once_when_no_parent_stream_exists(tmp_path, monkeypatch) -> None:
-    """C178, C198, C200: with the cache off (CLI default) or a v0.1 mode there is no stream to rotate, so each gate is
+    """C178, C198, C200, C245: with the cache off (CLI default) or a v0.1 mode there is no stream to rotate, so each gate is
     its own epoch and an audited Stage-1 outcome folds into the e-process at once instead of waiting forever."""
     from ams_gate.prescreen.killswitch import ensure_state, load_state
     from ams_gate.prescreen.types import PreScreenResult

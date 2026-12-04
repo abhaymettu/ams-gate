@@ -161,7 +161,7 @@ def test_lock_and_thresholds_are_not_tuned_by_the_run(tmp_path, monkeypatch):
 
 
 def test_stage0a_drops_are_audited_and_a_trip_turns_lint_enforce_off(tmp_path) -> None:
-    """C197, C200: in enforce mode the audit covers every would-be DROP, Stage-0a ones included: a fixed share of
+    """C197, C200, C246: in enforce mode the audit covers every would-be DROP, Stage-0a ones included: a fixed share of
     lint drops pass with audited=True by H(lock_sha, input_digest), and a tripped switch passes every edit."""
     from ams_gate.prescreen import input_digest, make_screen
     from ams_gate.prescreen.jev import audit_selected

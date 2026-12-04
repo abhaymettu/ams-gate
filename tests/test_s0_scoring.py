@@ -118,7 +118,7 @@ def test_freeze_tau_fallback_and_smallest_zero_drop_tie() -> None:
 
 
 def test_cp_upper_matches_the_preregistered_design_time_values() -> None:
-    """C224: the one-sided 95% Clopper-Pearson upper bounds used by the G2 FRR bar."""
+    """C224, C248: the one-sided 95% Clopper-Pearson upper bounds used by the G2 FRR bar."""
     assert cp_upper(0, 29) == pytest.approx(0.098, abs=0.0005)
     assert cp_upper(0, 59) == pytest.approx(0.050, abs=0.0005)
     assert cp_upper(1, 60) == pytest.approx(0.077, abs=0.0005)
@@ -387,3 +387,16 @@ def test_g2_reports_checks_per_stage_so_lint_can_ship_without_jev() -> None:
     assert all(got["checks_by_stage"]["stage0a"].values())
     assert got["checks_by_stage"]["stage0b"]["recall_claims"] is False
     assert got["status"] == "fail"
+
+
+def test_c247_evaluation_statistics_use_the_preregistered_parameters() -> None:
+    """C247: bootstrap 10,000 resamples with seed 7; simulation RNG rooted at [arm_seed, cell, gate]; Wilson rates."""
+    from bench import common, g1, g8
+    from bench.ac.scoring import BOOT_RESAMPLES, BOOT_SEED
+
+    assert (BOOT_RESAMPLES, BOOT_SEED) == (10_000, 7)
+    assert (g1.SEED, g8.SEED) == (401, 408)
+    assert g1.stream_parts(g1.CELLS[2], 5).entropy == [401, 2, 5]
+    assert np.random.default_rng(g1.stream_parts(g1.CELLS[2], 5)).random() == np.random.default_rng([401, 2, 5]).random()
+    m = common.rate_metric(3, 10)
+    assert (m["ci_low"], m["ci_high"]) == common.wilson(3, 10)
