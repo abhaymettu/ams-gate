@@ -25,7 +25,7 @@ The full method, every pre-registered arm with every metric, the limits and the 
   much as the real flip, becomes UNDISCRIMINATED.
 
 Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`, `reliability`, `shrunk_gain`,
-`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only, MIT.
+`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only unless you opt into Stage 0, MIT.
 
 ## Evidence
 

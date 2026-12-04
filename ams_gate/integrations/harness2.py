@@ -41,6 +41,21 @@ _next_seed = 0  # first seed the next gated adoption may use
 _seed_lock = threading.Lock()  # adoptions run concurrently under run_sweep(domain_parallel > 1)
 
 
+def screen_input_for(builder: Any, parent: Path, child: Path) -> Any:
+    """The Stage-0 input for one adoption: `builder(parent_dir, child_dir)`, a fixed PreScreenInput, or None. With
+    no builder the screen gets no input (PASS unavailable:no_input): directory paths are not candidate text."""
+    from ams_gate.prescreen.types import PreScreenInput
+
+    if builder is None or isinstance(builder, PreScreenInput):
+        return builder
+    if not callable(builder):
+        raise TypeError("prescreen_input must be a PreScreenInput or a callable(parent_dir, child_dir)")
+    inp = builder(parent, child)
+    if not isinstance(inp, PreScreenInput):
+        raise TypeError("prescreen_input(parent, child) must return a PreScreenInput")
+    return inp
+
+
 def _gated(original: Callable) -> Callable:
     @functools.wraps(original)
     def reflect_adoption(task_id, sel, candidates, *, adapter, prop, work_dir, **kwargs):
@@ -69,14 +84,7 @@ def _gated(original: Callable) -> Callable:
         if kw.get("mode", "auto") == "auto":
             kw["cache"] = False
         if kw.get("prescreen") is not None:
-            from ams_gate.prescreen.types import PreScreenInput
-
-            builder = kw.get("prescreen_input")
-            inp = (builder(dirs["parent"], dirs["child"]) if callable(builder) else
-                   PreScreenInput(candidate_text=str(dirs["child"]), parent_text=str(dirs["parent"])))
-            if not isinstance(inp, PreScreenInput):
-                raise TypeError("prescreen_input(parent, child) must return a PreScreenInput")
-            kw["prescreen_input"] = inp
+            kw = {**kw, "prescreen_input": screen_input_for(kw.get("prescreen_input"), dirs["parent"], dirs["child"])}
         v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), **kw, **extra)
         label = f"{task_id} {sel.mode}{sel.k} {sel.chosen_label}"
         verdicts.append((label, v))

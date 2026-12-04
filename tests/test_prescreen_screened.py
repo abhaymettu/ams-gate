@@ -308,3 +308,21 @@ def test_hillclimb_adapter_builds_the_screen_input_from_parent_and_child_text(tm
                               state_dir=str(tmp_path), outcome="binary")
     assert seen == [("same text", "Same  Text")]
     assert v.verdict == "SCREENED" and v.prescreen["reason"] == "noop"
+
+
+def test_harness2_without_an_input_builder_screens_nothing_rather_than_path_strings(tmp_path) -> None:
+    """C167, C202: with no prescreen_input builder the harness2 adapter hands the gate no screen input (PASS
+    unavailable:no_input), never the harness directory paths as if they were candidate text."""
+    from ams_gate.integrations.harness2 import screen_input_for
+    from ams_gate.prescreen.types import PreScreenInput
+
+    parent, child = tmp_path / "base", tmp_path / "harnesses" / "h1"
+    assert screen_input_for(None, parent, child) is None
+    given = PreScreenInput(candidate_text="c", parent_text="p")
+    assert screen_input_for(given, parent, child) is given
+    built = screen_input_for(lambda p, c: PreScreenInput(candidate_text=c.name, parent_text=p.name), parent, child)
+    assert built.candidate_text == "h1" and built.parent_text == "base"
+    import pytest
+
+    with pytest.raises(TypeError):
+        screen_input_for(lambda p, c: "not an input", parent, child)
