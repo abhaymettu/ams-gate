@@ -1,4 +1,4 @@
-When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? `ams-gate` re-tests each edit on fresh cases and seeds the optimizer never saw.
+`ams-gate` re-tests each edit on fresh cases and seeds the optimizer never saw.
 
 - Of 17 candidates GEPA accepted on BBH `dyck_languages`, 52.9% replicated, 35.3% were noise and 11.8% were worse.
 - Run offline on the same candidates, the gate accepted 5 and called 12 noise.
