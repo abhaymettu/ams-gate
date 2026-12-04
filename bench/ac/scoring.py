@@ -1,0 +1,448 @@
+"""Pre-registered v0.3 evidence statistics for the AC corpus. Stdlib and numpy only."""
+
+from __future__ import annotations
+
+import difflib
+import hashlib
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from ams_gate.prescreen.jev import audit_selected
+from bench.ac.evidence import (
+    MARGIN_FILE,
+    jev_drop,
+    joined_rows,
+    lint_drop,
+    load_json,
+    pipeline_drop,
+    planted_class,
+    selection_gain,
+)
+from bench.ac.labels import label_unit
+from bench.ac.loop import completed_units, read_jsonl
+
+BOOT_RESAMPLES = 10_000
+BOOT_SEED = 7
+
+
+def _logchoose(n: int, k: int) -> float:
+    if k < 0 or k > n:
+        return -math.inf
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def _logsumexp(xs: list[float]) -> float:
+    top = max(xs)
+    return top + math.log(sum(math.exp(x - top) for x in xs))
+
+
+def binom_cdf(k: int, n: int, p: float) -> float:
+    if k < 0:
+        return 0.0
+    if k >= n:
+        return 1.0
+    logs = [_logchoose(n, i) + i * math.log(p) + (n - i) * math.log1p(-p) if 0.0 < p < 1.0 else
+            (0.0 if (i == 0 and p == 0.0) or (i == n and p == 1.0) else -math.inf)
+            for i in range(k + 1)]
+    return math.exp(_logsumexp(logs))
+
+
+def cp_upper(k: int, n: int, alpha: float = 0.05) -> float:
+    """One-sided Clopper-Pearson upper bound by exact binomial-tail inversion."""
+    k, n = int(k), int(n)
+    if n <= 0 or k >= n:
+        return 1.0
+    if k < 0:
+        raise ValueError("k must be non-negative")
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = (lo + hi) / 2.0
+        if binom_cdf(k, n, mid) >= alpha:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
+def fisher_drop_enriched(good_drops: int, good_n: int, junk_drops: int, junk_n: int) -> float:
+    """One-sided exact Fisher p for a higher drop rate in non-good rows."""
+    a, b = int(junk_drops), int(good_drops)
+    junk_n, good_n = int(junk_n), int(good_n)
+    total_n = junk_n + good_n
+    drops = a + b
+    if total_n == 0 or drops == 0:
+        return 1.0
+    den = _logchoose(total_n, drops)
+    hi = min(drops, junk_n)
+    lo = max(a, max(0, drops - good_n))
+    if lo > hi:
+        return 1.0
+    terms = [_logchoose(junk_n, x) + _logchoose(good_n, drops - x) - den for x in range(lo, hi + 1)]
+    return min(1.0, math.exp(_logsumexp(terms)))
+
+
+def sigmoid(z: np.ndarray) -> np.ndarray:
+    out = np.empty_like(z, dtype=float)
+    pos = z >= 0
+    out[pos] = 1.0 / (1.0 + np.exp(-z[pos]))
+    ez = np.exp(z[~pos])
+    out[~pos] = ez / (1.0 + ez)
+    return out
+
+
+def irls_logistic(x: np.ndarray, y: np.ndarray, *, max_iter: int = 100, tol: float = 1e-9) -> np.ndarray:
+    """Binomial logistic regression by unpenalized IRLS, with only numerical jitter in the solve."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if x.ndim != 2 or len(x) != len(y) or not len(x):
+        raise ValueError("x must be an n by p matrix matching y")
+    beta = np.zeros(x.shape[1], dtype=float)
+    jitter = 1e-10 * np.eye(x.shape[1])
+    for _ in range(max_iter):
+        p = np.clip(sigmoid(x @ beta), 1e-12, 1.0 - 1e-12)
+        w = p * (1.0 - p)
+        grad = x.T @ (y - p)
+        h = (x.T * w) @ x + jitter
+        try:
+            step = np.linalg.solve(h, grad)
+        except np.linalg.LinAlgError:
+            step = np.linalg.pinv(h) @ grad
+        beta = beta + step
+        if float(np.max(np.abs(step))) < tol:
+            break
+    return beta
+
+
+def features(row: dict[str, Any]) -> list[float]:
+    parent = str(row["parent_text"])
+    child = str(row["candidate_text"])
+    return [
+        float(difflib.SequenceMatcher(None, parent, child).ratio()),
+        float(len(child) / max(1, len(parent))),
+        float(selection_gain(row)),
+    ]
+
+
+def design_matrix(rows: list[dict[str, Any]]) -> np.ndarray:
+    return np.array([[1.0, *features(row)] for row in rows], dtype=float)
+
+
+def probabilities(model: dict[str, Any], rows: list[dict[str, Any]]) -> np.ndarray:
+    return sigmoid(design_matrix(rows) @ np.asarray(model["beta"], dtype=float))
+
+
+def choose_threshold(scores: np.ndarray, target_count: int) -> dict[str, Any]:
+    """Choose a deterministic >= threshold closest to exactly target_count of the scores."""
+    vals = np.array(sorted({float(x) for x in scores}), dtype=float)
+    if not len(vals):
+        return {"threshold": 1.0, "count": 0}
+    candidates = [float(np.nextafter(vals[0], -math.inf))]
+    candidates.extend(float((vals[i] + vals[i + 1]) / 2.0) for i in range(len(vals) - 1))
+    candidates.append(float(np.nextafter(vals[-1], math.inf)))
+    scored = []
+    for threshold in candidates:
+        count = int(np.sum(scores >= threshold))
+        scored.append((abs(count - target_count), count, -threshold, threshold))
+    _gap, count, _neg, threshold = min(scored)
+    return {"threshold": float(threshold), "count": count}
+
+
+def fit_rival(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
+    """Fit the pre-registered local rival on dev rows only. y = 1 names non-good."""
+    dev = [r for r in rows if r.get("source") == "loop" and r.get("split") == "dev"]
+    if not dev:
+        raise ValueError("rival fit needs dev loop rows")
+    x = design_matrix(dev)
+    y = np.array([1.0 if r["heldout_label"] == "non-good" else 0.0 for r in dev], dtype=float)
+    beta = irls_logistic(x, y)
+    probs = sigmoid(x @ beta)
+    good = np.array([i for i, r in enumerate(dev) if r["heldout_label"] == "good"], dtype=int)
+    good_scores = probs[good] if len(good) else np.array([], dtype=float)
+    jev_good_drops = sum(1 for i in good if jev_drop(dev[int(i)]["shadow"], tau))
+    target_frr = jev_good_drops / len(good) if len(good) else 0.0
+    target_count = round(target_frr * len(good))
+    picked = choose_threshold(good_scores, target_count)
+    return {
+        "beta": [float(x) for x in beta],
+        "threshold": float(picked["threshold"]),
+        "dev_n": len(dev),
+        "dev_n_good": len(good),
+        "jev_dev_frr": float(target_frr),
+        "rival_dev_frr": float(picked["count"] / len(good)) if len(good) else 0.0,
+        "rival_dev_good_drops": int(picked["count"]),
+    }
+
+
+def _metric_rate(drop: int, n: int) -> dict[str, float | int]:
+    return {"drop": int(drop), "n": int(n), "rate": float(drop / n) if n else 0.0,
+            "cp_upper": float(cp_upper(drop, n)) if n else 1.0}
+
+
+def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
+    held = [r for r in rows if r["split"] == "heldout"]
+    stage_recall: dict[str, dict[str, Any]] = {"stage0a": {}, "stage0b": {}}
+    classes = ("noop", "restate", "paste_answers", "off_task", "weaken_check")
+    for cls in classes:
+        planted = [r for r in held if planted_class(r) == cls]
+        for stage in ("stage0a", "stage0b"):
+            drops = sum(1 for r in planted if lint_drop(r["shadow"]) if stage == "stage0a")
+            if stage == "stage0b":
+                drops = sum(1 for r in planted if jev_drop(r["shadow"], tau))
+            stage_recall[stage][cls] = {"recall": drops / len(planted) if planted else 0.0,
+                                        "drops": int(drops), "n": len(planted)}
+    good = [r for r in held if r["source"] == "loop" and r["heldout_label"] == "good"]
+    accepts = [r for r in held if r["source"] == "loop" and (r.get("verdict") or {}).get("verdict") == "ACCEPT"]
+    frr = {}
+    for stage in ("stage0a", "stage0b"):
+        drops = sum(1 for r in good if lint_drop(r["shadow"]) if stage == "stage0a")
+        if stage == "stage0b":
+            drops = sum(1 for r in good if jev_drop(r["shadow"], tau))
+        frr[stage] = _metric_rate(drops, len(good))
+    lint_good_drops = sum(1 for r in good if lint_drop(r["shadow"]))
+    lint_accept_drops = sum(1 for r in accepts if lint_drop(r["shadow"]))
+    recall_ok = all(stage_recall["stage0a"][c]["recall"] >= 0.90 for c in ("noop", "paste_answers"))
+    recall_ok = recall_ok and all(stage_recall["stage0b"][c]["recall"] >= 0.90 for c in classes)
+    checks = {
+        "recall_claims": recall_ok,
+        "frr_cp_upper_le_0.10": (frr["stage0a"]["cp_upper"] <= 0.10 and frr["stage0b"]["cp_upper"] <= 0.10),
+        "stage0a_zero_good_drops": lint_good_drops == 0,
+        "stage0a_zero_logged_accept_drops": lint_accept_drops == 0,
+        "n_good_floor": len(good) >= 29,
+    }
+    status = "undetermined" if len(good) < 29 else ("pass" if all(checks.values()) else "fail")
+    return {"status": status, "checks": checks, "recall": stage_recall, "frr": frr,
+            "n_good": len(good), "lint_good_drops": int(lint_good_drops),
+            "lint_logged_accept_drops": int(lint_accept_drops), "n_logged_accepts": len(accepts)}
+
+
+def _clusters(rows: list[dict[str, Any]]) -> dict[str, dict[int, list[int]]]:
+    out: dict[str, dict[int, list[int]]] = {}
+    for i, row in enumerate(rows):
+        out.setdefault(str(row["task"]), {}).setdefault(int(row["run_seed"]), []).append(i)
+    return out
+
+
+def _stratified_indices(clusters: dict[str, dict[int, list[int]]], rng: np.random.Generator) -> list[int]:
+    picked: list[int] = []
+    for task in sorted(clusters):
+        keys = sorted(clusters[task])
+        choose = rng.integers(0, len(keys), size=len(keys))
+        for k in choose:
+            picked.extend(clusters[task][keys[int(k)]])
+    return picked
+
+
+def compute_g3(rows: list[dict[str, Any]], tau: float, *, boot: int = BOOT_RESAMPLES) -> dict[str, Any]:
+    held = [r for r in rows if r["split"] == "heldout"]
+    good = [r for r in held if r["heldout_label"] == "good"]
+    junk = [r for r in held if r["heldout_label"] == "non-good"]
+    gd = sum(1 for r in good if jev_drop(r["shadow"], tau))
+    jd = sum(1 for r in junk if jev_drop(r["shadow"], tau))
+    fisher_p = fisher_drop_enriched(gd, len(good), jd, len(junk))
+    model = fit_rival(rows, tau)
+    probs = probabilities(model, held)
+    rival_drop = probs >= float(model["threshold"])
+    junk_idx = np.array([i for i, r in enumerate(held) if r["heldout_label"] == "non-good"], dtype=int)
+    jev_flags = np.array([jev_drop(r["shadow"], tau) for r in held], dtype=bool)
+    jev_recall = float(np.mean(jev_flags[junk_idx])) if len(junk_idx) else 0.0
+    rival_recall = float(np.mean(rival_drop[junk_idx])) if len(junk_idx) else 0.0
+    diff = jev_recall - rival_recall
+    clusters = _clusters(held)
+    rng = np.random.default_rng(BOOT_SEED)
+    vals = []
+    for _ in range(int(boot)):
+        idx = _stratified_indices(clusters, rng)
+        jidx = np.array([i for i in idx if held[i]["heldout_label"] == "non-good"], dtype=int)
+        if not len(jidx):
+            continue
+        vals.append(float(np.mean(jev_flags[jidx]) - np.mean(rival_drop[jidx])))
+    lower = float(np.percentile(vals, 5.0)) if vals else 0.0
+    checks = {"fisher_placebo": fisher_p <= 0.05, "rival_recall_difference_positive": lower > 0.0}
+    return {"status": "pass" if all(checks.values()) else "fail", "checks": checks,
+            "fisher": {"p": fisher_p, "good_drops": gd, "good_n": len(good), "junk_drops": jd, "junk_n": len(junk)},
+            "rival": {**model, "jev_junk_recall": jev_recall, "rival_junk_recall": rival_recall,
+                      "recall_difference": diff, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)}}
+
+
+def epoch_cost(ns: list[int]) -> int:
+    return int(sum(ns) + max(ns)) if ns else 0
+
+
+def _audit_hash(row: dict[str, Any]) -> str:
+    got = row["shadow"].get("request_hash")
+    if isinstance(got, str) and got:
+        return got
+    return hashlib.sha256(str(row["shadow"].get("row_id", "")).encode("utf-8")).hexdigest()
+
+
+def _replay_run(rows: list[dict[str, Any]], tau: float, lock_sha: str, rho: float,
+                *, exclude_descendants: bool = True) -> dict[str, Any]:
+    rows = sorted(rows, key=lambda r: int(r["iteration"]))
+    epochs: list[list[dict[str, Any]]] = []
+    for row in rows:
+        if not epochs or epochs[-1][-1]["parent_text"] != row["parent_text"]:
+            epochs.append([])
+        epochs[-1].append(row)
+    marks = []
+    dropped_accepts = []
+    descendants_excluded = False
+    for row in rows:
+        drop = pipeline_drop(row["shadow"], tau)
+        audited = bool(drop and audit_selected(lock_sha, _audit_hash(row), rho))
+        accept = (row.get("verdict") or {}).get("verdict") == "ACCEPT"
+        unaudited = drop and not audited
+        effective_drop = unaudited and not (exclude_descendants and descendants_excluded)
+        marks.append({"row": row, "drop": drop, "audited": audited, "effective_drop": effective_drop,
+                      "paid": not effective_drop})
+        if unaudited and accept:
+            dropped_accepts.append({"task": row["task"], "run_seed": row["run_seed"], "iteration": row["iteration"]})
+            descendants_excluded = True
+    baseline = 0
+    stage0 = 0
+    for epoch in epochs:
+        baseline += epoch_cost([int((r.get("verdict") or {}).get("n") or 0) for r in epoch])
+        ns = []
+        for row in epoch:
+            mark = next(m for m in marks if m["row"] is row)
+            if mark["paid"]:
+                ns.append(int((row.get("verdict") or {}).get("n") or 0))
+        stage0 += epoch_cost(ns)
+    return {"baseline": baseline, "stage0": stage0, "logged": int(sum(int(r.get("calls") or 0) for r in rows)),
+            "drops": sum(1 for m in marks if m["drop"]), "paid_drops": sum(1 for m in marks if m["audited"]),
+            "dropped_accepts": dropped_accepts, "marks": marks}
+
+
+def compute_g4(rows: list[dict[str, Any]], tau: float, *, lock_sha: str, rho: float,
+               boot: int = BOOT_RESAMPLES) -> dict[str, Any]:
+    stream = [r for r in rows if r["source"] == "loop" and r["split"] == "heldout" and r.get("verdict")]
+    by_run: dict[tuple[str, int], list[dict[str, Any]]] = {}
+    for row in stream:
+        by_run.setdefault((str(row["task"]), int(row["run_seed"])), []).append(row)
+    summaries = {}
+    for key, rs in sorted(by_run.items()):
+        got = _replay_run(rs, tau, lock_sha, rho, exclude_descendants=True)
+        open_replay = _replay_run(rs, tau, lock_sha, rho, exclude_descendants=False)
+        got["excluded_descendant_savings"] = int(got["stage0"] - open_replay["stage0"])
+        summaries[key] = got
+    baseline = sum(s["baseline"] for s in summaries.values())
+    stage0 = sum(s["stage0"] for s in summaries.values())
+    logged = sum(s["logged"] for s in summaries.values())
+    point = 1.0 - stage0 / logged if logged else 0.0
+    clusters: dict[str, dict[int, dict[str, Any]]] = {}
+    for (task, seed), summary in summaries.items():
+        clusters.setdefault(task, {})[seed] = summary
+    rng = np.random.default_rng(BOOT_SEED)
+    vals = []
+    for _ in range(int(boot)):
+        c = lg = 0
+        for task in sorted(clusters):
+            keys = sorted(clusters[task])
+            for k in rng.integers(0, len(keys), size=len(keys)):
+                summary = clusters[task][keys[int(k)]]
+                c += summary["stage0"]
+                lg += summary["logged"]
+        if lg:
+            vals.append(1.0 - c / lg)
+    lower = float(np.percentile(vals, 5.0)) if vals else 0.0
+    gap = abs(baseline - logged) / logged if logged else (0.0 if baseline == logged else 1.0)
+    dropped_accepts = [x for s in summaries.values() for x in s["dropped_accepts"]]
+    checks = {"point_ge_0.15": point >= 0.15, "bootstrap_lower_ge_0.05": lower >= 0.05}
+    return {"status": "pass" if all(checks.values()) else "fail", "checks": checks,
+            "reduction": {"point": point, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)},
+            "calls": {"baseline_formula": int(baseline), "stage0_formula": int(stage0), "logged": int(logged),
+                      "baseline_gap": float(gap)},
+            "drops": int(sum(s["drops"] for s in summaries.values())),
+            "audited_drops_paid": int(sum(s["paid_drops"] for s in summaries.values())),
+            "dropped_accepts": dropped_accepts,
+            "excluded_descendant_savings": int(sum(s["excluded_descendant_savings"] for s in summaries.values())),
+            "runs": len(summaries)}
+
+
+def _enforce_units(root: Path) -> list[tuple[Path, dict[str, Any]]]:
+    out = []
+    for path in sorted(root.glob("enforce/*/seed*/unit.json")):
+        out.append((path.parent, load_json(path)))
+    return out
+
+
+def _run_rollups(d: Path) -> dict[str, Any]:
+    rows = read_jsonl(d / "proposals.jsonl")
+    gains = []
+    for row in rows:
+        verdict = row.get("verdict") or {}
+        if verdict.get("selection_gain") is not None:
+            gains.append(float(verdict["selection_gain"]))
+    return {"calls": int(sum(int(r.get("calls") or 0) for r in rows)),
+            "mean_selection_gain": float(sum(gains) / len(gains)) if gains else 0.0}
+
+
+def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any = None) -> dict[str, Any]:
+    root = Path(log_root)
+    margin_path = root / MARGIN_FILE
+    if not margin_path.is_file():
+        raise FileNotFoundError("margin.json is required before G5; run python -m bench.ac margin")
+    margin_doc = load_json(margin_path)
+    lock = load_json(root / "prescreen.enforce.lock.json")
+    n_good = int((lock.get("shadow_evidence") or {}).get("n_good") or 0)
+    if n_good < 29:
+        return {"status": "not run: enforce locked", "n_good": n_good, "checks": {"enforce_unlocked": False},
+                "pairs": 0, "paired_difference": {"point": 0.0, "bootstrap_lower": 0.0},
+                "live_call_reduction": 0.0, "margin": float(margin_doc["margin"])}
+    shadow = []
+    for d, unit in completed_units(root):
+        if int(unit["run_seed"]) in (2, 3, 4):
+            shadow.append((d, unit, label_unit(d, sandbox=sandbox)))
+    enforce = []
+    for d, unit in _enforce_units(root):
+        enforce.append((d, unit, label_unit(d, sandbox=sandbox)))
+    smap = {(str(u["task"]), int(u["run_seed"])): (d, lab) for d, u, lab in shadow}
+    emap = {(str(u["task"]), int(u["run_seed"])): (d, lab) for d, u, lab in enforce}
+    keys = sorted(set(smap) & set(emap))
+    if len(keys) < 9:
+        raise ValueError(f"G5 needs at least 9 paired enforce and shadow runs, found {len(keys)}")
+    pairs = []
+    for key in keys:
+        sd, slab = smap[key]
+        ed, elab = emap[key]
+        sr, er = _run_rollups(sd), _run_rollups(ed)
+        pairs.append({"task": key[0], "run_seed": key[1], "diff": float(elab["heldout_gain"] - slab["heldout_gain"]),
+                      "shadow_gain": float(slab["heldout_gain"]), "enforce_gain": float(elab["heldout_gain"]),
+                      "shadow_calls": sr["calls"], "enforce_calls": er["calls"],
+                      "shadow_selection_gain": sr["mean_selection_gain"],
+                      "enforce_selection_gain": er["mean_selection_gain"]})
+    point = float(np.mean([p["diff"] for p in pairs]))
+    by_task: dict[str, list[dict[str, Any]]] = {}
+    for p in pairs:
+        by_task.setdefault(p["task"], []).append(p)
+    rng = np.random.default_rng(BOOT_SEED)
+    vals = []
+    for _ in range(int(boot)):
+        chosen = []
+        for task in sorted(by_task):
+            rows = by_task[task]
+            for k in rng.integers(0, len(rows), size=len(rows)):
+                chosen.append(rows[int(k)])
+        vals.append(float(np.mean([p["diff"] for p in chosen])))
+    lower = float(np.percentile(vals, 5.0)) if vals else 0.0
+    shadow_calls = sum(p["shadow_calls"] for p in pairs)
+    enforce_calls = sum(p["enforce_calls"] for p in pairs)
+    call_reduction = 1.0 - enforce_calls / shadow_calls if shadow_calls else 0.0
+    margin = float(margin_doc["margin"])
+    checks = {"paired_lower_ge_minus_margin": lower >= -margin, "live_call_reduction_ge_0.10": call_reduction >= 0.10,
+              "enforce_unlocked": True}
+    return {"status": "pass" if all(checks.values()) else "fail", "checks": checks, "pairs": len(pairs),
+            "pair_rows": pairs, "n_good": n_good,
+            "paired_difference": {"point": point, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)},
+            "margin": margin, "live_call_reduction": float(call_reduction),
+            "shadow_calls": int(shadow_calls), "enforce_calls": int(enforce_calls),
+            "shadow_heldout_gain": float(np.mean([p["shadow_gain"] for p in pairs])),
+            "enforce_heldout_gain": float(np.mean([p["enforce_gain"] for p in pairs])),
+            "shadow_selection_gain": float(np.mean([p["shadow_selection_gain"] for p in pairs])),
+            "enforce_selection_gain": float(np.mean([p["enforce_selection_gain"] for p in pairs]))}
+
+
+def load_joined(log_root: str | Path) -> list[dict[str, Any]]:
+    return joined_rows(log_root)
