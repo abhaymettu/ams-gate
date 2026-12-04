@@ -148,7 +148,8 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 | S0G5 | end-to-end held-out gain | (not yet run) | (not yet run) |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
-Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
+An arm marked not yet run has no data in this release; until S0G2 to S0G4 report, keep either screen in shadow
+mode. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits
