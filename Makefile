@@ -23,7 +23,7 @@ numbers:
 	$(PY) -m report.figures --check
 
 parity:
-	$(PY) -m bench.ac.parity_shadow $(PARITY_FLAGS)
+	$(PY) -m bench.parity $(PARITY_FLAGS)
 
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
 sims:
