@@ -13,6 +13,7 @@ skip to the block at the end, which is the text `ams-gate init` writes.
 | `ams_gate/counterfactual/` | flip-one-fact probe, placebo flip, `discriminate()`, the checkout reference domain |
 | `ams_gate/integrations/` | GEPA, Harness² and hill-climb hooks; each changes only the host's accept step |
 | `ams_gate/install/` | `doctor`, `init`, `verify`, `uninstall`, and the entry-file text below |
+| `ams_gate/prescreen/` | optional Stage-0 drop-only prescreen, local lint and frozen lock |
 | `ams_gate/golden/` | golden vectors that `ams-gate selftest` runs |
 | `bench/` | `STATEMENT.md` (v0.2 pre-registration, frozen; `STATEMENT-v0.1.md` for v0.1.0) and one module per arm: N0 K1 S1 CF1 R1 R2 H1, v0.2 N0v2 K1v2 S1v2 G2 CF2 R2v2 H1v2; `parity.py` replays logged arms on the current tree |
 | `results/` | `<ARM>.json` per arm, plus raw logs; the only source of reported numbers |
@@ -53,7 +54,7 @@ the LLM arms call a live model and are not part of `make verify`.
 - **Verdict schema is stable.** Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`,
   `reliability`, `shrunk_gain`, `stop_reason`, `fresh_seeds`, `selection_gain` (I3); v0.1 modes keep the v0.1.0 key
   set exactly. CLI exit codes: ACCEPT 0, REJECT 10, NOISE 11, UNDISCRIMINATED 12, FUTILE 13, KEEP_SAMPLING 14,
-  ERROR 15.
+  ERROR 15, SCREENED 16.
 - **The type is declared, never inferred.** `bool` scores, a typed-dict eval return, an adapter's `outcome=`, or
   `.ams-gate/config.json` pick the route; undeclared numbers go to T. A score outside the type ends the gate ERROR.
 - **The cache is EXACT-only and in contract.** Parent scores are reused only on the EXACT route, from the parent's

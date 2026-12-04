@@ -68,6 +68,15 @@ def _gated(original: Callable) -> Callable:
         kw = {k: v for k, v in kw.items() if k != "cache"}
         if kw.get("mode", "auto") == "auto":
             kw["cache"] = False
+        if kw.get("prescreen") is not None:
+            from ams_gate.prescreen.types import PreScreenInput
+
+            builder = kw.get("prescreen_input")
+            inp = (builder(dirs["parent"], dirs["child"]) if callable(builder) else
+                   PreScreenInput(candidate_text=str(dirs["child"]), parent_text=str(dirs["parent"])))
+            if not isinstance(inp, PreScreenInput):
+                raise TypeError("prescreen_input(parent, child) must return a PreScreenInput")
+            kw["prescreen_input"] = inp
         v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), **kw, **extra)
         label = f"{task_id} {sel.mode}{sel.k} {sel.chosen_label}"
         verdicts.append((label, v))

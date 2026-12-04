@@ -447,6 +447,22 @@ def selftest_report() -> list[dict[str, Any]]:
     for name in names:
         doc = json.loads((golden / name).read_text(encoding="utf-8"))
         row: dict[str, Any] = {"name": name[:-5], "expect": doc["expect"]}
+        if doc.get("kind") == "prescreen_lint":
+            from ams_gate.prescreen import PreScreenInput, lint
+
+            sel = tuple(EvalRecord.from_dict(r) for r in doc.get("selection", ()))
+            inp = PreScreenInput(candidate_text=doc["candidate_text"], parent_text=doc["parent_text"],
+                                 diff=doc.get("diff"), task_brief=doc.get("task_brief"), kind=doc.get("input_kind"),
+                                 case_targets=(tuple(doc["case_targets"]) if doc.get("case_targets") is not None
+                                               else None), selection=sel)
+            res = lint(inp)
+            bad = sorted(k for k, want in doc.get("expect_fields", {}).items() if getattr(res, k) != want)
+            row.update(verdict=res.action, ok=res.action in doc["expect"] and not bad,
+                       summary=f"stage {res.stage}, reason {res.reason}, status {res.status}")
+            if bad:
+                row["field_mismatch"] = bad
+            rows.append(row)
+            continue
         try:
             v = gate(records=[EvalRecord.from_dict(r) for r in doc["records"]], parent=doc["parent"],
                      child=doc["child"], **doc["config"])

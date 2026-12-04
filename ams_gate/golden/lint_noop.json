@@ -1,0 +1,8 @@
+{
+  "kind": "prescreen_lint",
+  "candidate_text": "Follow the instructions carefully.\n",
+  "parent_text": "follow the   instructions carefully.",
+  "case_targets": null,
+  "expect": ["DROP"],
+  "expect_fields": {"stage": "lint", "reason": "noop", "status": "ok"}
+}
