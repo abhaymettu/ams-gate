@@ -136,23 +136,63 @@ def _strip_prefix(path: str) -> str:
     return path
 
 
+_HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+# lines that may sit between file sections without carrying file content (git extended headers, svn Index/====)
+_PREAMBLE = re.compile(
+    r"^(?:diff --git |index |old mode |new mode |deleted file mode |new file mode |similarity index |"
+    r"dissimilarity index |rename from |rename to |copy from |copy to |Index: |={10,}\s*$)"
+)
+
+
 def filter_diff(diff: str, patterns: list[str]) -> str | None:
-    """Withhold whole files whose diff headers match a deny glob. Fail closed: None (send nothing) when any hunk
-    sits outside a file section whose path can be read, so a denied file can never pass unrecognised."""
+    """Withhold whole files whose diff headers match a deny glob. Fail closed: None (send nothing) when any line
+    cannot be placed in a file section whose path can be read. Hunk bodies are read by their @@ line counts, so a
+    `--- `/`+++ ` content line inside a hunk is never taken for a new file header."""
     if not diff or not patterns:
         return diff
     lines = diff.splitlines(keepends=True)
-    git_style = any(line.startswith("diff --git ") for line in lines)
-    sections: list[list[str]] = [[]]
-    for index, line in enumerate(lines):
-        if git_style:
-            starts = line.startswith("diff --git ")
-        else:
-            starts = line.startswith("--- ") and index + 1 < len(lines) and lines[index + 1].startswith("+++ ")
-        if starts and sections[-1]:
-            sections.append([line])
-        else:
+    sections: list[list[str]] = []
+    old_left = new_left = 0
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if old_left > 0 or new_left > 0:
+            tag = line[:1]
+            if tag == " " or line in ("\n", "\r\n"):
+                old_left, new_left = old_left - 1, new_left - 1
+            elif tag == "-":
+                old_left -= 1
+            elif tag == "+":
+                new_left -= 1
+            elif not line.startswith("\\ No newline"):
+                return None
+            if old_left < 0 or new_left < 0:
+                return None
             sections[-1].append(line)
+        elif line.startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ "):
+            if not sections or any(ln.startswith("@@") for ln in sections[-1]) or any(
+                ln.startswith(("--- ", "+++ ")) for ln in sections[-1]
+            ):
+                sections.append([])
+            sections[-1].extend((line, lines[i + 1]))
+            i += 1
+        elif (m := _HUNK.match(line)) and sections:
+            old_left = 1 if m.group(1) is None else int(m.group(1))
+            new_left = 1 if m.group(2) is None else int(m.group(2))
+            sections[-1].append(line)
+        elif line.startswith("\\ No newline") and sections:
+            sections[-1].append(line)
+        elif _PREAMBLE.match(line):
+            if line.startswith(("diff --git ", "Index: ")) or not sections or any(
+                ln.startswith("@@") for ln in sections[-1]
+            ):
+                sections.append([])
+            sections[-1].append(line)
+        else:
+            return None
+        i += 1
+    if old_left > 0 or new_left > 0 or not sections:
+        return None
     kept: list[str] = []
     for section in sections:
         headers = [ln for ln in section if ln.startswith(("diff --git ", "--- ", "+++ "))]

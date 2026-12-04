@@ -201,3 +201,37 @@ def test_deny_list_blocks_diffs_whose_files_cannot_be_named(tmp_path, monkeypatc
     ok = "diff --git a/src/app.py b/src/app.py\n--- a/src/app.py\n+++ b/src/app.py\n" + hunk
     req, _t, why = prepare_request(PreScreenInput(candidate_text="", parent_text="", diff=ok), doc, tmp_path)
     assert why is None and canary in json.dumps(req)
+
+
+def test_deny_list_reads_hunks_by_their_counts_and_drops_text_it_cannot_place():
+    """C211, C251: under a deny list, text outside any file section, and `--- `/`+++ ` content lines inside a denied
+    file's hunk, never pass as an undenied file; hunk bodies are read by their @@ line counts."""
+    from ams_gate.prescreen.scrub import filter_diff
+
+    raw = "SECRET_IN_DENIED_FILE = 'raw-whole-file-leak'\nprint('x')\n"
+    assert filter_diff(raw, ["secret.py"]) is None
+    fake_split = ("--- secret.py\n+++ secret.py\n@@ -1,4 +1,4 @@\n context\n--- removed-content\n+++ added-content\n"
+                  " DENIED_TAIL_SECRET = 'leak-me'\n")
+    out = filter_diff(fake_split, ["secret.py"])
+    assert out is None or "leak-me" not in out
+    counted = ("--- secret.py\n+++ secret.py\n@@ -1,3 +1,3 @@\n context\n--- removed-content\n+++ added-content\n"
+               " DENIED_TAIL_SECRET = 'leak-me'\n--- ok.py\n+++ ok.py\n@@ -1 +1 @@\n-a\n+b\n")
+    assert filter_diff(counted, ["secret.py"]) == "--- ok.py\n+++ ok.py\n@@ -1 +1 @@\n-a\n+b\n"
+    trailing = "--- ok.py\n+++ ok.py\n@@ -1 +1 @@\n-a\n+b\nSTRAY_TEXT\n"
+    assert filter_diff(trailing, ["secret.py"]) is None
+    git = ("diff --git a/ok.py b/ok.py\nindex 1..2 100644\n--- a/ok.py\n+++ b/ok.py\n@@ -1,2 +1,2 @@\n-a\n+b\n c\n"
+           "\\ No newline at end of file\n")
+    assert filter_diff(git, ["secret.py"]) == git
+
+
+def test_single_component_paths_outside_the_repo_become_placeholders():
+    """C211: an absolute path outside the repo becomes <path> even with one component; URLs are left alone."""
+    from pathlib import Path
+
+    from ams_gate.prescreen.jev import _normalize_repo_paths
+
+    root = Path("/workspace/repo")
+    assert _normalize_repo_paths("see /tmp for details", root) == "see <path> for details"
+    assert _normalize_repo_paths("(/secrets)", root) == "(<path>)"
+    assert _normalize_repo_paths("/workspace/repo/a.py /tmp/x", root) == "a.py <path>"
+    assert _normalize_repo_paths("http://x.com/a and 3/4 and a/b", root) == "http://x.com/a and 3/4 and a/b"
