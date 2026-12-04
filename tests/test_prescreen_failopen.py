@@ -87,3 +87,21 @@ def test_unwritable_lock_dir_passes_error_io(tmp_path) -> None:
         assert (r.action, r.status) == ("PASS", "error:io")
     finally:
         locked.chmod(0o700)
+
+
+def test_no_input_never_judges_labels(tmp_path, monkeypatch):
+    """Fail-open (I13): without host text the screen is not called; labels that differ only in case never drop."""
+    from ams_gate import gate
+
+    monkeypatch.chdir(tmp_path)
+    calls = []
+
+    def ev(candidate, case, seed):
+        calls.append(candidate)
+        return float((hash((candidate, case, seed)) % 2) == 0)
+
+    v = gate(ev, parent="Prompt A", child="prompt a", cases=[str(i) for i in range(10)], seeds=range(10),
+             outcome="binary", prescreen="lint", prescreen_mode="enforce", state_dir=None)
+    assert v.verdict != "SCREENED"
+    assert v.prescreen["status"] == "unavailable:no_input" and v.prescreen["action"] == "PASS"
+    assert calls

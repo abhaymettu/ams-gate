@@ -26,17 +26,23 @@ def resolve_screen(prescreen: Screen | str | None, *, mode: str, state_dir: str 
 
 
 def input_or_default(inp: PreScreenInput | None, *, parent: str, child: str,
-                     selection: Sequence[EvalRecord] = ()) -> PreScreenInput:
-    """A host that does not supply text gets the candidate labels as text; real adapters pass the real text."""
-    if inp is not None:
-        if not isinstance(inp, PreScreenInput):
-            raise ValueError(f"prescreen_input must be a PreScreenInput, got {type(inp).__name__}")
-        return inp
-    return PreScreenInput(candidate_text=str(child), parent_text=str(parent), selection=tuple(selection))
+                     selection: Sequence[EvalRecord] = ()) -> PreScreenInput | None:
+    """The host's text, or None when it gave none. Candidate labels are never judged as text: a label pair such as
+    "Prompt A" and "prompt a" would read as a noop. `parent`, `child` and `selection` are kept for the call sites."""
+    if inp is None:
+        return None
+    if not isinstance(inp, PreScreenInput):
+        raise TypeError(f"prescreen_input must be a PreScreenInput, got {type(inp).__name__}")
+    return inp
 
 
-def run_prescreen(screen: Screen, inp: PreScreenInput, *, mode: str) -> PreScreenResult:
-    """One fail-open screen call stamped with the run's enforcement mode."""
+def run_prescreen(screen: Screen, inp: PreScreenInput | None, *, mode: str) -> PreScreenResult:
+    """One fail-open screen call stamped with the run's enforcement mode. No input: the screen is not called and the
+    result is PASS `unavailable:no_input` (I13), so the gate runs exactly as v0.2.0."""
+    if inp is None:
+        return PreScreenResult(action="PASS", stage="none", reason=None, scores={}, max_score=None, model_id=None,
+                               lock_sha=None, latency_ms=None, status="unavailable:no_input",
+                               enforced=mode == "enforce")
     return replace(run_screen(screen, inp), enforced=mode == "enforce")
 
 
