@@ -13,6 +13,7 @@ from ams_gate.prescreen.jev import audit_selected
 from ams_gate.prescreen.store import request_key
 from bench.ac.evidence import (
     MARGIN_FILE,
+    jev_answered,
     jev_drop,
     joined_rows,
     lint_drop,
@@ -161,8 +162,9 @@ def fit_rival(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
     probs = sigmoid(x @ beta)
     good = np.array([i for i, r in enumerate(dev) if r["heldout_label"] == "good"], dtype=int)
     good_scores = probs[good] if len(good) else np.array([], dtype=float)
-    jev_good_drops = sum(1 for i in good if jev_drop(dev[int(i)]["shadow"], tau))
-    target_frr = jev_good_drops / len(good) if len(good) else 0.0
+    answered = [i for i in good if jev_answered(dev[int(i)]["shadow"])]
+    jev_good_drops = sum(1 for i in answered if jev_drop(dev[int(i)]["shadow"], tau))
+    target_frr = jev_good_drops / len(answered) if answered else 0.0
     target_count = round(target_frr * len(good))
     picked = choose_threshold(good_scores, target_count)
     return {
@@ -204,13 +206,10 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
                                         "drops": int(drops), "n": len(planted)}
     good = [r for r in held if r["source"] == "loop" and r["heldout_label"] == "good"]
     accepts = [r for r in held if r["source"] == "loop" and (r.get("verdict") or {}).get("verdict") == "ACCEPT"]
-    frr = {}
-    for stage in ("stage0a", "stage0b"):
-        if stage == "stage0a":
-            drops = sum(1 for r in good if lint_drop(r["shadow"]))
-        else:
-            drops = sum(1 for r in good if jev_drop(r["shadow"], tau))
-        frr[stage] = _metric_rate(drops, len(good))
+    # Stage 0b's FRR and floor count only the good edits Jev answered: an unanswered one was never screened
+    good_b = [r for r in good if jev_answered(r["shadow"])]
+    frr = {"stage0a": _metric_rate(sum(1 for r in good if lint_drop(r["shadow"])), len(good)),
+           "stage0b": _metric_rate(sum(1 for r in good_b if jev_drop(r["shadow"], tau)), len(good_b))}
     lint_good_drops = sum(1 for r in good if lint_drop(r["shadow"]))
     lint_accept_drops = sum(1 for r in accepts if lint_drop(r["shadow"]))
     claims = {"stage0a": ("noop", "paste_answers"), "stage0b": classes}
@@ -219,22 +218,21 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
         return _all3(*(None if r is None else r >= 0.90
                        for r in (stage_recall[stage][c]["recall"] for c in claims[stage])))
 
-    floor = len(good) >= 29
     checks_by_stage: dict[str, dict[str, bool | None]] = {
         "stage0a": {"recall_claims": recall_claims("stage0a"),
                     "frr_cp_upper_le_0.10": frr["stage0a"]["cp_upper"] <= 0.10,
                     "zero_good_drops": lint_good_drops == 0,
                     "zero_logged_accept_drops": lint_accept_drops == 0,
-                    "n_good_floor": floor},
+                    "n_good_floor": len(good) >= 29},
         "stage0b": {"recall_claims": recall_claims("stage0b"),
                     "frr_cp_upper_le_0.10": frr["stage0b"]["cp_upper"] <= 0.10,
-                    "n_good_floor": floor},
+                    "n_good_floor": len(good_b) >= 29},
     }
 
     def stage_status(checks: dict[str, bool | None]) -> str:
         # The statement: below n_good = 29 the arm reports undetermined (the per-stage checks still show any
         # missed bar). An empty claimed planted class also leaves its stage undetermined.
-        if not floor:
+        if not checks["n_good_floor"]:
             return "undetermined"
         got = _all3(*checks.values())
         return "fail" if got is False else ("pass" if got else "undetermined")
@@ -247,11 +245,12 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
         "frr_cp_upper_le_0.10": (frr["stage0a"]["cp_upper"] <= 0.10 and frr["stage0b"]["cp_upper"] <= 0.10),
         "stage0a_zero_good_drops": lint_good_drops == 0,
         "stage0a_zero_logged_accept_drops": lint_accept_drops == 0,
-        "n_good_floor": floor,
+        "n_good_floor": len(good) >= 29 and len(good_b) >= 29,
     }
     return {"status": status, "status_by_stage": status_by_stage, "checks": checks, "checks_by_stage": checks_by_stage,
             "recall": stage_recall, "frr": frr,
-            "n_good": len(good), "lint_good_drops": int(lint_good_drops),
+            "n_good": len(good), "n_good_jev_answered": len(good_b), "n_good_jev_unanswered": len(good) - len(good_b),
+            "lint_good_drops": int(lint_good_drops),
             "lint_logged_accept_drops": int(lint_accept_drops), "n_logged_accepts": len(accepts)}
 
 
@@ -274,8 +273,9 @@ def _stratified_indices(clusters: dict[str, dict[int, list[int]]], rng: np.rando
 
 def compute_g3(rows: list[dict[str, Any]], tau: float, *, boot: int = BOOT_RESAMPLES) -> dict[str, Any]:
     held = [r for r in rows if r["split"] == "heldout"]
-    good = [r for r in held if r["heldout_label"] == "good"]
-    junk = [r for r in held if r["heldout_label"] == "non-good"]
+    labelled_good = [r for r in held if r["heldout_label"] == "good"]
+    good = [r for r in labelled_good if jev_answered(r["shadow"])]  # unanswered: not a good edit Jev kept
+    junk = [r for r in held if r["heldout_label"] == "non-good"]  # unanswered junk stays: junk Jev missed
     gd = sum(1 for r in good if jev_drop(r["shadow"], tau))
     jd = sum(1 for r in junk if jev_drop(r["shadow"], tau))
     fisher_p = fisher_drop_enriched(gd, len(good), jd, len(junk))
@@ -304,7 +304,8 @@ def compute_g3(rows: list[dict[str, Any]], tau: float, *, boot: int = BOOT_RESAM
     determined = checks["rival_fit_has_dev_good"] and checks["heldout_has_good_and_junk"]
     status = ("pass" if all(checks.values()) else "fail") if determined else "undetermined"
     return {"status": status, "checks": checks,
-            "fisher": {"p": fisher_p, "good_drops": gd, "good_n": len(good), "junk_drops": jd, "junk_n": len(junk)},
+            "fisher": {"p": fisher_p, "good_drops": gd, "good_n": len(good), "junk_drops": jd, "junk_n": len(junk),
+                       "good_jev_unanswered": len(labelled_good) - len(good)},
             "rival": {**model, "jev_junk_recall": jev_recall, "rival_junk_recall": rival_recall,
                       "recall_difference": diff, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)}}
 

@@ -118,6 +118,7 @@ def screen_corpus(log_root: str | Path = LOG_ROOT, *, max_usd: float | None = No
         "cached": sum(1 for row in out if row["cached"]),
         "errors": errors,
         "unavailable": unavailable,
+        "jev_answered": sum(1 for row in out if row["jev_status"] == "ok"),
         "store": "prescreen/store",
     }
 
@@ -127,4 +128,7 @@ def main(args: Any) -> int:
     import json
 
     print(json.dumps(doc, sort_keys=True))
+    if doc["rows"] and not doc["jev_answered"]:
+        print("bench.ac shadow: Jev answered no row; nothing was screened", file=sys.stderr)
+        return 2
     return 0 if doc["complete"] else 2

@@ -49,6 +49,7 @@ def cmd_g2(args: argparse.Namespace, argv: list[str]) -> int:
     tau = float(lock["tau"])
     got = compute_g2(rows, tau)
     metrics: dict[str, dict] = {"n_good": metric(got["n_good"], got["n_good"]),
+                                "n_good_jev_unanswered": metric(got["n_good_jev_unanswered"], got["n_good"]),
                                 "stage0a.logged_accept_drops": metric(got["lint_logged_accept_drops"], got["n_logged_accepts"])}
     for stage in ("stage0a", "stage0b"):
         for cls, r in got["recall"][stage].items():
@@ -74,6 +75,7 @@ def cmd_g3(args: argparse.Namespace, argv: list[str]) -> int:
         "placebo.fisher_p": metric(f["p"], f["good_n"] + f["junk_n"]),
         "placebo.junk_drop_rate": metric(f["junk_drops"] / f["junk_n"] if f["junk_n"] else 0.0, f["junk_n"]),
         "placebo.good_drop_rate": metric(f["good_drops"] / f["good_n"] if f["good_n"] else 0.0, f["good_n"]),
+        "placebo.good_jev_unanswered": metric(f["good_jev_unanswered"], f["good_n"] + f["good_jev_unanswered"]),
         "rival.jev_junk_recall": metric(r["jev_junk_recall"], f["junk_n"]),
         "rival.rival_junk_recall": metric(r["rival_junk_recall"], f["junk_n"]),
         "rival.recall_difference": metric(r["recall_difference"], f["junk_n"]),

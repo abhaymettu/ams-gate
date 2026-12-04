@@ -90,6 +90,12 @@ def jev_drop(shadow: dict[str, Any], tau: float) -> bool:
     return isinstance(score, (int, float)) and not isinstance(score, bool) and float(score) >= float(tau)
 
 
+def jev_answered(shadow: dict[str, Any]) -> bool:
+    """Jev returned a valid answer for this row. A row it never answered was not screened: it cannot count as a good
+    edit Jev kept (FRR, n_good), though it still counts as junk Jev missed (recall)."""
+    return shadow.get("jev_status") == "ok"
+
+
 def lint_drop(shadow: dict[str, Any]) -> bool:
     return shadow.get("lint_action") == "DROP"
 

@@ -8,7 +8,7 @@ from typing import Any
 
 from ams_gate.prescreen.lock import lock_document, lock_sha256
 from ams_gate.prescreen.store import atomic_write_json
-from bench.ac.evidence import ENFORCE_LOCK_FILE, TAU_CANDIDATES, jev_drop, shadow_rows
+from bench.ac.evidence import ENFORCE_LOCK_FILE, TAU_CANDIDATES, jev_answered, jev_drop, shadow_rows
 from bench.ac.loop import LOG_ROOT
 
 RHO = 0.10
@@ -21,10 +21,12 @@ def _loop_rows(rows: list[dict[str, Any]], split: str) -> list[dict[str, Any]]:
 
 
 def _counts(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
-    good = [r for r in rows if r.get("heldout_label") == "good"]
+    labelled = [r for r in rows if r.get("heldout_label") == "good"]
+    good = [r for r in labelled if jev_answered(r)]
     return {
         "n_rows": len(rows),
         "n_good": len(good),
+        "n_good_jev_unanswered": len(labelled) - len(good),
         "jev_dropped": sum(1 for r in rows if jev_drop(r, tau)),
         "jev_good_dropped": sum(1 for r in good if jev_drop(r, tau)),
     }
@@ -37,7 +39,7 @@ def choose_tau(rows: list[dict[str, Any]]) -> tuple[float, dict[str, Any]]:
     drops the statement names no tau, so freezing refuses instead of inventing one.
     """
     dev = _loop_rows(rows, "dev")
-    good = [r for r in dev if r.get("heldout_label") == "good"]
+    good = [r for r in dev if r.get("heldout_label") == "good" and jev_answered(r)]
     if not good:
         return NO_GOOD_TAU, {"rule": "no_confirmed_good_dev_fallback", "n_good": 0}
     for tau in TAU_CANDIDATES:

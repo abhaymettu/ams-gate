@@ -400,3 +400,28 @@ def test_c247_evaluation_statistics_use_the_preregistered_parameters() -> None:
     assert np.random.default_rng(g1.stream_parts(g1.CELLS[2], 5)).random() == np.random.default_rng([401, 2, 5]).random()
     m = common.rate_metric(3, 10)
     assert (m["ci_low"], m["ci_high"]) == common.wilson(3, 10)
+
+
+def test_rows_jev_never_answered_are_not_counted_as_screened_good_edits() -> None:
+    """C203, C224: a good edit whose Jev call failed was not screened, so it is neither in the lock's n_good nor in
+    Stage-0b's FRR; it still counts as junk Jev missed, and the error count is reported."""
+    from bench.ac.freeze import _counts, choose_tau
+    from bench.ac.scoring import compute_g2, compute_g3
+
+    def failed(row: dict) -> dict:
+        row["shadow"].update(jev_status="error:network", max_score=None)
+        return row
+
+    held = [failed(_row("heldout", "good", seed=2, i=i)) for i in range(29)]
+    for cls in ("noop", "restate", "paste_answers", "off_task", "weaken_check"):
+        held += [_row("heldout", "non-good", source=f"planted:{cls}", score=0.97, lint="DROP", i=i) for i in range(3)]
+    got = compute_g2(held, 0.5)
+    assert got["frr"]["stage0b"]["n"] == 0 and got["n_good_jev_unanswered"] == 29
+    assert got["status_by_stage"]["stage0b"] == "undetermined"
+    assert got["status_by_stage"]["stage0a"] == "pass"
+    flat = [{**r, **r["shadow"]} for r in held]
+    assert _counts(flat, 0.5)["n_good"] == 0
+    dev = [failed(_row("dev", "good", i=i)) for i in range(3)] + [_row("dev", "non-good", i=9)]
+    assert choose_tau([{**r, **r["shadow"], "source": "loop"} for r in dev])[1]["n_good"] == 0
+    g3 = compute_g3(dev + held + [_row("heldout", "good", seed=3, i=50)], 0.5, boot=20)
+    assert g3["fisher"]["good_n"] == 1 and g3["fisher"]["good_jev_unanswered"] == 29
