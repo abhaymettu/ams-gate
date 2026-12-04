@@ -425,3 +425,19 @@ def test_rows_jev_never_answered_are_not_counted_as_screened_good_edits() -> Non
     assert choose_tau([{**r, **r["shadow"], "source": "loop"} for r in dev])[1]["n_good"] == 0
     g3 = compute_g3(dev + held + [_row("heldout", "good", seed=3, i=50)], 0.5, boot=20)
     assert g3["fisher"]["good_n"] == 1 and g3["fisher"]["good_jev_unanswered"] == 29
+
+
+def test_a_logged_accept_jev_drops_counts_against_g2() -> None:
+    """C224, C226: a logged ACCEPT that Stage 0b drops counts against G2 as a false drop, even when the held-out
+    labels did not confirm it good."""
+    from bench.ac.scoring import compute_g2
+
+    held = [_row("heldout", "good", seed=2, i=i) for i in range(30)]
+    for cls in ("noop", "restate", "paste_answers", "off_task", "weaken_check"):
+        held += [_row("heldout", "non-good", source=f"planted:{cls}", score=0.97, lint="DROP", i=i) for i in range(3)]
+    base = compute_g2(held, 0.5)["frr"]["stage0b"]
+    accept = _row("heldout", "non-good", score=0.97, seed=3, i=99)
+    accept["verdict"] = {"verdict": "ACCEPT"}
+    got = compute_g2([*held, accept], 0.5)
+    assert got["frr"]["stage0b"]["drop"] == base["drop"] + 1 and got["frr"]["stage0b"]["n"] == base["n"] + 1
+    assert got["jev_logged_accept_drops_not_good"] == 1

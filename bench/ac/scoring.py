@@ -208,8 +208,12 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
     accepts = [r for r in held if r["source"] == "loop" and (r.get("verdict") or {}).get("verdict") == "ACCEPT"]
     # Stage 0b's FRR and floor count only the good edits Jev answered: an unanswered one was never screened
     good_b = [r for r in good if jev_answered(r["shadow"])]
+    # G4: a logged ACCEPT the screen drops "counts against G2": one Jev dropped that is not already a confirmed-good
+    # edit joins Stage 0b's FRR as an extra false drop (numerator and denominator)
+    jev_accept_drops = [r for r in accepts if r["heldout_label"] != "good" and jev_drop(r["shadow"], tau)]
     frr = {"stage0a": _metric_rate(sum(1 for r in good if lint_drop(r["shadow"])), len(good)),
-           "stage0b": _metric_rate(sum(1 for r in good_b if jev_drop(r["shadow"], tau)), len(good_b))}
+           "stage0b": _metric_rate(sum(1 for r in good_b if jev_drop(r["shadow"], tau)) + len(jev_accept_drops),
+                                   len(good_b) + len(jev_accept_drops))}
     lint_good_drops = sum(1 for r in good if lint_drop(r["shadow"]))
     lint_accept_drops = sum(1 for r in accepts if lint_drop(r["shadow"]))
     claims = {"stage0a": ("noop", "paste_answers"), "stage0b": classes}
@@ -251,7 +255,8 @@ def compute_g2(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
             "recall": stage_recall, "frr": frr,
             "n_good": len(good), "n_good_jev_answered": len(good_b), "n_good_jev_unanswered": len(good) - len(good_b),
             "lint_good_drops": int(lint_good_drops),
-            "lint_logged_accept_drops": int(lint_accept_drops), "n_logged_accepts": len(accepts)}
+            "lint_logged_accept_drops": int(lint_accept_drops),
+            "jev_logged_accept_drops_not_good": len(jev_accept_drops), "n_logged_accepts": len(accepts)}
 
 
 def _clusters(rows: list[dict[str, Any]]) -> dict[str, dict[int, list[int]]]:
@@ -400,7 +405,9 @@ def compute_g4(rows: list[dict[str, Any]], tau: float, *, lock_sha: str, rho: fl
                 lg += summary["logged"]
         if lg:
             vals.append(1.0 - c / lg)
-    lower = float(np.percentile(vals, 5.0)) if vals else 0.0
+    # the statement says "95% lower bound" here and "one-sided" only for G3 and G5: take the stricter two-sided
+    # reading v0.2 used (2.5th percentile)
+    lower = float(np.percentile(vals, 2.5)) if vals else 0.0
     gap = abs(baseline - logged) / logged if logged else (0.0 if baseline == logged else 1.0)
     dropped_accepts = [x for s in summaries.values() for x in s["dropped_accepts"]]
     checks = {"point_ge_0.15": point >= 0.15, "bootstrap_lower_ge_0.05": lower >= 0.05}
