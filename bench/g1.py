@@ -396,6 +396,8 @@ def cache_l13_combo(cell: str, screen_name: str, target: int, me: dict[str, Any]
                     entries.append((stream_index, ss, world, parent, score))
                 panel = [(parent, score) for _i, _ss, _w, parent, score in entries]
                 for stream_index, ss, world, parent, _score in entries:
+                    if stats["gated"] >= target:
+                        break
                     run_l_stream(cell, stream_index, screen_name, root, me[cell], stats, wrap,
                                  world=world, parent=parent, ss=ss, panel=panel)
                 group += 1
