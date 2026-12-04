@@ -26,7 +26,7 @@ ARMS_V01 = ("N0", "K1", "S1", "CF1", "R1", "R2", "H1")
 SIM_ARMS_V02 = ("N0v2", "K1v2", "S1v2", "G2", "H1v2")  # rerun on the exit tree: code_tree must match (J1)
 LIVE_ARMS_V02 = ("CF2", "R2v2")  # replayed from their logs: 0 changed, 0 undetermined (J2)
 ARMS_V02 = (*SIM_ARMS_V02, *LIVE_ARMS_V02)
-ARMS_V03 = ("G8",)
+ARMS_V03 = ("AC", "S0G1", "G8")
 ARMS = (*ARMS_V01, *ARMS_V02, *ARMS_V03)
 
 
