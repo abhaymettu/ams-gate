@@ -1,7 +1,7 @@
 """`ams-gate <command>`: dispatch only. Owner: lead. Each command lives in its packet's module as `cli_<name>(argv) -> int`.
 
 Exit codes for `run`: 0 ACCEPT, 10 REJECT, 11 NOISE, 12 UNDISCRIMINATED, 13 FUTILE, 14 KEEP_SAMPLING, 15 ERROR, 16 SCREENED,
-2 usage error.
+2 usage error. Stage-0b egress is opt-in per invocation with `run --allow-egress typesafe`.
 """
 
 from __future__ import annotations

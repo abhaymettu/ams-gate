@@ -42,6 +42,8 @@ class PreScreenResult:
     trace_truncated: bool = False
     audited: bool = False
     enforced: bool = False
+    cached: bool = False
+    egress: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

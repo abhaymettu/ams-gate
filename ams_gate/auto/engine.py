@@ -726,6 +726,24 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
             st = State("SCREENED", 0, int(horizon or 0), verdict=v)
             return (st, None) if return_state else v
 
+    prescreen_state_dir = state_dir or cache_root or ".ams-gate"
+    audit_recorded = False
+
+    def record_audit_outcome(status: str) -> None:
+        """Park an audited drop's Stage-1 outcome for the next stream rotation (I14)."""
+        nonlocal audit_recorded
+        if audit_recorded or ps_result is None or not getattr(ps_result, "audited", False):
+            return
+        if status not in ("ACCEPT", "REJECT", "NOISE", "FUTILE"):
+            return
+        try:
+            from ams_gate.prescreen.killswitch import record_outcome
+
+            record_outcome(prescreen_state_dir, status == "ACCEPT")
+            audit_recorded = True
+        except OSError:
+            pass
+
     # declared type (4.1), in priority order: the eval's own form (bool, or {"type": ...}), an adapter or user
     # declaration (outcome=, bounds=), outcome in <state_dir>/config.json, else undeclared numeric scores: unbounded
     if outcome is not None:
@@ -935,8 +953,16 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
                 stream.store(jmap[(row.case, row.seed)], p)
             new = [EvalRecord(parent, row.case, row.seed, "confirm", p),
                    EvalRecord(child, row.case, row.seed, "confirm", c)]
+        record_audit_outcome(st.status)
         if stream is not None and st.status == "ACCEPT" and rotate:
+            try:
+                from ams_gate.prescreen.killswitch import on_rotation
+
+                on_rotation(prescreen_state_dir)
+            except OSError:
+                pass
             stream.rotate()  # later siblings never condition on an accepting gate over the same rows (6)
+    record_audit_outcome(st.status)
     g.cache_used = use_cache
     # inside the section 6 contract: no cache, or the cache in a hooked loop with bit-only feedback and rotation
     g.in_contract = (not use_cache) or (hooked and rotate)

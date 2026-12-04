@@ -319,6 +319,13 @@ def gate(
     if ps_result is not None:
         from ams_gate.prescreen.plumbing import with_prescreen
 
+        if getattr(ps_result, "audited", False) and v.verdict in ("ACCEPT", "REJECT", "NOISE", "FUTILE"):
+            try:
+                from ams_gate.prescreen.killswitch import record_outcome
+
+                record_outcome(".ams-gate", v.verdict == "ACCEPT")
+            except OSError:
+                pass
         return with_prescreen(v, ps_result)
     return v
 
@@ -384,6 +391,8 @@ def cli_run(argv: list[str]) -> int:
     ap.add_argument("--bounds", help="LO,HI score bounds (required for --mode betting)")
     ap.add_argument("--prescreen", default="none", choices=("none", "lint", "jev"), help="Stage-0 screen")
     ap.add_argument("--prescreen-mode", default="shadow", choices=("shadow", "enforce"), help="screen enforcement")
+    ap.add_argument("--allow-egress", choices=("typesafe",), help="per-invocation Stage-0b egress acknowledgement")
+    ap.add_argument("--no-traces", action="store_true", help="omit selection traces from a Stage-0b request")
     ap.add_argument("--candidate-text", help="file with the child candidate text")
     ap.add_argument("--parent-text", help="file with the parent candidate text")
     ap.add_argument("--diff", help="file with the child-parent diff")
@@ -412,7 +421,8 @@ def cli_run(argv: list[str]) -> int:
             inp = PreScreenInput(candidate_text=read_text(args.candidate_text) or "",
                                  parent_text=read_text(args.parent_text) or "", diff=read_text(args.diff),
                                  task_brief=read_text(args.task_brief), kind=args.kind, case_targets=targets)
-            screen = make_screen(args.prescreen, mode=args.prescreen_mode, state_dir=args.state_dir)
+            screen = make_screen(args.prescreen, mode=args.prescreen_mode, state_dir=args.state_dir,
+                                 allow_egress=args.allow_egress, no_traces=args.no_traces)
             ps_kw = {"prescreen": screen, "prescreen_input": inp, "prescreen_mode": args.prescreen_mode}
         except (OSError, ValueError) as e:
             print(f"error: {e}", file=sys.stderr)

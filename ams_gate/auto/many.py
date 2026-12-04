@@ -167,6 +167,12 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
     if winner is not None and gates[winner].cache_used:
         from ams_gate.auto.engine import rotate_parent_stream
 
+        try:
+            from ams_gate.prescreen.killswitch import on_rotation
+
+            on_rotation(state_dir or ".ams-gate")
+        except OSError:
+            pass
         rotate_parent_stream(evaluate, parent=kw.get("parent_id", parent), cases=cases, root=state_dir or ".ams-gate",
                              eval_id=kw["eval_id"])
     if state_dir:
