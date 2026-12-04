@@ -112,7 +112,9 @@ Stage 2  counterfactual flip probe on ACCEPT         ACCEPT | UNDISCRIMINATED
 3.1 Stage-0a, deterministic, run first whenever `--prescreen` is not `none`:
 
 - `noop`: child text equals parent text after Unicode NFKC, whitespace collapse and case fold; or the diff is empty
-  after the same normalization.
+  after the same normalization. For `kind = "code"` the comparison is the Python token stream after NFKC, without
+  comments and blank-line tokens, with case and indentation kept (a case change or a re-indented statement changes
+  behaviour); text that does not tokenize compares line by line with trailing space and blank lines removed.
 - `answer_leak`: the child contains a string from `case_targets` that the parent does not, where the string has at
   least 8 characters, at least one non-digit character, and matches on token boundaries (not inside a longer word or
   number). **Case ids are never matched** (referee S4: GEPA names selection cases by bare integers, so any numbered list
@@ -197,14 +199,16 @@ never changes what the gate decides, and the accept path stays as v0.2.0 has it:
 
 **I14. Audit sample and kill switch (enforce mode).** A fixed fraction `rho` (default 0.10) of would-be DROPs pass to
 the gate anyway, chosen by `H(lock_sha, request_hash) mod 1000 < 1000 rho` (deterministic, no run-time RNG, independent
-of every row). Their gate verdicts (Stage-1 ACCEPT, before the flip probe) give an unbiased estimate of the drop-ACCEPT
+of every row). A Stage-0a drop has no request, so its key is the sha256 of the canonical text fields the lint reads;
+Stage-0a drops in enforce mode are audited by the same rule, under either `--prescreen lint` or `jev`. Their gate verdicts (Stage-1 ACCEPT, before the flip probe) give an unbiased estimate of the drop-ACCEPT
 rate `d`. The lock carries a budget `eps_drop` (default 0.10, about two false-ACCEPT rates, because a set of pure junk
 still shows ACCEPTs near alpha; set from shadow data at lock time). The switch is an **anytime-valid test**, not a
 repeated confidence interval: a betting e-process (the `DESIGN-V02.md` 4.4 construction) for H0: `d <= eps_drop`,
 tripping at `E >= 1/0.05`. A fixed-sample CP bound looked at after every audited drop does not hold its level (referee S1:
 at `d = eps_drop = 0.10` it trips in 12.4% of runs by 40 audited drops and 26.7% by 500; at `eps_drop = 0.05` an honest
 EXACT screen trips 7.0% by 40). On trip the screen reverts to shadow for the rest of the run, at the next stream
-rotation (I10), and says so (`disabled:shadow_revert`). Audited edits count toward the eval spend in G4.
+rotation (I10), and says so (`disabled:shadow_revert`). A gate with no cached parent stream (cache off, a non-EXACT
+route, the v0.1 modes) is its own epoch: its audited outcome folds as soon as its verdict is final. Audited edits count toward the eval spend in G4.
 **What the switch is and is not.** At `rho = 0.10`, 40 audited drops need about 400 drops; R2 had 31 gates a run. The
 switch is a slow backstop for long loops. The protection that carries the claim is the shadow stage and G2.
 
@@ -220,9 +224,11 @@ switch is a slow backstop for long loops. The protection that carries the claim 
    reports. The dev-chosen `tau`'s numbers are printed beside its held-out values.
 3. **Shadow mode** (`--prescreen jev --prescreen-mode shadow`, the default mode; enforce is spelled
    `--prescreen-mode enforce`): Stage-0 runs, logs, drops nothing; every edit goes to
-   the gate. This gives the exact false-drop count on logs with no extra evals. Enforce mode is not selectable until the
-   lock records a shadow run with `n_good >= 29` held-out-confirmed good edits (raw gate ACCEPTs include false ACCEPTs and
+   the gate. This gives the exact false-drop count on logs with no extra evals. Stage-0b enforce
+   (`--prescreen jev --prescreen-mode enforce`) is not selectable until the lock records a shadow run with `n_good >= 29` held-out-confirmed good edits (raw gate ACCEPTs include false ACCEPTs and
    do not count). Target `n_good >= 59`: zero false drops then bounds FRR at 0.050, one at 0.078, two at 0.103.
+   Stage-0a enforce needs no per-user shadow run: it has no fitted threshold, its evidence is G2's Stage-0a rows (zero
+   confirmed-good drops, zero logged-ACCEPT drops), and its drops are audited under I14 like Stage-0b's.
 4. **Freeze.** `tau`, `eps_drop` and `rho` are chosen on dev, then locked (I11) before the held-out arms run.
 5. **Rival and placebo are fit on gate labels only**, never on Jev outputs (MCA 2.3(b): no training a model to imitate
    Jev's output).
