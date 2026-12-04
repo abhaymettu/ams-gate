@@ -4,20 +4,31 @@
     .venv/bin/python -m bench.g8 --smoke 20      # 20 runs per cell, to a temp dir
 
 A rotation occurs exactly where an audited outcome is Stage-1 ACCEPT (x = 1). Pending outcomes fold only there. The
-simulation counts a trip at the number of audited drops seen when the fold crosses E >= 20.
+simulation counts a trip at the number of audited drops seen when the fold crosses E >= 20. Every step goes through
+the production record_outcome and on_rotation on a scratch state directory, so S3 checks the shipped code.
 """
 
 from __future__ import annotations
 
 import argparse
 import shlex
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 
-from ams_gate.prescreen.killswitch import RHO_BETS, TRIP_E, fold, initial_state
+from ams_gate.prescreen.killswitch import (
+    RHO_BETS,
+    TRIP_E,
+    initial_state,
+    is_tripped,
+    load_state,
+    on_rotation,
+    record_outcome,
+    save_state,
+)
 from bench import common
 
 SEED = 408
@@ -35,28 +46,32 @@ COMMAND = ".venv/bin/python -m bench.g8"
 
 
 def one_run(d: float, run: int, cell: int, t: int = T) -> dict:
+    """One run through the production kill switch: record_outcome parks each audited outcome on disk, on_rotation
+    folds at a Stage-1 ACCEPT. S3 reads the stored state after every park: e-value, n and the trip bit must not move
+    between rotations."""
     rng = np.random.default_rng([SEED, cell, run])
     xs = (rng.random(t) < d).astype(int)
-    state = initial_state(0.10)
-    pending: list[int] = []
-    trip_at = None
-    rotations = 0
-    midrotation_clean = True
-    for i, x in enumerate(xs, 1):
-        before = (int(state["n"]), float(state["e_value"]), bool(state["tripped"]))
-        pending.append(int(x))
-        if (int(state["n"]), float(state["e_value"]), bool(state["tripped"])) != before:
-            midrotation_clean = False
-        if int(x) == 1:
-            fold(state, pending)
-            pending = []
-            rotations += 1
-            state["rotations"] = rotations
-            if state["tripped"] and trip_at is None:
-                trip_at = i
-                break
-    return {"trip_at": trip_at, "rotations": rotations, "folded": int(state["n"]),
-            "e_value": float(state["e_value"]), "s3": midrotation_clean}
+    root = tempfile.mkdtemp(prefix="g8-")
+    try:
+        save_state(root, initial_state(0.10))
+        trip_at = None
+        midrotation_clean = True
+        state = load_state(root)
+        for i, x in enumerate(xs, 1):
+            before = (int(state["n"]), float(state["e_value"]), bool(state["tripped"]))
+            record_outcome(root, bool(x))
+            state = load_state(root)
+            if (int(state["n"]), float(state["e_value"]), bool(state["tripped"])) != before or is_tripped(root) != before[2]:
+                midrotation_clean = False
+            if int(x) == 1:
+                state = on_rotation(root)
+                if state["tripped"] and trip_at is None:
+                    trip_at = i
+                    break
+        return {"trip_at": trip_at, "rotations": int(state["rotations"]), "folded": int(state["n"]),
+                "e_value": float(state["e_value"]), "s3": midrotation_clean}
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def run(runs: int = RUNS, t: int = T) -> dict:

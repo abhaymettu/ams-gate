@@ -33,3 +33,16 @@ def test_g8_committed_results_meet_preregistered_bars() -> None:
     assert doc["metrics"]["bad.trip_within_100"]["value"] >= 0.80
     assert doc["metrics"]["honest.trip_by_500"]["value"] <= 0.05
     assert doc["metrics"]["s3.no_state_change_between_rotations"]["value"] == 1.0
+
+
+def test_g8_s3_fails_when_record_outcome_folds_between_rotations(monkeypatch) -> None:
+    """C230: S3 is not vacuous: a kill switch that folds each outcome as it is recorded fails it."""
+    from ams_gate.prescreen import killswitch
+
+    def eager(state_dir, accepted):
+        killswitch_record(state_dir, accepted)
+        killswitch.on_rotation(state_dir)
+
+    killswitch_record = killswitch.record_outcome
+    monkeypatch.setattr(g8, "record_outcome", eager)
+    assert g8.one_run(g8.BAD_D, 3, g8.CELLS["bad"])["s3"] is False
