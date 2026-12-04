@@ -17,19 +17,25 @@ _CREDENTIALED_URI = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]{1,30}://)([^\s/@:]+):
 _BASE64_SECRET = r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)"
 _AUTH = re.compile(
     rf"\b(?:authorization\s*:\s*)?(?:basic\s+(?=[A-Za-z0-9+/=]{{8,}}){_BASE64_SECRET}(?![A-Za-z0-9+/=])|"
-    r"bearer\s+[A-Za-z0-9._~+/=-]{8,})",
+    r"bearer\s+[A-Za-z0-9._~+/=-]{8,}|authorization\s*:\s*(?:token|apikey|key)\s+[A-Za-z0-9._~+/=-]{8,})",
     re.IGNORECASE,
 )
 _JWT = re.compile(r"\b[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
-_SECRET_NAME = r"(?:[A-Za-z0-9_.-]*[._-])?(?:token|secret|password|passwd|auth|credential|key)(?![A-Za-z0-9_.-])"
+# A name is secret-like when one of its parts (split at . _ - and at camelCase humps) is a secret word, or it runs
+# such words together (apikey). "monkey" and "author" are not: the word must start and end at a part boundary.
+_SECRET_WORDS = "token|secret|password|passwd|pwd|auth|credentials?|key|apikey|accesskey|privatekey|secretkey"
+_SECRET_CAPS = "Token|Secret|Password|Passwd|Pwd|Auth|Credentials?|Key"
+_SECRET_NAME = (
+    r"[A-Za-z0-9_.-]*?"
+    rf"(?:(?:(?<![A-Za-z0-9])|(?<=[._-]))(?i:{_SECRET_WORDS})|(?<=[a-z0-9])(?:{_SECRET_CAPS}))"
+    r"(?=[A-Z0-9._-]|(?![A-Za-z0-9]))[A-Za-z0-9_.-]*"
+)
 _ASSIGNMENT = re.compile(
     rf"(?<![A-Za-z0-9._-]){_SECRET_NAME}"
-    r"\s*[:=]\s*(?:\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^\s#]{4,})",
-    re.IGNORECASE,
+    r"\s*[:=]\s*(?:\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^\s#]{4,})"
 )
 _JSON_FIELD = re.compile(
-    rf"(([\"']){_SECRET_NAME}\2\s*:\s*)(\"[^\"\r\n]{4,}\"|'[^'\r\n]{4,}'|[^,\s}}\]]{{4,}})",
-    re.IGNORECASE,
+    rf"(([\"']){_SECRET_NAME}\2\s*:\s*)(\"[^\"\r\n]{{4,}}\"|'[^'\r\n]{{4,}}'|[^,\s}}\]]{{4,}})"
 )
 _PREFIXES = (
     "sk-",
@@ -44,13 +50,16 @@ _PREFIXES = (
     "AIza",
     "xoxb-",
     "xoxp-",
+    "xoxa-",
+    "xoxr-",
+    "xoxs-",
     "hf_",
     "npm_",
     "pypi-",
 )
 _PREFIX_RE = re.compile(
     r"\b(?:sk-[A-Za-z0-9_-]{8,}|gh[opusra]_[A-Za-z0-9_]{8,}|github_pat_[A-Za-z0-9_]{8,}|"
-    r"A[KS]IA[0-9A-Z]{8,}|AIza[A-Za-z0-9_-]{8,}|xox[bp]-[A-Za-z0-9-]{8,}|hf_[A-Za-z0-9]{8,}|"
+    r"A[KS]IA[0-9A-Z]{8,}|AIza[A-Za-z0-9_-]{8,}|xox[bpars]-[A-Za-z0-9-]{8,}|hf_[A-Za-z0-9]{8,}|"
     r"npm_[A-Za-z0-9]{8,}|pypi-[A-Za-z0-9_-]{8,})\b"
 )
 _HOME_PATH = re.compile(r"~/[^\s'\")]+|/(?:home|Users)/[^\s/'\")]+(?:/[^\s/'\")]+)*")

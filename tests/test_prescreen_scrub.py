@@ -148,3 +148,20 @@ def test_deny_list_blocks_unverifiable_candidate_or_parent_and_allows_diff_only(
     assert "diff" in request["state"]
     assert "candidate" not in request["state"]
     assert "parent" not in request["state"]
+
+
+def test_camel_case_and_unseparated_secret_names_are_redacted_and_ordinary_names_are_not():
+    """C212: key-like names in camelCase or run together (apiKey, accessToken, apikey) are secrets as much as
+    snake_case ones; names that merely contain the letters (monkey, author) are not."""
+    canary = "Zq9vT4mK2xLp8RwY"
+    leaking = (
+        f'apiKey = "{canary}"', f'{{"apiKey": "{canary}"}}', f'{{"accessToken": "{canary}"}}',
+        f'{{"clientSecret": "{canary}"}}', f"apikey={canary}", f"client(authToken='{canary}')",
+        f"X-API-Key: {canary}", f"Authorization: Token {canary}", f"xoxa-2-{canary}", f"dbPassword: {canary}",
+    )
+    for text in leaking:
+        scrubbed, hits = scrub_text(text)
+        assert hits and canary not in scrubbed, text
+    for clean in ("monkey = banana_split", "author = 'Ada Lovelace'", "for key, value in d.items():",
+                  "keyboard_layout = 'dvorak'"):
+        assert not has_hit(clean), clean
