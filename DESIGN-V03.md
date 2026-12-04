@@ -252,7 +252,9 @@ switch is a slow backstop for long loops. The protection that carries the claim 
   made repo-relative; absolute paths outside it become `<path>`. `.ams-gate/prescreen.deny` globs withhold whole files
   from the diff; they do not clean secrets inside text, which is the scrubber's job. With a deny list, fail closed:
   only a diff is sent, never parent or candidate whole-file text, and a diff with any hunk whose file cannot be named
-  (git-quoted path, no header, empty names) sends nothing (PASS, reason `deny_unverifiable`).
+  (git-quoted path, no header, empty names) sends nothing (PASS, reason `deny_unverifiable`). Hunk bodies are read by
+  their `@@` line counts, so a `--- ` or `+++ ` content line is never a file header, and any line that sits outside a
+  named file's headers and counted hunks (raw text, a short hunk, stray trailing text) counts as unnameable.
 - The scrubber runs first. Patterns: key-like assignments and JSON fields whose name has a part (split at `.`, `_`,
   `-` and camelCase humps) that is token, secret, password, passwd, pwd, auth, credential(s) or key, or runs such words
   together (apikey, accesskey); `Authorization: Token|Key` headers; prefixes
