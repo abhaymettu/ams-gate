@@ -60,7 +60,7 @@ def test_cache_cell_screens_reach_gate_through_prescreen_counting_wrapper() -> N
 
 def test_g1_result_writer_hashes_the_v03_statement(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(common, "RESULTS", tmp_path)
-    path = common.write_result("G1", config={}, seeds=[g1.SEED], n=1,
+    path = common.write_result("S0G1", config={}, seeds=[g1.SEED], n=1,
                                metrics={"m": common.metric(0.0, n=1)}, pass_bar="bar", passed=True,
                                statement=common.STATEMENT_V03, allow_dirty=True)
     doc = json.loads(Path(path).read_text(encoding="utf-8"))

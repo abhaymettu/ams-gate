@@ -1,6 +1,6 @@
 """G1 (bench/STATEMENT-V03.md): invariant I10 null calibration with Stage-0 screens, seed 401.
 
-    heavy-slot run -- .venv/bin/python -m bench.g1         # 10,000 gated per (cell, screen); results/G1.json
+    heavy-slot run -- .venv/bin/python -m bench.g1         # 10,000 gated per (cell, screen); results/S0G1.json
     .venv/bin/python -m bench.g1 --smoke 300               # every cell and screen at 300 gated, to a temp dir
 
 Plain cells reuse the N0-v2 batch core after each candidate has passed through the real prescreen plumbing. Cache
@@ -644,7 +644,7 @@ def format_table(rows: list[dict[str, Any]]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m bench.g1", description="G1: screens and invariant I10 null calibration.")
     ap.add_argument("--smoke", type=int, default=None, help="gated candidates per cell and screen, to a temp dir")
-    ap.add_argument("--out", help="directory for G1.json (default results/, or a temp dir with --smoke)")
+    ap.add_argument("--out", help="directory for S0G1.json (default results/, or a temp dir with --smoke)")
     ap.add_argument("--workers", type=int, default=None, help="worker processes (default: HEAVY_CORES, then local cores)")
     argv = list(sys.argv[1:] if argv is None else argv)
     args = ap.parse_args(argv)
@@ -670,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out) if args.out else (Path(tempfile.mkdtemp(prefix="g1-smoke-")) if args.smoke else common.RESULTS)
     saved, common.RESULTS = common.RESULTS, out
     try:
-        path = common.write_result("G1", config=config, seeds=[SEED, n0v2.PLAN_SEED],
+        path = common.write_result("S0G1", config=config, seeds=[SEED, n0v2.PLAN_SEED],
                                    n=sum(int(row["gated"]) for row in r["rows"]), metrics=r["metrics"],
                                    pass_bar=PASS_BAR, passed=passed,
                                    statement=common.ROOT / "bench" / "STATEMENT-V03.md",
