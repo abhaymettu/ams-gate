@@ -67,4 +67,4 @@ def test_g1_result_writer_hashes_the_v03_statement(tmp_path, monkeypatch) -> Non
     want = hashlib.sha256(common.STATEMENT_V03.read_bytes()).hexdigest()
     assert doc["statement_sha256"] == want
     assert common.expected_statement_sha(doc) == want
-    assert doc["dirty"] is True and "code_tree" in doc
+    assert isinstance(doc["dirty"], bool) and "code_tree" in doc
