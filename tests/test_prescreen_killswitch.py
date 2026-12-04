@@ -199,7 +199,7 @@ def _audited_lint_input(sha: str):
 
 
 def test_audited_outcome_reaches_the_switch_the_screen_reads_on_every_entry_point(tmp_path, monkeypatch) -> None:
-    """C200, C245: the outcome of an audited drop is recorded in the screen's own kill-switch state for a v0.1 mode
+    """C200, C245, C249: the outcome of an audited drop is recorded in the screen's own kill-switch state for a v0.1 mode
     with state_dir, a screen object built on another directory (gate and gate_many), and the Gate step API; nothing
     lands in the cwd."""
     from ams_gate import gate

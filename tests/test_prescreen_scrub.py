@@ -168,7 +168,7 @@ def test_camel_case_and_unseparated_secret_names_are_redacted_and_ordinary_names
 
 
 def test_deny_list_blocks_diffs_whose_files_cannot_be_named(tmp_path, monkeypatch):
-    """C212: with a deny list, a hunk whose file cannot be read (git-quoted path, no header, difflib's empty names)
+    """C212, C251: with a deny list, a hunk whose file cannot be read (git-quoted path, no header, difflib's empty names)
     sends nothing; readable headers, svn revision suffixes and ./ prefixes are still filtered by glob."""
     import json
 

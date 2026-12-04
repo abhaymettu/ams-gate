@@ -408,7 +408,7 @@ def test_c247_evaluation_statistics_use_the_preregistered_parameters() -> None:
 
 
 def test_rows_jev_never_answered_are_not_counted_as_screened_good_edits() -> None:
-    """C203, C224: a good edit whose Jev call failed was not screened, so it is neither in the lock's n_good nor in
+    """C203, C224, C250: a good edit whose Jev call failed was not screened, so it is neither in the lock's n_good nor in
     Stage-0b's FRR; it still counts as junk Jev missed, and the error count is reported."""
     from bench.ac.freeze import _counts, choose_tau
     from bench.ac.scoring import compute_g2, compute_g3
