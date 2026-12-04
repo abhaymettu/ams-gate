@@ -728,6 +728,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
 
     prescreen_state_dir = state_dir or cache_root or ".ams-gate"
     audit_recorded = False
+    audit_fold_now = True  # no parent stream: each gate is its own epoch, so an audited outcome folds at once (I14)
 
     def record_audit_outcome(status: str) -> None:
         """Park an audited drop's Stage-1 outcome for the next stream rotation (I14)."""
@@ -741,6 +742,10 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
 
             record_outcome(prescreen_state_dir, status == "ACCEPT")
             audit_recorded = True
+            if audit_fold_now:
+                from ams_gate.prescreen.killswitch import on_rotation
+
+                on_rotation(prescreen_state_dir)
         except OSError:
             pass
 
@@ -855,6 +860,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
 
     known: dict[tuple[str, int], float] = {}
     use_cache = stream is not None and rt == "EXACT" and sniff_error is None
+    audit_fold_now = not use_cache  # with a cached stream the outcome waits for its rotation (I10, I14)
     if not use_cache:
         stream = None
     schedule: list[Row] | None = None

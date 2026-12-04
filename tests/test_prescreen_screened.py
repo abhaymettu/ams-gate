@@ -326,3 +326,27 @@ def test_harness2_without_an_input_builder_screens_nothing_rather_than_path_stri
 
     with pytest.raises(TypeError):
         screen_input_for(lambda p, c: "not an input", parent, child)
+
+
+def test_audited_outcome_folds_at_once_when_no_parent_stream_exists(tmp_path, monkeypatch) -> None:
+    """C178, C198, C200: with the cache off (CLI default) or a v0.1 mode there is no stream to rotate, so each gate is
+    its own epoch and an audited Stage-1 outcome folds into the e-process at once instead of waiting forever."""
+    from ams_gate.prescreen.killswitch import ensure_state, load_state
+    from ams_gate.prescreen.types import PreScreenResult
+
+    def screen(inp):
+        return PreScreenResult(action="PASS", stage="jev", reason=None, scores={}, max_score=None, model_id=None,
+                               lock_sha=None, latency_ms=0.0, status="ok", audited=True)
+
+    d = tmp_path / "auto"
+    ensure_state(d, 0.10)
+    v = gate(evaluate=ev, cases=CASES, outcome="binary", horizon=8, seeds=[3], state_dir=str(d), cache=False,
+             prescreen=screen, prescreen_input=pass_input(), prescreen_mode="enforce")
+    state = load_state(d)
+    assert v.verdict == "ACCEPT" and state["pending"] == [] and state["n"] == 1 and state["rotations"] == 1
+    monkeypatch.chdir(tmp_path)
+    ensure_state(".ams-gate", 0.10)
+    v = gate(evaluate=ev, cases=CASES, mode="sequential", seeds=range(3, 40), prescreen=screen,
+             prescreen_input=pass_input(), prescreen_mode="enforce")
+    state = load_state(".ams-gate")
+    assert v.verdict in ("ACCEPT", "REJECT", "NOISE") and state["pending"] == [] and state["n"] == 1

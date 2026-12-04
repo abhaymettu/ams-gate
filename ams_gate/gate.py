@@ -321,9 +321,11 @@ def gate(
 
         if getattr(ps_result, "audited", False) and v.verdict in ("ACCEPT", "REJECT", "NOISE", "FUTILE"):
             try:
-                from ams_gate.prescreen.killswitch import record_outcome
+                from ams_gate.prescreen.killswitch import on_rotation, record_outcome
 
+                # v0.1 modes keep no parent stream, so each gate is its own epoch and the outcome folds at once (I14)
                 record_outcome(".ams-gate", v.verdict == "ACCEPT")
+                on_rotation(".ams-gate")
             except OSError:
                 pass
         return with_prescreen(v, ps_result)
