@@ -1,8 +1,8 @@
 {
  "arm": "G2",
  "code_tree": {
-  "ams_gate": "0e4a6acb146c11fb2ea6f7025d155b8941859726",
-  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+  "ams_gate": "98640e63d6c8854d88c71f7f91dc79b2fd555c9b",
+  "bench": "01c642f2a5d9aa137e386700052a35f0b69fad58"
  },
  "command": "heavy-slot run -- .venv/bin/python -m bench.g2",
  "config": {
@@ -147,7 +147,7 @@
   "windows": 1000
  },
  "dirty": false,
- "git_commit": "e8212bb049a8a6278fdc59fb4e4c68fcd649a0f1",
+ "git_commit": "2f2f67d71c6e133eca0b373ad8117b96720ed833",
  "logs": null,
  "metrics": {
   "D1.c.raw_mean": {
