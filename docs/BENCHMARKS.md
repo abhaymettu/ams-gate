@@ -1613,6 +1613,11 @@ Any call difference then comes from run-to-run noise (here one shadow run gated 
 the arm reads undetermined when Stage 0 dropped nothing. That rule was added on review, after the run; under the
 statement's bars alone the arm passed. It shows that enforce mode did not hurt held-out gain on these loops, and
 nothing about calls saved.
+The frozen enforce lock now records ship rule `failed` (G2 and G3 failed), so `--prescreen-mode enforce` refuses it.
+`python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs under that failed-ship lock: it
+rebuilds each screened proposal's input from the logs, screens it on the current tree with the run's recorded Jev
+scores, checks that every unit names the lock as frozen, and reproduces every recorded screen decision (a test in
+`make verify`).
 
 ### S0G8: audit and kill switch
 
