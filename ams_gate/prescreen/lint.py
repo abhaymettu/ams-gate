@@ -8,7 +8,7 @@ import unicodedata
 
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 
-LINT_VERSION = "lint-3"
+LINT_VERSION = "lint-4"
 
 
 def _normal(text: str) -> str:
@@ -17,14 +17,13 @@ def _normal(text: str) -> str:
 
 
 def _locals(fn: ast.AST) -> list[str]:
-    """A function's own local names in first-occurrence order: its arguments, then names it binds, without names
-    declared global or nonlocal and without anything bound inside a nested function or class."""
-    declared: set[str] = set()
-    found: list[str] = []
+    """A function's own local names in first-occurrence order: the names it binds, without its parameters (a
+    parameter's name is part of the call contract), without names declared global or nonlocal and without anything
+    bound inside a nested function or class."""
     args = fn.args  # type: ignore[attr-defined]
-    for a in [*args.posonlyargs, *args.args, args.vararg, *args.kwonlyargs, args.kwarg]:
-        if a is not None and a.arg not in found:
-            found.append(a.arg)
+    declared: set[str] = {a.arg for a in [*args.posonlyargs, *args.args, args.vararg, *args.kwonlyargs, args.kwarg]
+                          if a is not None}
+    found: list[str] = []
     stack = list(reversed(fn.body)) if isinstance(fn.body, list) else [fn.body]  # type: ignore[attr-defined]
     while stack:
         node = stack.pop()
@@ -41,7 +40,7 @@ def _locals(fn: ast.AST) -> list[str]:
 
 
 def _canonical(tree: ast.AST) -> str:
-    """The AST with every function's locals renamed to their first-occurrence index, so a consistent rename of
+    """The AST with every function's locals (not its parameters) renamed to their first-occurrence index, so a consistent rename of
     locals compares equal while a rename that captures another name, or any other change, does not."""
 
     def visit(node: ast.AST, env: dict[str, str]) -> None:
@@ -55,7 +54,6 @@ def _canonical(tree: ast.AST) -> str:
             for a in [*node.args.posonlyargs, *node.args.args, node.args.vararg, *node.args.kwonlyargs,
                       node.args.kwarg]:
                 if a is not None:
-                    a.arg = inner.get(a.arg, a.arg)
                     a.annotation = None
             body = node.body if isinstance(node.body, list) else [node.body]
             for child in body:

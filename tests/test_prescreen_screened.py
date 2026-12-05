@@ -68,8 +68,8 @@ def test_cli_exit_16_and_missing_text_exit_2(tmp_path) -> None:
     cases.write_text("c1\nc2\n", encoding="utf-8")
     child = tmp_path / "child.txt"
     parent = tmp_path / "parent.txt"
-    child.write_text("same", encoding="utf-8")
-    parent.write_text("same", encoding="utf-8")
+    child.write_text("unchanged", encoding="utf-8")
+    parent.write_text("unchanged", encoding="utf-8")
     eval_py = tmp_path / "eval.py"
     eval_py.write_text("import sys\nprint(1)\n", encoding="utf-8")
     base = [sys.executable, "-m", "ams_gate.cli", "run", "--eval-cmd", f"{sys.executable} {eval_py} {{candidate}} {{case}} {{seed}}",
@@ -160,7 +160,7 @@ def _cli(tmp_path, *extra):
     cases = tmp_path / "cases.txt"
     cases.write_text("".join(f"c{i}\n" for i in range(12)), encoding="utf-8")
     same = tmp_path / "same.txt"
-    same.write_text("same", encoding="utf-8")
+    same.write_text("unchanged", encoding="utf-8")  # a noop outside the rho audit slice of the lint-4 lock
     eval_py = tmp_path / "eval.py"
     eval_py.write_text("import sys\nprint(1)\n", encoding="utf-8")
     cmd = [sys.executable, "-m", "ams_gate.cli", "run", "--eval-cmd",

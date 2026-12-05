@@ -77,7 +77,7 @@ def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, 
     assert make_screen("none", state_dir=tmp_path) is None
     screen = make_screen("lint", mode="enforce", state_dir=tmp_path)
     assert screen is not None
-    assert LINT_VERSION == "lint-3"
+    assert LINT_VERSION == "lint-4"
     screen(PreScreenInput(candidate_text="child", parent_text="parent"))
     assert calls == []
 
@@ -152,3 +152,16 @@ def test_code_noop_is_ast_equality_up_to_a_consistent_rename_of_locals() -> None
     capture = "def f(x):\n    n = x\n    return n + y\n"
     assert act("def f(x):\n    y = x\n    return y + y\n", capture) == "PASS"
     assert act("#define LIMIT 20\n", "#define LIMIT 10\n") == "PASS"
+
+
+def test_code_parameter_rename_is_not_a_noop() -> None:
+    """C169: a parameter's name is part of the call contract (keyword calls), so renaming one, even consistently and
+    even when the body rebinds it, is a real edit; a consistent rename of a body local stays a noop."""
+
+    def act(c, p):
+        return lint(PreScreenInput(candidate_text=c, parent_text=p, kind="code")).action
+
+    assert act("def score(text):\n    return len(text)\n", "def score(answer):\n    return len(answer)\n") == "PASS"
+    assert act("def f(*, b=1):\n    b = b + 1\n    return b\n", "def f(*, a=1):\n    a = a + 1\n    return a\n") == "PASS"
+    assert act("g = lambda t: t\n", "g = lambda s: s\n") == "PASS"
+    assert act("def f(x):\n    m = x\n    return m\n", "def f(x):\n    n = x\n    return n\n") == "DROP"
