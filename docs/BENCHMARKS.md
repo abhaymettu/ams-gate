@@ -1556,18 +1556,19 @@ Result: **fail**; 3 of 4 sub-checks passed; failed: `rival_recall_difference_pos
 | `placebo.good_drop_rate` | 0 | none | 47 |
 | `placebo.good_jev_unanswered` | 1 | none | 48 |
 | `placebo.junk_drop_rate` | 0.120 | none | 433 |
-| `rival.bootstrap_lower` | -0.909 | none | 433 |
-| `rival.jev_dev_frr` | 0 | none | 81 |
+| `rival.bootstrap_lower` | -0.882 | none | 433 |
+| `rival.jev_dev_frr` | 0 | none | 3 |
 | `rival.jev_junk_recall` | 0.120 | none | 433 |
-| `rival.recall_difference` | -0.880 | none | 433 |
-| `rival.rival_dev_frr` | 0 | none | 81 |
-| `rival.rival_junk_recall` | 1 | none | 433 |
+| `rival.recall_difference` | -0.845 | none | 433 |
+| `rival.rival_dev_frr` | 0 | none | 3 |
+| `rival.rival_junk_recall` | 0.965 | none | 433 |
 
-Planted rows count as held-out non-good. The rival is fitted on held-out labels of every dev proposal.
-The bar compares junk recall only. On the dev runs selection gain alone separates good from junk, so the fitted
-rival's threshold falls to almost zero and it drops nearly every held-out edit, good ones included: its own
-false-drop rate on held-out good edits, outside the bar and measured after the fact, is above the S0G2 bar. Jev
-lost this test, and the rival is no usable stage either.
+Planted rows count as held-out non-good. The rival is fitted on dev-run gate verdicts only: an ACCEPT is good,
+every other dev proposal is junk. Only 3 of the 120 dev proposals were gate ACCEPTs, so the fitted rival's
+threshold falls to almost zero and it drops nearly every edit, good ones included: its own false-drop rate on
+held-out good edits, outside the bar and measured after the fact, is above the S0G2 bar. The bar compares junk
+recall only. Jev lost this test, and the rival is no usable stage either. A first fit on held-out labels was
+replaced on review; it failed the same way.
 
 ### S0G4: eval-call reduction
 

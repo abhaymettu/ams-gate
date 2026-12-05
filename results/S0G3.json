@@ -1,8 +1,8 @@
 {
  "arm": "S0G3",
  "code_tree": {
-  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
-  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+  "ams_gate": "cf322db7fb5abd16ebcfa7fab7cb3b329596c9a3",
+  "bench": "7c82f9c25c528bc8b42374cc8bd1cd2b7b031e01"
  },
  "command": "python -m bench.s0 g3",
  "config": {
@@ -22,28 +22,29 @@
   },
   "rival": {
    "beta": [
-    20.853512359443208,
-    11.649265449072935,
-    -3.482316831412944,
-    -84.77611186134872
+    449.25352370186044,
+    -59.261987250647636,
+    -310.33198376490185,
+    24.42442186001669
    ],
-   "bootstrap_lower": -0.9090909090909091,
+   "bootstrap_lower": -0.8818565400843882,
    "bootstrap_resamples": 10000,
    "dev_n": 120,
-   "dev_n_good": 81,
+   "dev_n_good": 3,
    "jev_dev_frr": 0.0,
    "jev_junk_recall": 0.12009237875288684,
-   "recall_difference": -0.8799076212471132,
+   "label_source": "dev_gate_verdict",
+   "recall_difference": -0.8452655889145497,
    "rival_dev_frr": 0.0,
    "rival_dev_good_drops": 0,
-   "rival_junk_recall": 1.0,
-   "threshold": 1.7180715095771216e-25
+   "rival_junk_recall": 0.9653579676674365,
+   "threshold": 5.174777318064699e-10
   },
   "status": "fail",
   "tau": 0.9
  },
  "dirty": false,
- "git_commit": "6d06a2855e797c6f7589a8478de48c6b1da56be6",
+ "git_commit": "33715d39bd03de83070b7bdb1af4639e8d723c9f",
  "logs": "results/logs/AC",
  "metrics": {
   "placebo.fisher_p": {
@@ -74,12 +75,12 @@
    "ci_high": null,
    "ci_low": null,
    "n": 433,
-   "value": -0.9090909090909091
+   "value": -0.8818565400843882
   },
   "rival.jev_dev_frr": {
    "ci_high": null,
    "ci_low": null,
-   "n": 81,
+   "n": 3,
    "value": 0.0
   },
   "rival.jev_junk_recall": {
@@ -92,19 +93,19 @@
    "ci_high": null,
    "ci_low": null,
    "n": 433,
-   "value": -0.8799076212471132
+   "value": -0.8452655889145497
   },
   "rival.rival_dev_frr": {
    "ci_high": null,
    "ci_low": null,
-   "n": 81,
+   "n": 3,
    "value": 0.0
   },
   "rival.rival_junk_recall": {
    "ci_high": null,
    "ci_low": null,
    "n": 433,
-   "value": 1.0
+   "value": 0.9653579676674365
   }
  },
  "n": 601,
