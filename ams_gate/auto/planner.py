@@ -171,6 +171,7 @@ def _core(route: str, horizon: int, n_seeds: int, alpha: float, alpha_f: float, 
 
 def _sim_power(route: str, n: int, n_s: int, delta: float, alpha: float, min_gain: float, r: float, reps: int,
                seed: int, **law: Any) -> float:
+    # kept from v0.2.0 (Stage 0 off stays byte-identical): futility off here, issue #3
     core = _core(route, n, n_s, alpha, 0.2, min_gain, None, r)
     x = synth(route, n, n_s, delta, reps, np.random.default_rng(seed), r=r, **law)
     return run_batch(core, x).rate(ACCEPT)

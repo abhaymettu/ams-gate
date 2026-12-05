@@ -30,12 +30,9 @@ mutants: venv
 	$(PY) scripts/mutants.py
 
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
+# bench.passall runs each arm with Stage 0 off (results/<arm>.json), then again forced pass-all (G0 record)
 sims:
-	heavy-slot run -- $(PY) -m bench.n0v2
-	heavy-slot run -- $(PY) -m bench.k1v2
-	heavy-slot run -- $(PY) -m bench.s1v2
-	heavy-slot run -- $(PY) -m bench.g2
-	$(PY) -m bench.h1v2
+	heavy-slot run -- $(PY) -m bench.passall
 
 # v0.3 simulation arms, from a clean tree of the exit commit
 sims-v03:

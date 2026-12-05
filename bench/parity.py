@@ -8,6 +8,10 @@ A simulation arm fails when its `code_tree` differs from the tree at HEAD. A liv
 replay record with 0 changed and 0 undetermined verdicts and a replay of its logs on the current code agrees. Human
 summary on stderr, one JSON document on stdout; exit 0 ok, 1 a problem.
 
+G0 (`--prescreen pass-all`): the live replays rerun with a pass-all screen, and the v0.2 simulation arms are checked
+through results/logs/G0/passall.json (bench.passall), which must name the current tree, every arm, 0 changed and 0
+undetermined verdicts.
+
 v0.3: the simulation arms S0G1 and S0G8 fail when their `code_tree` differs from HEAD. The corpus arm AC and the
 evidence arms S0G2 to S0G5 are recomputed from `results/logs/AC/` (recorded units, labels and stored Jev answers, no
 network) on the current code, and fail unless the recomputed metrics and pass state equal the committed file.
@@ -60,6 +64,25 @@ def _pass_all_replays(replays: dict[str, Callable[[dict], dict]]) -> dict[str, C
                 Gate.__init__ = orig  # type: ignore[method-assign]
         return replay
     return {arm: wrap(fn) for arm, fn in replays.items()}
+
+
+def check_passall(record: dict | None, *, current_tree: dict) -> list[str]:
+    """G0 pass-all over the v0.2 simulation arms: the bench.passall record of the current tree, every arm, 0 and 0."""
+    if record is None:
+        return ["results/logs/G0/passall.json missing: run python -m bench.passall (make sims)"]
+    problems = []
+    if record.get("smoke") is not False or record.get("dirty") is not False:
+        problems.append("passall record is a smoke or dirty-tree run")
+    if record.get("code_tree") != dict(current_tree):
+        problems.append(f"passall code_tree {record.get('code_tree')} differs from the current tree: make sims")
+    arms = record.get("arms") or {}
+    for arm in common.SIM_ARMS_V02:
+        r = arms.get(arm)
+        if r is None:
+            problems.append(f"{arm}: no pass-all run recorded")
+        elif r.get("changed") != 0 or r.get("undetermined") != 0 or r.get("verdicts") != r.get("verdicts_off"):
+            problems.append(f"{arm}: pass-all {r}")
+    return problems
 
 
 def recompute_v03(arm: str, doc: dict) -> dict:
@@ -156,7 +179,12 @@ def main(argv: list[str] | None = None) -> int:
         path = common.RESULTS / f"{arm}.json"
         if path.is_file():
             docs3[arm] = json.loads(path.read_text(encoding="utf-8"))
-    if prescreen is None:  # the pass-all run re-checks the v0.2 replays only
+    if prescreen == "pass-all":  # the v0.2 sim arms under pass-all, from their bench.passall record
+        from bench.passall import RECORD
+
+        record = json.loads(RECORD.read_text(encoding="utf-8")) if RECORD.is_file() else None
+        problems["G0-sims"] = check_passall(record, current_tree=parity.code_tree(common.ROOT))
+    if prescreen is None:  # the pass-all run re-checks the v0.2 replays and sim arms only
         problems.update(check_v03(docs3, current_tree=parity.code_tree(common.ROOT),
                                   replay="--no-replay" not in argv))
         if "--require-all" in argv:

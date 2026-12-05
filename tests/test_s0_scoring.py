@@ -11,8 +11,8 @@ import pytest
 from jev_test_support import FixtureTransport, response_for
 from test_ac import FakeProposer
 
-from ams_gate.prescreen.jev import audit_selected, prepare_request
 from ams_gate.prescreen import input_digest
+from ams_gate.prescreen.jev import audit_selected, prepare_request
 from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.store import atomic_write_json, request_key
 from bench import s0

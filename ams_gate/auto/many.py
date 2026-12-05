@@ -170,6 +170,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         out[child], gates[child] = st.verdict, g
     accepted = [c for c in kids if out[c].verdict == "ACCEPT"]
     winner = max(accepted, key=lambda c: out[c].stored_gain or 0.0) if accepted else None
+    # kept from v0.2.0 (Stage 0 off stays byte-identical): only the winner's cache use rotates, issue #4
     if winner is not None and gates[winner].cache_used:
         from ams_gate.auto.engine import rotate_parent_stream
 

@@ -910,7 +910,7 @@ The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows
 
 ## Evidence, v0.3.0 (Stage-0 prescreen)
 
-Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call. The G0 pass-all run reaches the seam only where a replay builds a `Gate`: the R2v2 replay. CF2 and the simulation arms never construct one, so for them G0 rests on the Stage-0-off golden files.
+Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call. The G0 pass-all run covers the R2v2 replay and every v0.2 simulation arm: `bench.passall` reruns each arm with a pass-all screen on every `gate()` call and compares each verdict with the arm's Stage-0-off run (record in `results/logs/G0/passall.json`, checked by `make verify`). The CF2 replay builds no gate, so for CF2 G0 rests on the Stage-0-off golden files.
 
 | arm | tests | result | sub-checks |
 |---|---|---|---|
