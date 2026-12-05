@@ -55,7 +55,7 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
 | S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
 | S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
-| S0G5 | Stage-0 end-to-end held-out gain | 9 | pass | 3 of 3 sub-checks passed | matches |
+| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` | matches |
 | S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ### N0: null calibration
@@ -919,7 +919,7 @@ Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in 
 | S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
 | S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
 | S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
-| S0G5 | end-to-end held-out gain | pass | 3 of 3 sub-checks passed |
+| S0G5 | end-to-end held-out gain | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
 ### AC: agent-code loop, the Stage-0 corpus
@@ -1592,7 +1592,7 @@ selection an enforce run would make.
 
 ### S0G5: end-to-end held-out gain
 
-Result: **pass**; 3 of 3 sub-checks passed. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
+Result: **reported**; 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit`. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -1607,10 +1607,11 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: paired held-out gain lower
 
 The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
 not run.
-Read this pass with care: the screens dropped no edit in the enforce runs, and every enforce run reached its final
-parent on its first gate. The live call reduction comes from one shadow run that gated far more often than the rest,
-not from Stage 0. The arm shows that enforce mode did not hurt held-out gain on these loops; it is no evidence that
-Stage 0 saves calls.
+The screens dropped no edit in the enforce runs, and every enforce run reached its final parent on its first gate.
+Any call difference then comes from run-to-run noise (here one shadow run gated far more often than the rest), so
+the arm reads undetermined when Stage 0 dropped nothing. That rule was added on review, after the run; under the
+statement's bars alone the arm passed. It shows that enforce mode did not hurt held-out gain on these loops, and
+nothing about calls saved.
 
 ### S0G8: audit and kill switch
 
@@ -1645,6 +1646,21 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
   not train on requests; retention beyond that is TypeSafe's policy.
 - The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk
   looks different can see other drop rates.
+- When a diff exists, Jev gets the diff and the parent rather than the whole candidate: the candidate is the parent
+  with the diff applied, so the request and its store key still name the edit. With a deny list only the diff goes,
+  and the key then covers the diff alone.
+- A secret inside the judged text (candidate, parent or diff) counts as a hit that cannot be removed cleanly, since
+  redacting it would change the edit Jev judges: the edit passes with nothing sent. The brief and traces are
+  scrubbed and sent.
+- The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
+  with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
+  nothing. Both err toward withholding or are covered by the scrubber floor above.
+- Kept from v0.2.0 so that Stage 0 off stays byte-identical, and left for a release that drops that promise: a
+  parent scored as `bool` with a child scored as an undeclared number routes EXACT instead of ending ERROR; the
+  parent-score cache names an evaluator by module and name, so an evaluator edited in place needs a new `eval_id`
+  or it reuses old cached parent scores; the planner's power simulation runs without the futility stop, so its
+  planned sizes are conservative; and the zero-config T-route detectable effect adds `min_gain` to the z times SE
+  term.
 
 ## Related work
 

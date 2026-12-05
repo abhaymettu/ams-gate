@@ -145,14 +145,14 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 | S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
 | S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
 | S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
-| S0G5 | end-to-end held-out gain | pass | 3 of 3 sub-checks passed |
+| S0G5 | end-to-end held-out gain | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
 Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
 these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
 good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
-what they would drop, not in enforce. S0G5 passed, but the screens dropped no edit in its enforce runs: its call
-reduction is run-to-run noise, not Stage 0.
+what they would drop, not in enforce. S0G5 is undetermined: the screens dropped no edit in its enforce runs, so its
+call difference is run-to-run noise. That rule was added on review, after the run.
 
 Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).

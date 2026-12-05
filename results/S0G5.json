@@ -1,15 +1,16 @@
 {
  "arm": "S0G5",
  "code_tree": {
-  "ams_gate": "0e4a6acb146c11fb2ea6f7025d155b8941859726",
-  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+  "ams_gate": "98640e63d6c8854d88c71f7f91dc79b2fd555c9b",
+  "bench": "01c642f2a5d9aa137e386700052a35f0b69fad58"
  },
  "command": "python -m bench.s0 g5",
  "config": {
   "checks": {
    "enforce_unlocked": true,
    "live_call_reduction_ge_0.10": true,
-   "paired_lower_ge_minus_margin": true
+   "paired_lower_ge_minus_margin": true,
+   "screen_dropped_an_edit": false
   },
   "enforce_calls": 372,
   "enforce_heldout_gain": 0.56,
@@ -127,10 +128,11 @@
   "shadow_calls": 1212,
   "shadow_heldout_gain": 0.5377777777777778,
   "shadow_selection_gain": 1.0,
-  "status": "pass"
+  "stage0_drops": 0,
+  "status": "undetermined: the screen dropped no edit in the enforce runs"
  },
  "dirty": false,
- "git_commit": "e8212bb049a8a6278fdc59fb4e4c68fcd649a0f1",
+ "git_commit": "43a19e34a1d157acdc92052f4559519f3789626e",
  "logs": "results/logs/AC",
  "metrics": {
   "enforce_heldout_gain": {
@@ -184,7 +186,7 @@
  },
  "n": 9,
  "pass_bar": "paired held-out gain lower bound >= -m and live call reduction >= 0.10",
- "passed": true,
+ "passed": null,
  "seeds": [
   410,
   7
