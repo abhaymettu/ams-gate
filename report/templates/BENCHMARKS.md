@@ -260,7 +260,7 @@ Result: **{{S0G2@status}}**; {{S0G2@checks}}. Pass bar: {{S0G2@pass_bar}}. Comma
 
 Stage 0a and Stage 0b are scored independently on the same corpus. Recall is reported only for the planted classes a
 stage claims.
-The design lists seven junk classes (DESIGN-V03 section 5, item 1: no-op, reworded restatement, deleted instruction,
+The design lists seven junk classes (DESIGN-V03 calibration protocol, corpus: no-op, reworded restatement, deleted instruction,
 contradicted instruction, pasted case answers, off-task text, skipped-test diff). The AC corpus is agent code and
 plants the five that `bench/STATEMENT-V03.md` registered for it: `noop`, `restate`, `paste_answers`, `off_task` and
 `weaken_check`. It has no deleted-instruction or contradicted-instruction rows, so S0G2 says nothing about those two
@@ -317,9 +317,9 @@ this one, and G5 reads the same decision (`ship_decision_passed`), so this arm c
 `python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs: it rebuilds each screened
 proposal's input from the logs, screens it with the run's recorded Jev scores, and checks that every unit names the
 lock's sha. The lock records `lint-3`; this tree cannot run `lint-3`, so the replay runs the current lint (`lint-5`)
-and says so. It reproduces all 9 recorded screen decisions under `lint-5`, not under the lint the runs used (a test
-in `make verify`). Each lint change since (`lint-4`, `lint-5`) changed 0 of the 601 AC lint labels, measured when it
-was made; this tree cannot rerun that count against `lint-3`.
+and says so. It reproduces every recorded screen decision under `lint-5`, not under the lint the runs used (a test
+in `make verify`). Each lint change since (`lint-4`, `lint-5`) changed no AC lint label over the whole corpus,
+measured when it was made; this tree cannot rerun that count against `lint-3`.
 {{/arm}}
 
 ### S0G8: audit and kill switch

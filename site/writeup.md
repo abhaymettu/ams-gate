@@ -72,7 +72,7 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
 | S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
 | S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
-| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` | matches |
+| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` | matches |
 | S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ## False accepts under the null

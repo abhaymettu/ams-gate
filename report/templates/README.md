@@ -146,9 +146,9 @@ Neither stage cleared its bar. Both screens catch too little of the planted junk
 these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
 good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
 what they would drop, not in enforce. S0G5 is undetermined: the screens dropped no edit in its enforce runs, so its
-call difference is run-to-run noise. That rule was added on review, after the run. The corpus plants five of the design's seven
-junk classes (`noop`, `restate`, `paste_answers`, `off_task`, `weaken_check`, the last with one row); it has no
-deleted-instruction or contradicted-instruction edits, so S0G2 does not cover those two.
+call difference is run-to-run noise. That rule was added on review, after the run. The corpus plants five of the
+design's seven junk classes (`noop`, `restate`, `paste_answers`, `off_task`, `weaken_check`, the last with one row);
+it has no deleted-instruction or contradicted-instruction edits, so S0G2 does not cover those two.
 
 Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).

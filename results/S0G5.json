@@ -1,8 +1,8 @@
 {
  "arm": "S0G5",
  "code_tree": {
-  "ams_gate": "98640e63d6c8854d88c71f7f91dc79b2fd555c9b",
-  "bench": "01c642f2a5d9aa137e386700052a35f0b69fad58"
+  "ams_gate": "ca5018ad5e12c282586734bfb70c3e06603f6b45",
+  "bench": "f51851848d27fce36e054f6a8d40bac7d28e716c"
  },
  "command": "python -m bench.s0 g5",
  "config": {
@@ -10,7 +10,8 @@
    "enforce_unlocked": true,
    "live_call_reduction_ge_0.10": true,
    "paired_lower_ge_minus_margin": true,
-   "screen_dropped_an_edit": false
+   "screen_dropped_an_edit": false,
+   "ship_decision_passed": false
   },
   "enforce_calls": 372,
   "enforce_heldout_gain": 0.56,
@@ -128,11 +129,12 @@
   "shadow_calls": 1212,
   "shadow_heldout_gain": 0.5377777777777778,
   "shadow_selection_gain": 1.0,
+  "ship_rule": "failed",
   "stage0_drops": 0,
   "status": "undetermined: the screen dropped no edit in the enforce runs"
  },
  "dirty": false,
- "git_commit": "43a19e34a1d157acdc92052f4559519f3789626e",
+ "git_commit": "039adb1556ce7e7fe713e2a445479e5764ae1c93",
  "logs": "results/logs/AC",
  "metrics": {
   "enforce_heldout_gain": {

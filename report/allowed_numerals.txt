@@ -44,3 +44,9 @@ v030-stage-0-prescreen | anchor of the v0.3.0 evidence heading
 7](https://github.com/abhaymettu/ams-gate/issues/7) | GitHub issue number and link for a kept v0.2.0 behaviour
 8](https://github.com/abhaymettu/ams-gate/issues/8) | GitHub issue number and link for a kept v0.2.0 behaviour
 9](https://github.com/abhaymettu/ams-gate/issues/9) | GitHub issue number and link for a kept v0.2.0 behaviour
+10](https://github.com/abhaymettu/ams-gate/issues/10) | GitHub issue number and link for a kept v0.2.0 behaviour
+11](https://github.com/abhaymettu/ams-gate/issues/11) | GitHub issue number and link for a kept v0.2.0 behaviour
+12](https://github.com/abhaymettu/ams-gate/issues/12) | GitHub issue number and link for a kept v0.2.0 behaviour
+lint-3 | lint version label (ams_gate/prescreen/lint.py LINT_VERSION history)
+lint-4 | lint version label
+lint-5 | lint version label (current LINT_VERSION)

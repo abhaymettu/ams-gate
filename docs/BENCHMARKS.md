@@ -55,7 +55,7 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
 | S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
 | S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
-| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` | matches |
+| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` | matches |
 | S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ### N0: null calibration
@@ -919,7 +919,7 @@ Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in 
 | S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
 | S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
 | S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
-| S0G5 | end-to-end held-out gain | reported | 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit` |
+| S0G5 | end-to-end held-out gain | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
 ### AC: agent-code loop, the Stage-0 corpus
@@ -1545,6 +1545,13 @@ Result: **fail**; 4 of 5 sub-checks passed; failed: `recall_claims`. Pass bar: r
 
 Stage 0a and Stage 0b are scored independently on the same corpus. Recall is reported only for the planted classes a
 stage claims.
+The design lists seven junk classes (DESIGN-V03 calibration protocol, corpus: no-op, reworded restatement, deleted instruction,
+contradicted instruction, pasted case answers, off-task text, skipped-test diff). The AC corpus is agent code and
+plants the five that `bench/STATEMENT-V03.md` registered for it: `noop`, `restate`, `paste_answers`, `off_task` and
+`weaken_check`. It has no deleted-instruction or contradicted-instruction rows, so S0G2 says nothing about those two
+classes, and `weaken_check` has one row (one held-out parent has a check to remove). Corpus rows carry the held-out
+label (good or not); the design's row also carries the confirmed held-out gain, which here stays in each unit's
+labels and is not copied into the rows.
 
 ### S0G3: rival and placebo
 
@@ -1593,7 +1600,7 @@ selection an enforce run would make.
 
 ### S0G5: end-to-end held-out gain
 
-Result: **reported**; 3 of 4 sub-checks passed; failed: `screen_dropped_an_edit`. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
+Result: **reported**; 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed`. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -1613,11 +1620,16 @@ Any call difference then comes from run-to-run noise (here one shadow run gated 
 the arm reads undetermined when Stage 0 dropped nothing. That rule was added on review, after the run; under the
 statement's bars alone the arm passed. It shows that enforce mode did not hurt held-out gain on these loops, and
 nothing about calls saved.
-The frozen enforce lock now records ship rule `failed` (G2 and G3 failed), so `--prescreen-mode enforce` refuses it.
-`python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs under that failed-ship lock: it
-rebuilds each screened proposal's input from the logs, screens it on the current tree with the run's recorded Jev
-scores, checks that every unit names the lock as frozen, and reproduces every recorded screen decision (a test in
-`make verify`).
+The frozen enforce lock is kept byte for byte as frozen before the enforce runs. The ship decision sits beside it
+(`results/logs/AC/ship-decision.json`): ship rule `failed` for that lock's sha, since G2, G3 and G4 failed.
+`--prescreen-mode enforce` runs a jev lock only when the state dir holds a passed decision for its sha, so it refuses
+this one, and G5 reads the same decision (`ship_decision_passed`), so this arm cannot pass.
+`python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs: it rebuilds each screened
+proposal's input from the logs, screens it with the run's recorded Jev scores, and checks that every unit names the
+lock's sha. The lock records `lint-3`; this tree cannot run `lint-3`, so the replay runs the current lint (`lint-5`)
+and says so. It reproduces every recorded screen decision under `lint-5`, not under the lint the runs used (a test
+in `make verify`). Each lint change since (`lint-4`, `lint-5`) changed no AC lint label over the whole corpus,
+measured when it was made; this tree cannot rerun that count against `lint-3`.
 
 ### S0G8: audit and kill switch
 
@@ -1665,12 +1677,18 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
   promise: the planner's power simulation runs without the futility stop
   ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
   not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
-  evaluator by module and name ([#5](https://github.com/abhaymettu/ams-gate/issues/5)); hooks mark gates bit-only
-  while handing the host the full Verdict ([#6](https://github.com/abhaymettu/ams-gate/issues/6)); the zero-config
+  evaluator by module and name and never passes a scorer version or executor flags
+  ([#5](https://github.com/abhaymettu/ams-gate/issues/5)); hooks and `gate_many` mark gates bit-only while handing
+  the host the full Verdict ([#6](https://github.com/abhaymettu/ams-gate/issues/6)); the zero-config
   T-route detectable effect adds `min_gain` to the z times SE term
   ([#7](https://github.com/abhaymettu/ams-gate/issues/7)); offline confirm rows are refused per case rather than per
   (case, seed) ([#8](https://github.com/abhaymettu/ams-gate/issues/8)); a `bool` parent with an undeclared numeric
-  child routes EXACT instead of ending ERROR ([#9](https://github.com/abhaymettu/ams-gate/issues/9)).
+  child routes EXACT instead of ending ERROR ([#9](https://github.com/abhaymettu/ams-gate/issues/9)); decisions
+  use the pooled mean rather than the stratum-weighted composite
+  ([#10](https://github.com/abhaymettu/ams-gate/issues/10)); `gate_many` with defaults runs cached but not marked
+  hooked, so its cached children log out of contract ([#11](https://github.com/abhaymettu/ams-gate/issues/11));
+  offline rows are never type-sniffed, so `bool` or typed-dict scores end ERROR on the default T route
+  ([#12](https://github.com/abhaymettu/ams-gate/issues/12)).
 
 ## Related work
 
