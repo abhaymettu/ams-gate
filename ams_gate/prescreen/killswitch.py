@@ -75,10 +75,18 @@ def save_state(state_dir: str | Path, state: dict[str, Any]) -> None:
     atomic_write_json(state_path(state_dir), state)
 
 
-def ensure_state(state_dir: str | Path, eps_drop: float) -> dict[str, Any]:
+def ensure_state(state_dir: str | Path, eps_drop: float, lock_sha: str | None = None) -> dict[str, Any]:
+    """The switch of the current lock segment. A lock change (another eps_drop, or another lock sha once one is
+    recorded) is a new segment: its switch starts fresh instead of betting on under the old null."""
     state = load_state(state_dir)
-    if state is None:
+    changed = state is None or float(state["eps_drop"]) != float(eps_drop) or (
+        lock_sha is not None and state.get("lock_sha") not in (None, lock_sha))
+    if changed:
         state = initial_state(eps_drop)
+    if lock_sha is not None and state.get("lock_sha") != lock_sha:
+        state["lock_sha"] = lock_sha
+        changed = True
+    if changed:
         save_state(state_dir, state)
     return state
 

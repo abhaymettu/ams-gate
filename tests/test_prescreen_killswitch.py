@@ -255,3 +255,18 @@ def test_audited_outcome_reaches_the_switch_the_screen_reads_on_every_entry_poin
                              prescreen_inputs={"child1": inp}, prescreen_mode="enforce")
     assert out["child1"].prescreen["audited"] and folded(sdd) == 1
     assert not (cwd / ".ams-gate").exists()
+
+
+def test_a_new_lock_segment_starts_a_new_kill_switch(tmp_path) -> None:
+    """C206, C207: the kill switch belongs to one lock segment; a lock with another eps_drop or sha starts fresh."""
+    from ams_gate.prescreen.killswitch import ensure_state, fold, load_state, save_state
+
+    st = ensure_state(tmp_path, 0.10, lock_sha="a" * 64)
+    fold(st, [1, 1, 1])
+    save_state(tmp_path, st)
+    assert ensure_state(tmp_path, 0.10, lock_sha="a" * 64)["n"] == 3
+    fresh = ensure_state(tmp_path, 0.05, lock_sha="a" * 64)
+    assert fresh["n"] == 0 and fresh["eps_drop"] == 0.05
+    fold(fresh, [1]); save_state(tmp_path, fresh)
+    other = ensure_state(tmp_path, 0.05, lock_sha="b" * 64)
+    assert other["n"] == 0 and load_state(tmp_path)["lock_sha"] == "b" * 64
