@@ -1,0 +1,7618 @@
+{
+ "arm": "S0G1",
+ "code_tree": {
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+ },
+ "command": "heavy-slot run -- .venv/bin/python -m bench.g1",
+ "config": {
+  "bar": 0.05436,
+  "cell_order": [
+   "B1",
+   "B2",
+   "B3",
+   "F1",
+   "C1",
+   "U1",
+   "L1",
+   "L2",
+   "L3",
+   "M1"
+  ],
+  "cells": [
+   "B1",
+   "B2",
+   "B3",
+   "F1",
+   "C1",
+   "U1",
+   "L1",
+   "L2",
+   "L3",
+   "M1"
+  ],
+  "checks": {
+   "B1.P0.false_accept_le_bar": true,
+   "B1.P1.false_accept_le_bar": true,
+   "B1.P2.false_accept_le_bar": true,
+   "B1.P3.false_accept_le_bar": true,
+   "B2.P0.false_accept_le_bar": true,
+   "B2.P1.false_accept_le_bar": true,
+   "B2.P2.false_accept_le_bar": true,
+   "B2.P3.false_accept_le_bar": true,
+   "B3.P0.false_accept_le_bar": true,
+   "B3.P1.false_accept_le_bar": true,
+   "B3.P2.false_accept_le_bar": true,
+   "B3.P3.false_accept_le_bar": true,
+   "C1.P0.false_accept_le_bar": true,
+   "C1.P1.false_accept_le_bar": true,
+   "C1.P2.false_accept_le_bar": true,
+   "C1.P3.false_accept_le_bar": true,
+   "F1.P0.false_accept_le_bar": true,
+   "F1.P1.false_accept_le_bar": true,
+   "F1.P2.false_accept_le_bar": true,
+   "F1.P3.false_accept_le_bar": true,
+   "L1.P0.false_accept_le_bar": true,
+   "L1.P0.pr_accept_jge2_le_bar": true,
+   "L1.P1.false_accept_le_bar": true,
+   "L1.P1.pr_accept_jge2_le_bar": true,
+   "L1.P2.false_accept_le_bar": true,
+   "L1.P2.pr_accept_jge2_le_bar": true,
+   "L1.P3.false_accept_le_bar": true,
+   "L1.P3.pr_accept_jge2_le_bar": true,
+   "L2.P0.false_accept_le_bar": true,
+   "L2.P0.pr_accept_jge2_le_bar": true,
+   "L2.P1.false_accept_le_bar": true,
+   "L2.P1.pr_accept_jge2_le_bar": true,
+   "L2.P2.false_accept_le_bar": true,
+   "L2.P2.pr_accept_jge2_le_bar": true,
+   "L2.P3.false_accept_le_bar": true,
+   "L2.P3.pr_accept_jge2_le_bar": true,
+   "L3.P0.false_accept_le_bar": true,
+   "L3.P0.pr_accept_jge2_le_bar": true,
+   "L3.P1.false_accept_le_bar": true,
+   "L3.P1.pr_accept_jge2_le_bar": true,
+   "L3.P2.false_accept_le_bar": true,
+   "L3.P2.pr_accept_jge2_le_bar": true,
+   "L3.P3.false_accept_le_bar": true,
+   "L3.P3.pr_accept_jge2_le_bar": true,
+   "M1.P0.false_accept_le_bar": true,
+   "M1.P0.familywise_false_accept_le_bar": true,
+   "M1.P0.pr_accept_jge2_le_bar": true,
+   "M1.P1.false_accept_le_bar": true,
+   "M1.P1.familywise_false_accept_le_bar": true,
+   "M1.P1.pr_accept_jge2_le_bar": true,
+   "M1.P2.false_accept_le_bar": true,
+   "M1.P2.familywise_false_accept_le_bar": true,
+   "M1.P2.pr_accept_jge2_le_bar": true,
+   "M1.P3.false_accept_le_bar": true,
+   "M1.P3.familywise_false_accept_le_bar": true,
+   "M1.P3.pr_accept_jge2_le_bar": true,
+   "U1.P0.false_accept_le_bar": true,
+   "U1.P1.false_accept_le_bar": true,
+   "U1.P2.false_accept_le_bar": true,
+   "U1.P3.false_accept_le_bar": true,
+   "m1.killswitch_exercised": true,
+   "negative_control.v1_b1_exceeds_bar": true,
+   "negative_control.v2_b1_exceeds_bar": true,
+   "negative_control.v3_l1_or_l2_exceeds_bar": true
+  },
+  "contract_screens": [
+   "P0",
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "elapsed_seconds": 920.374986306997,
+  "gated_target_per_cell_screen": 10000,
+  "l": {
+   "horizon": 70,
+   "l2_parents": 4,
+   "l2_proposals": 40,
+   "pool": 200,
+   "siblings": 10
+  },
+  "m1": {
+   "bonferroni": "alpha / 4 over all four children",
+   "children": 4,
+   "horizon": 70,
+   "killswitch": {
+    "audit_rho": 0.5,
+    "eps_drop": 0.1
+   },
+   "min_effect": "n0v2 L1 planner MDE"
+  },
+  "mde": {
+   "B1": 0.1282634735107422,
+   "B1-cold": null,
+   "B1-cold_mde": 0.1282634735107422,
+   "B1_mde": 0.1282634735107422,
+   "B2": null,
+   "B3": 0.11506423950195314,
+   "C1": 0.24864748605243858,
+   "C1_mde": 0.24864748605243858,
+   "C2": 0.17582032351266683,
+   "C3": 0.37998242883741384,
+   "C4": 0.37998242883741384,
+   "F1": 0.2165508270263672,
+   "K5": 0.37913708496093745,
+   "L1": 0.2165508270263672,
+   "L2": 0.2165508270263672,
+   "L3": 0.2165508270263672,
+   "U1": 0.0549986572265625,
+   "U2": 0.04213311767578125,
+   "U3": 0.04213311767578125
+  },
+  "mde_source": "bench.n0v2.mdes(), imported",
+  "rng": "numpy SeedSequence([401, cell_index, gate_index]); selection draws use spawned children",
+  "rows": [
+   {
+    "accepts": 364,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "B1",
+    "ci_high": 0.04025231748431056,
+    "ci_low": 0.03290372580498077,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0364,
+    "gated": 10000,
+    "mean_calls": 199.5532,
+    "mean_calls_ci_high": 202.3992475616773,
+    "mean_calls_ci_low": 196.7071524383227,
+    "mean_calls_n": 10000,
+    "mean_pairs": 99.7766,
+    "mean_pairs_ci_high": 101.19962378083865,
+    "mean_pairs_ci_low": 98.35357621916135,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": 0.001800000000000003,
+     "mc_se": 0.0026168278506619423,
+     "n": 10000,
+     "rate": 0.0346
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 364,
+     "FUTILE": 7198,
+     "NOISE": 2438,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 385,
+    "cached_parent_calls": 0,
+    "candidates": 20068,
+    "cell": "B1",
+    "ci_high": 0.04245162393424062,
+    "ci_low": 0.03490280656189386,
+    "drop_ci_high": 0.5086109825116113,
+    "drop_ci_low": 0.4947768481535276,
+    "drop_rate": 0.5016942395854096,
+    "drops": 10068,
+    "false_accept": 0.0385,
+    "gated": 10000,
+    "mean_calls": 200.5854,
+    "mean_calls_ci_high": 203.43117620368002,
+    "mean_calls_ci_low": 197.73962379631996,
+    "mean_calls_n": 10000,
+    "mean_pairs": 100.2927,
+    "mean_pairs_ci_high": 101.71558810184001,
+    "mean_pairs_ci_low": 98.86981189815998,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 385,
+     "FUTILE": 7163,
+     "NOISE": 2452,
+     "REJECT": 0,
+     "SCREENED": 10068
+    }
+   },
+   {
+    "accepts": 381,
+    "cached_parent_calls": 0,
+    "candidates": 29231,
+    "cell": "B1",
+    "ci_high": 0.04203294892989998,
+    "ci_low": 0.03452178876493106,
+    "drop_ci_high": 0.6633149270610373,
+    "drop_ci_low": 0.6524384527889099,
+    "drop_rate": 0.657897437651808,
+    "drops": 19231,
+    "false_accept": 0.0381,
+    "gated": 10000,
+    "mean_calls": 200.3248,
+    "mean_calls_ci_high": 203.16489863731076,
+    "mean_calls_ci_low": 197.48470136268926,
+    "mean_calls_n": 10000,
+    "mean_pairs": 100.1624,
+    "mean_pairs_ci_high": 101.58244931865538,
+    "mean_pairs_ci_low": 98.74235068134463,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 381,
+     "FUTILE": 7207,
+     "NOISE": 2412,
+     "REJECT": 0,
+     "SCREENED": 19231
+    }
+   },
+   {
+    "accepts": 370,
+    "cached_parent_calls": 0,
+    "candidates": 11185,
+    "cell": "B1",
+    "ci_high": 0.04088101358199439,
+    "ci_low": 0.03347456890925213,
+    "drop_ci_high": 0.11178503405857111,
+    "drop_ci_low": 0.10037647234558679,
+    "drop_rate": 0.10594546267322306,
+    "drops": 1185,
+    "false_accept": 0.037,
+    "gated": 10000,
+    "mean_calls": 200.168,
+    "mean_calls_ci_high": 203.01109821786062,
+    "mean_calls_ci_low": 197.3249017821394,
+    "mean_calls_n": 10000,
+    "mean_pairs": 100.084,
+    "mean_pairs_ci_high": 101.50554910893031,
+    "mean_pairs_ci_low": 98.6624508910697,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 370,
+     "FUTILE": 7203,
+     "NOISE": 2427,
+     "REJECT": 0,
+     "SCREENED": 1185
+    }
+   },
+   {
+    "accepts": 651,
+    "cached_parent_calls": 0,
+    "candidates": 22545,
+    "cell": "B1",
+    "ci_high": 0.0701042309142474,
+    "ci_low": 0.060429770868567115,
+    "drop_ci_high": 0.5629174806460969,
+    "drop_ci_low": 0.54994862844637,
+    "drop_rate": 0.5564426702151253,
+    "drops": 12545,
+    "false_accept": 0.0651,
+    "gated": 10000,
+    "mean_calls": 284.227,
+    "mean_calls_ci_high": 286.4513870963047,
+    "mean_calls_ci_low": 282.00261290369525,
+    "mean_calls_n": 10000,
+    "mean_pairs": 142.1135,
+    "mean_pairs_ci_high": 143.22569354815235,
+    "mean_pairs_ci_low": 141.00130645184763,
+    "mean_pairs_n": 10000,
+    "screen": "V1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 651,
+     "FUTILE": 5491,
+     "NOISE": 3858,
+     "REJECT": 0,
+     "SCREENED": 12545
+    }
+   },
+   {
+    "accepts": 698,
+    "cached_parent_calls": 0,
+    "candidates": 39410,
+    "cell": "B1",
+    "ci_high": 0.07496114651940568,
+    "ci_low": 0.06496924567872446,
+    "drop_ci_high": 0.7505293658271448,
+    "drop_ci_low": 0.741937221584271,
+    "drop_rate": 0.7462572951027658,
+    "drops": 29410,
+    "false_accept": 0.0698,
+    "gated": 10000,
+    "mean_calls": 278.3844,
+    "mean_calls_ci_high": 280.7494073401362,
+    "mean_calls_ci_low": 276.01939265986385,
+    "mean_calls_n": 10000,
+    "mean_pairs": 139.1922,
+    "mean_pairs_ci_high": 140.3747036700681,
+    "mean_pairs_ci_low": 138.00969632993193,
+    "mean_pairs_n": 10000,
+    "screen": "V2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 698,
+     "FUTILE": 5531,
+     "NOISE": 3771,
+     "REJECT": 0,
+     "SCREENED": 29410
+    }
+   },
+   {
+    "accepts": 0,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "B2",
+    "ci_high": 0.00038399837067659573,
+    "ci_low": 0.0,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0,
+    "gated": 10000,
+    "mean_calls": 397.505,
+    "mean_calls_ci_high": 397.5609801905549,
+    "mean_calls_ci_low": 397.4490198094451,
+    "mean_calls_n": 10000,
+    "mean_pairs": 198.7525,
+    "mean_pairs_ci_high": 198.78049009527746,
+    "mean_pairs_ci_low": 198.72450990472254,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": 0.0,
+     "mc_se": 0.0,
+     "n": 10000,
+     "rate": 0.0
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 0,
+     "FUTILE": 0,
+     "NOISE": 5524,
+     "REJECT": 4476,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 0,
+    "cached_parent_calls": 0,
+    "candidates": 19925,
+    "cell": "B2",
+    "ci_high": 0.00038399837067659573,
+    "ci_low": 0.0,
+    "drop_ci_high": 0.5050601353740195,
+    "drop_ci_low": 0.49117647475934045,
+    "drop_rate": 0.4981179422835634,
+    "drops": 9925,
+    "false_accept": 0.0,
+    "gated": 10000,
+    "mean_calls": 397.4574,
+    "mean_calls_ci_high": 397.5140250518888,
+    "mean_calls_ci_low": 397.40077494811123,
+    "mean_calls_n": 10000,
+    "mean_pairs": 198.7287,
+    "mean_pairs_ci_high": 198.7570125259444,
+    "mean_pairs_ci_low": 198.70038747405562,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 0,
+     "FUTILE": 0,
+     "NOISE": 5511,
+     "REJECT": 4489,
+     "SCREENED": 9925
+    }
+   },
+   {
+    "accepts": 0,
+    "cached_parent_calls": 0,
+    "candidates": 1194823,
+    "cell": "B2",
+    "ci_high": 0.00038399837067659573,
+    "ci_low": 0.0,
+    "drop_ci_high": 0.9917923363843864,
+    "drop_ci_low": 0.991465621367553,
+    "drop_rate": 0.9916305595054665,
+    "drops": 1184823,
+    "false_accept": 0.0,
+    "gated": 10000,
+    "mean_calls": 397.5022,
+    "mean_calls_ci_high": 397.5585755371137,
+    "mean_calls_ci_low": 397.4458244628863,
+    "mean_calls_n": 10000,
+    "mean_pairs": 198.7511,
+    "mean_pairs_ci_high": 198.77928776855686,
+    "mean_pairs_ci_low": 198.72291223144316,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 0,
+     "FUTILE": 0,
+     "NOISE": 5448,
+     "REJECT": 4552,
+     "SCREENED": 1184823
+    }
+   },
+   {
+    "accepts": 0,
+    "cached_parent_calls": 0,
+    "candidates": 10001,
+    "cell": "B2",
+    "ci_high": 0.00038399837067659573,
+    "ci_low": 0.0,
+    "drop_ci_high": 0.0005662122986135379,
+    "drop_ci_low": 1.765090848846433e-05,
+    "drop_rate": 9.999000099990002e-05,
+    "drops": 1,
+    "false_accept": 0.0,
+    "gated": 10000,
+    "mean_calls": 397.5044,
+    "mean_calls_ci_high": 397.56038226872806,
+    "mean_calls_ci_low": 397.4484177312719,
+    "mean_calls_n": 10000,
+    "mean_pairs": 198.7522,
+    "mean_pairs_ci_high": 198.78019113436403,
+    "mean_pairs_ci_low": 198.72420886563594,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 0,
+     "FUTILE": 0,
+     "NOISE": 5525,
+     "REJECT": 4475,
+     "SCREENED": 1
+    }
+   },
+   {
+    "accepts": 379,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "B3",
+    "ci_high": 0.04182356979168103,
+    "ci_low": 0.03433132150249828,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0379,
+    "gated": 10000,
+    "mean_calls": 201.057,
+    "mean_calls_ci_high": 203.8898481824127,
+    "mean_calls_ci_low": 198.22415181758728,
+    "mean_calls_n": 10000,
+    "mean_pairs": 100.5285,
+    "mean_pairs_ci_high": 101.94492409120635,
+    "mean_pairs_ci_low": 99.11207590879364,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": 0.008100000000000003,
+     "mc_se": 0.002556864290493338,
+     "n": 10000,
+     "rate": 0.0298
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 379,
+     "FUTILE": 7292,
+     "NOISE": 2329,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 365,
+    "cached_parent_calls": 0,
+    "candidates": 19988,
+    "cell": "B3",
+    "ci_high": 0.04035711856928287,
+    "ci_low": 0.03299884792033432,
+    "drop_ci_high": 0.506630809246601,
+    "drop_ci_low": 0.4927689458972804,
+    "drop_rate": 0.4996998198919352,
+    "drops": 9988,
+    "false_accept": 0.0365,
+    "gated": 10000,
+    "mean_calls": 198.836,
+    "mean_calls_ci_high": 201.66273311469087,
+    "mean_calls_ci_low": 196.00926688530916,
+    "mean_calls_n": 10000,
+    "mean_pairs": 99.418,
+    "mean_pairs_ci_high": 100.83136655734543,
+    "mean_pairs_ci_low": 98.00463344265458,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 365,
+     "FUTILE": 7356,
+     "NOISE": 2279,
+     "REJECT": 0,
+     "SCREENED": 9988
+    }
+   },
+   {
+    "accepts": 356,
+    "cached_parent_calls": 0,
+    "candidates": 31389,
+    "cell": "B3",
+    "ci_high": 0.03941363887102814,
+    "ci_low": 0.032143018815656274,
+    "drop_ci_high": 0.6865489778875057,
+    "drop_ci_low": 0.6762407369250075,
+    "drop_rate": 0.6814170569307719,
+    "drops": 21389,
+    "false_accept": 0.0356,
+    "gated": 10000,
+    "mean_calls": 198.6612,
+    "mean_calls_ci_high": 201.4844964518313,
+    "mean_calls_ci_low": 195.83790354816873,
+    "mean_calls_n": 10000,
+    "mean_pairs": 99.3306,
+    "mean_pairs_ci_high": 100.74224822591565,
+    "mean_pairs_ci_low": 97.91895177408436,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 356,
+     "FUTILE": 7383,
+     "NOISE": 2261,
+     "REJECT": 0,
+     "SCREENED": 21389
+    }
+   },
+   {
+    "accepts": 368,
+    "cached_parent_calls": 0,
+    "candidates": 10853,
+    "cell": "B3",
+    "ci_high": 0.040671477544003444,
+    "ci_low": 0.033284258546591346,
+    "drop_ci_high": 0.08380906762272597,
+    "drop_ci_low": 0.07368070187478523,
+    "drop_rate": 0.07859577996867226,
+    "drops": 853,
+    "false_accept": 0.0368,
+    "gated": 10000,
+    "mean_calls": 200.6278,
+    "mean_calls_ci_high": 203.45538935810902,
+    "mean_calls_ci_low": 197.800210641891,
+    "mean_calls_n": 10000,
+    "mean_pairs": 100.3139,
+    "mean_pairs_ci_high": 101.72769467905451,
+    "mean_pairs_ci_low": 98.9001053209455,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 368,
+     "FUTILE": 7312,
+     "NOISE": 2320,
+     "REJECT": 0,
+     "SCREENED": 853
+    }
+   },
+   {
+    "accepts": 330,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "F1",
+    "ci_high": 0.03668445637586344,
+    "ci_low": 0.02967419810234849,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.033,
+    "gated": 10000,
+    "mean_calls": 70.3424,
+    "mean_calls_ci_high": 71.25018196027443,
+    "mean_calls_ci_low": 69.43461803972556,
+    "mean_calls_n": 10000,
+    "mean_pairs": 35.1712,
+    "mean_pairs_ci_high": 35.625090980137216,
+    "mean_pairs_ci_low": 34.71730901986278,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": 0.0010000000000000009,
+     "mc_se": 0.0025077280554318486,
+     "n": 10000,
+     "rate": 0.032
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 330,
+     "FUTILE": 7253,
+     "NOISE": 2417,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 341,
+    "cached_parent_calls": 0,
+    "candidates": 20170,
+    "cell": "F1",
+    "ci_high": 0.03783978032829767,
+    "ci_low": 0.030718029353498766,
+    "drop_ci_high": 0.5111127300928026,
+    "drop_ci_low": 0.4973140239464323,
+    "drop_rate": 0.504214179474467,
+    "drops": 10170,
+    "false_accept": 0.0341,
+    "gated": 10000,
+    "mean_calls": 70.2414,
+    "mean_calls_ci_high": 71.14996561476075,
+    "mean_calls_ci_low": 69.33283438523925,
+    "mean_calls_n": 10000,
+    "mean_pairs": 35.1207,
+    "mean_pairs_ci_high": 35.57498280738037,
+    "mean_pairs_ci_low": 34.666417192619626,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 341,
+     "FUTILE": 7242,
+     "NOISE": 2417,
+     "REJECT": 0,
+     "SCREENED": 10170
+    }
+   },
+   {
+    "accepts": 346,
+    "cached_parent_calls": 0,
+    "candidates": 29155,
+    "cell": "F1",
+    "ci_high": 0.03836459828547208,
+    "ci_low": 0.031192827397953683,
+    "drop_ci_high": 0.6624336904407804,
+    "drop_ci_low": 0.6515362597346772,
+    "drop_rate": 0.6570056594066198,
+    "drops": 19155,
+    "false_accept": 0.0346,
+    "gated": 10000,
+    "mean_calls": 70.5326,
+    "mean_calls_ci_high": 71.44747630072807,
+    "mean_calls_ci_low": 69.61772369927193,
+    "mean_calls_n": 10000,
+    "mean_pairs": 35.2663,
+    "mean_pairs_ci_high": 35.723738150364035,
+    "mean_pairs_ci_low": 34.80886184963597,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 346,
+     "FUTILE": 7190,
+     "NOISE": 2464,
+     "REJECT": 0,
+     "SCREENED": 19155
+    }
+   },
+   {
+    "accepts": 320,
+    "cached_parent_calls": 0,
+    "candidates": 11218,
+    "cell": "F1",
+    "ci_high": 0.03563326443077679,
+    "ci_low": 0.028726158044176497,
+    "drop_ci_high": 0.11446710110643911,
+    "drop_ci_low": 0.10295189093456035,
+    "drop_rate": 0.10857550365484044,
+    "drops": 1218,
+    "false_accept": 0.032,
+    "gated": 10000,
+    "mean_calls": 70.428,
+    "mean_calls_ci_high": 71.33384998402559,
+    "mean_calls_ci_low": 69.5221500159744,
+    "mean_calls_n": 10000,
+    "mean_pairs": 35.214,
+    "mean_pairs_ci_high": 35.666924992012795,
+    "mean_pairs_ci_low": 34.7610750079872,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 320,
+     "FUTILE": 7236,
+     "NOISE": 2444,
+     "REJECT": 0,
+     "SCREENED": 1218
+    }
+   },
+   {
+    "accepts": 493,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "C1",
+    "ci_high": 0.05371897998535363,
+    "ci_low": 0.04522715614597424,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0493,
+    "gated": 10000,
+    "mean_calls": 280.224,
+    "mean_calls_ci_high": 282.4242680757903,
+    "mean_calls_ci_low": 278.0237319242097,
+    "mean_calls_n": 10000,
+    "mean_pairs": 140.112,
+    "mean_pairs_ci_high": 141.21213403789514,
+    "mean_pairs_ci_low": 139.01186596210485,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": 9.999999999999593e-05,
+     "mc_se": 0.0030602102868920625,
+     "n": 10000,
+     "rate": 0.0492
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 493,
+     "FUTILE": 6702,
+     "NOISE": 2805,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 513,
+    "cached_parent_calls": 0,
+    "candidates": 20196,
+    "cell": "C1",
+    "ci_high": 0.05579875809568468,
+    "ci_low": 0.047145842042160484,
+    "drop_ci_high": 0.5117463548652856,
+    "drop_ci_low": 0.4979566915868148,
+    "drop_rate": 0.5048524460289167,
+    "drops": 10196,
+    "false_accept": 0.0513,
+    "gated": 10000,
+    "mean_calls": 279.4722,
+    "mean_calls_ci_high": 281.6771658816199,
+    "mean_calls_ci_low": 277.2672341183801,
+    "mean_calls_n": 10000,
+    "mean_pairs": 139.7361,
+    "mean_pairs_ci_high": 140.83858294080994,
+    "mean_pairs_ci_low": 138.63361705919004,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 513,
+     "FUTILE": 6695,
+     "NOISE": 2792,
+     "REJECT": 0,
+     "SCREENED": 10196
+    }
+   },
+   {
+    "accepts": 526,
+    "cached_parent_calls": 0,
+    "candidates": 19913,
+    "cell": "C1",
+    "ci_high": 0.057149631213210914,
+    "ci_low": 0.0483939705288705,
+    "drop_ci_high": 0.5047598229084778,
+    "drop_ci_low": 0.4908720145904611,
+    "drop_rate": 0.4978154974137498,
+    "drops": 9913,
+    "false_accept": 0.0526,
+    "gated": 10000,
+    "mean_calls": 279.7958,
+    "mean_calls_ci_high": 282.01280922153836,
+    "mean_calls_ci_low": 277.5787907784616,
+    "mean_calls_n": 10000,
+    "mean_pairs": 139.8979,
+    "mean_pairs_ci_high": 141.00640461076918,
+    "mean_pairs_ci_low": 138.7893953892308,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 526,
+     "FUTILE": 6670,
+     "NOISE": 2804,
+     "REJECT": 0,
+     "SCREENED": 9913
+    }
+   },
+   {
+    "accepts": 477,
+    "cached_parent_calls": 0,
+    "candidates": 12532,
+    "cell": "C1",
+    "ci_high": 0.052053775790535536,
+    "ci_low": 0.0436935891355785,
+    "drop_ci_high": 0.20916349523509284,
+    "drop_ci_low": 0.19510465664511203,
+    "drop_rate": 0.2020427705075008,
+    "drops": 2532,
+    "false_accept": 0.0477,
+    "gated": 10000,
+    "mean_calls": 280.8994,
+    "mean_calls_ci_high": 283.10107559912194,
+    "mean_calls_ci_low": 278.6977244008781,
+    "mean_calls_n": 10000,
+    "mean_pairs": 140.4497,
+    "mean_pairs_ci_high": 141.55053779956097,
+    "mean_pairs_ci_low": 139.34886220043904,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 477,
+     "FUTILE": 6689,
+     "NOISE": 2834,
+     "REJECT": 0,
+     "SCREENED": 2532
+    }
+   },
+   {
+    "accepts": 103,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "U1",
+    "ci_high": 0.012475455730363192,
+    "ci_low": 0.008500632273877465,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0103,
+    "gated": 10000,
+    "mean_calls": 164.495,
+    "mean_calls_ci_high": 166.4578406599997,
+    "mean_calls_ci_low": 162.5321593400003,
+    "mean_calls_n": 10000,
+    "mean_pairs": 82.2475,
+    "mean_pairs_ci_high": 83.22892032999985,
+    "mean_pairs_ci_low": 81.26607967000015,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": -0.0023999999999999994,
+     "mc_se": 0.0015077340614312591,
+     "n": 10000,
+     "rate": 0.0127
+    },
+    "screen": "P0",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 103,
+     "FUTILE": 9266,
+     "NOISE": 631,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 115,
+    "cached_parent_calls": 0,
+    "candidates": 19865,
+    "cell": "U1",
+    "ci_high": 0.01378529265409716,
+    "ci_low": 0.009589873754053874,
+    "drop_ci_high": 0.5035549135089102,
+    "drop_ci_low": 0.4896505282739035,
+    "drop_rate": 0.4966020639315379,
+    "drops": 9865,
+    "false_accept": 0.0115,
+    "gated": 10000,
+    "mean_calls": 163.8144,
+    "mean_calls_ci_high": 165.78027013832306,
+    "mean_calls_ci_low": 161.84852986167695,
+    "mean_calls_n": 10000,
+    "mean_pairs": 81.9072,
+    "mean_pairs_ci_high": 82.89013506916153,
+    "mean_pairs_ci_low": 80.92426493083848,
+    "mean_pairs_n": 10000,
+    "screen": "P1",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 115,
+     "FUTILE": 9271,
+     "NOISE": 614,
+     "REJECT": 0,
+     "SCREENED": 9865
+    }
+   },
+   {
+    "accepts": 104,
+    "cached_parent_calls": 0,
+    "candidates": 19882,
+    "cell": "U1",
+    "ci_high": 0.012584852090562745,
+    "ci_low": 0.008591159114003776,
+    "drop_ci_high": 0.5039823233636052,
+    "drop_ci_low": 0.4900838065386999,
+    "drop_rate": 0.49703249170103614,
+    "drops": 9882,
+    "false_accept": 0.0104,
+    "gated": 10000,
+    "mean_calls": 163.0296,
+    "mean_calls_ci_high": 164.97553848026163,
+    "mean_calls_ci_low": 161.08366151973834,
+    "mean_calls_n": 10000,
+    "mean_pairs": 81.5148,
+    "mean_pairs_ci_high": 82.48776924013082,
+    "mean_pairs_ci_low": 80.54183075986917,
+    "mean_pairs_n": 10000,
+    "screen": "P2",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 104,
+     "FUTILE": 9300,
+     "NOISE": 596,
+     "REJECT": 0,
+     "SCREENED": 9882
+    }
+   },
+   {
+    "accepts": 103,
+    "cached_parent_calls": 0,
+    "candidates": 10000,
+    "cell": "U1",
+    "ci_high": 0.012475455730363192,
+    "ci_low": 0.008500632273877465,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0103,
+    "gated": 10000,
+    "mean_calls": 164.495,
+    "mean_calls_ci_high": 166.4578406599997,
+    "mean_calls_ci_low": 162.5321593400003,
+    "mean_calls_n": 10000,
+    "mean_pairs": 82.2475,
+    "mean_pairs_ci_high": 83.22892032999985,
+    "mean_pairs_ci_low": 81.26607967000015,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 0,
+    "verdicts": {
+     "ACCEPT": 103,
+     "FUTILE": 9266,
+     "NOISE": 631,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 212,
+    "by_j": {
+     "1": {
+      "accepts": 36,
+      "ci_high": 0.04433453482189813,
+      "ci_low": 0.023390640222578987,
+      "gated": 1116,
+      "rate": 0.03225806451612903
+     },
+     "10": {
+      "accepts": 17,
+      "ci_high": 0.029360829321225912,
+      "ci_low": 0.011555868843395115,
+      "gated": 921,
+      "rate": 0.018458197611292075
+     },
+     "2": {
+      "accepts": 42,
+      "ci_high": 0.052148378121901234,
+      "ci_low": 0.02889803148515756,
+      "gated": 1080,
+      "rate": 0.03888888888888889
+     },
+     "3": {
+      "accepts": 20,
+      "ci_high": 0.029573658848161127,
+      "ci_low": 0.012507080451962506,
+      "gated": 1038,
+      "rate": 0.019267822736030827
+     },
+     "4": {
+      "accepts": 16,
+      "ci_high": 0.02537808390422898,
+      "ci_low": 0.009697277847151421,
+      "gated": 1018,
+      "rate": 0.015717092337917484
+     },
+     "5": {
+      "accepts": 19,
+      "ci_high": 0.029425988038859673,
+      "ci_low": 0.012172475072564916,
+      "gated": 1002,
+      "rate": 0.018962075848303395
+     },
+     "6": {
+      "accepts": 20,
+      "ci_high": 0.031217176945432787,
+      "ci_low": 0.013208863761334866,
+      "gated": 983,
+      "rate": 0.02034587995930824
+     },
+     "7": {
+      "accepts": 13,
+      "ci_high": 0.022958966251010175,
+      "ci_low": 0.007905927417382237,
+      "gated": 963,
+      "rate": 0.013499480789200415
+     },
+     "8": {
+      "accepts": 18,
+      "ci_high": 0.02975126895200325,
+      "ci_low": 0.012018207990163966,
+      "gated": 950,
+      "rate": 0.018947368421052633
+     },
+     "9": {
+      "accepts": 11,
+      "ci_high": 0.021010110757149897,
+      "ci_low": 0.006602962565395986,
+      "gated": 932,
+      "rate": 0.011802575107296138
+     }
+    },
+    "cached_parent_calls": 257426,
+    "candidates": 10003,
+    "cell": "L1",
+    "ci_high": 0.024205386768642822,
+    "ci_low": 0.018549508527871173,
+    "drop_ci_high": 0.0003838832499247811,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.02119364190742777,
+    "gated": 10003,
+    "jge2": {
+     "accepts": 176,
+     "ci_high": 0.02291519705639985,
+     "ci_low": 0.01710817536215343,
+     "gated": 8887,
+     "rate": 0.019804208394283786
+    },
+    "mean_calls": 40.861741477556734,
+    "mean_calls_ci_high": 41.480777708334884,
+    "mean_calls_ci_low": 40.242705246778584,
+    "mean_calls_n": 10003,
+    "mean_pairs": 33.29831050684795,
+    "mean_pairs_ci_high": 33.7350754787613,
+    "mean_pairs_ci_low": 32.86154553493459,
+    "mean_pairs_n": 10003,
+    "n0v2": {
+     "diff": 0.002604795215442962,
+     "mc_se": 0.0019740975667010383,
+     "n": 10006,
+     "rate": 0.01858884669198481
+    },
+    "screen": "P0",
+    "streams_or_runs": 1116,
+    "verdicts": {
+     "ACCEPT": 212,
+     "FUTILE": 7371,
+     "NOISE": 2420,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 230,
+    "by_j": {
+     "1": {
+      "accepts": 29,
+      "ci_high": 0.03972197998445712,
+      "ci_low": 0.019465429070400046,
+      "gated": 1041,
+      "rate": 0.027857829010566763
+     },
+     "10": {
+      "accepts": 17,
+      "ci_high": 0.028470503426832598,
+      "ci_low": 0.011202189000984866,
+      "gated": 950,
+      "rate": 0.017894736842105262
+     },
+     "2": {
+      "accepts": 41,
+      "ci_high": 0.05176084895250045,
+      "ci_low": 0.028476702240663013,
+      "gated": 1066,
+      "rate": 0.038461538461538464
+     },
+     "3": {
+      "accepts": 26,
+      "ci_high": 0.03641394988030389,
+      "ci_low": 0.017133459793878897,
+      "gated": 1039,
+      "rate": 0.025024061597690085
+     },
+     "4": {
+      "accepts": 27,
+      "ci_high": 0.03823954035239218,
+      "ci_low": 0.01825500606626767,
+      "gated": 1020,
+      "rate": 0.026470588235294117
+     },
+     "5": {
+      "accepts": 20,
+      "ci_high": 0.0316003356802783,
+      "ci_low": 0.013372575990641962,
+      "gated": 971,
+      "rate": 0.02059732234809475
+     },
+     "6": {
+      "accepts": 21,
+      "ci_high": 0.03260272226578418,
+      "ci_low": 0.014086545547122251,
+      "gated": 978,
+      "rate": 0.02147239263803681
+     },
+     "7": {
+      "accepts": 21,
+      "ci_high": 0.033347706737212324,
+      "ci_low": 0.014411700193404183,
+      "gated": 956,
+      "rate": 0.021966527196652718
+     },
+     "8": {
+      "accepts": 12,
+      "ci_high": 0.021194443348038217,
+      "ci_low": 0.006989693460647503,
+      "gated": 984,
+      "rate": 0.012195121951219513
+     },
+     "9": {
+      "accepts": 16,
+      "ci_high": 0.025935158278866347,
+      "ci_low": 0.00991198379000612,
+      "gated": 996,
+      "rate": 0.01606425702811245
+     }
+    },
+    "cached_parent_calls": 216778,
+    "candidates": 20100,
+    "cell": "L1",
+    "ci_high": 0.026123751040216154,
+    "ci_low": 0.02023794901568546,
+    "drop_ci_high": 0.5093488625782541,
+    "drop_ci_low": 0.4955258276743892,
+    "drop_rate": 0.5024378109452736,
+    "drops": 10099,
+    "false_accept": 0.022997700229977002,
+    "gated": 10001,
+    "jge2": {
+     "accepts": 201,
+     "ci_high": 0.025710141096638443,
+     "ci_low": 0.019565253463283593,
+     "gated": 8960,
+     "rate": 0.022433035714285714
+    },
+    "mean_calls": 46.19178082191781,
+    "mean_calls_ci_high": 46.8996209906853,
+    "mean_calls_ci_low": 45.48394065315032,
+    "mean_calls_n": 10001,
+    "mean_pairs": 33.93370662933707,
+    "mean_pairs_ci_high": 34.37769432062883,
+    "mean_pairs_ci_low": 33.48971893804531,
+    "mean_pairs_n": 10001,
+    "screen": "P1",
+    "streams_or_runs": 2132,
+    "verdicts": {
+     "ACCEPT": 230,
+     "FUTILE": 7306,
+     "NOISE": 2465,
+     "REJECT": 0,
+     "SCREENED": 10099
+    }
+   },
+   {
+    "accepts": 252,
+    "by_j": {
+     "1": {
+      "accepts": 40,
+      "ci_high": 0.05064503523261776,
+      "ci_low": 0.027649896412098154,
+      "gated": 1067,
+      "rate": 0.03748828491096532
+     },
+     "10": {
+      "accepts": 21,
+      "ci_high": 0.03260272226578418,
+      "ci_low": 0.014086545547122251,
+      "gated": 978,
+      "rate": 0.02147239263803681
+     },
+     "2": {
+      "accepts": 29,
+      "ci_high": 0.04081178771853809,
+      "ci_low": 0.020005420592791215,
+      "gated": 1013,
+      "rate": 0.028627838104639685
+     },
+     "3": {
+      "accepts": 24,
+      "ci_high": 0.03497667806009676,
+      "ci_low": 0.01595606629948102,
+      "gated": 1014,
+      "rate": 0.023668639053254437
+     },
+     "4": {
+      "accepts": 24,
+      "ci_high": 0.034738529994873334,
+      "ci_low": 0.015846327179375973,
+      "gated": 1021,
+      "rate": 0.023506366307541625
+     },
+     "5": {
+      "accepts": 28,
+      "ci_high": 0.04148794950838476,
+      "ci_low": 0.02008738078603412,
+      "gated": 968,
+      "rate": 0.028925619834710745
+     },
+     "6": {
+      "accepts": 26,
+      "ci_high": 0.03715978804457418,
+      "ci_low": 0.017488081582031776,
+      "gated": 1018,
+      "rate": 0.025540275049115914
+     },
+     "7": {
+      "accepts": 23,
+      "ci_high": 0.03522081256527493,
+      "ci_low": 0.015802266329089307,
+      "gated": 973,
+      "rate": 0.023638232271325797
+     },
+     "8": {
+      "accepts": 23,
+      "ci_high": 0.03507763704924975,
+      "ci_low": 0.015737363043242823,
+      "gated": 977,
+      "rate": 0.02354145342886387
+     },
+     "9": {
+      "accepts": 14,
+      "ci_high": 0.024006343033770496,
+      "ci_low": 0.008589999528445472,
+      "gated": 973,
+      "rate": 0.014388489208633094
+     }
+    },
+    "cached_parent_calls": 185283,
+    "candidates": 28703,
+    "cell": "L1",
+    "ci_high": 0.028453352131929007,
+    "ci_low": 0.022301145719224157,
+    "drop_ci_high": 0.6570263752562461,
+    "drop_ci_low": 0.6460024345303866,
+    "drop_rate": 0.6515346827857715,
+    "drops": 18701,
+    "false_accept": 0.02519496100779844,
+    "gated": 10002,
+    "jge2": {
+     "accepts": 212,
+     "ci_high": 0.027093331255079723,
+     "ci_low": 0.020769857816084255,
+     "gated": 8935,
+     "rate": 0.023726916620033577
+    },
+    "mean_calls": 49.43101379724055,
+    "mean_calls_ci_high": 50.18905036312187,
+    "mean_calls_ci_low": 48.67297723135923,
+    "mean_calls_n": 10002,
+    "mean_pairs": 33.97780443911218,
+    "mean_pairs_ci_high": 34.42481067593487,
+    "mean_pairs_ci_low": 33.53079820228948,
+    "mean_pairs_n": 10002,
+    "screen": "P2",
+    "streams_or_runs": 2998,
+    "verdicts": {
+     "ACCEPT": 252,
+     "FUTILE": 7286,
+     "NOISE": 2464,
+     "REJECT": 0,
+     "SCREENED": 18701
+    }
+   },
+   {
+    "accepts": 217,
+    "by_j": {
+     "1": {
+      "accepts": 33,
+      "ci_high": 0.041605694946749955,
+      "ci_low": 0.021323526398888834,
+      "gated": 1106,
+      "rate": 0.029837251356238697
+     },
+     "10": {
+      "accepts": 22,
+      "ci_high": 0.0360190240901552,
+      "ci_low": 0.015878683875699788,
+      "gated": 918,
+      "rate": 0.023965141612200435
+     },
+     "2": {
+      "accepts": 46,
+      "ci_high": 0.05608718094808206,
+      "ci_low": 0.031934319376215284,
+      "gated": 1085,
+      "rate": 0.0423963133640553
+     },
+     "3": {
+      "accepts": 21,
+      "ci_high": 0.03052588258452745,
+      "ci_low": 0.013180874461706923,
+      "gated": 1045,
+      "rate": 0.020095693779904306
+     },
+     "4": {
+      "accepts": 16,
+      "ci_high": 0.025230283623006194,
+      "ci_low": 0.00964032654076094,
+      "gated": 1024,
+      "rate": 0.015625
+     },
+     "5": {
+      "accepts": 24,
+      "ci_high": 0.035079743978371575,
+      "ci_low": 0.016003564030090137,
+      "gated": 1011,
+      "rate": 0.02373887240356083
+     },
+     "6": {
+      "accepts": 19,
+      "ci_high": 0.030266241597343334,
+      "ci_low": 0.012523372652758281,
+      "gated": 974,
+      "rate": 0.019507186858316223
+     },
+     "7": {
+      "accepts": 10,
+      "ci_high": 0.018930783072274804,
+      "ci_low": 0.005626737214976784,
+      "gated": 967,
+      "rate": 0.010341261633919338
+     },
+     "8": {
+      "accepts": 18,
+      "ci_high": 0.02972019591712311,
+      "ci_low": 0.012005536090682169,
+      "gated": 951,
+      "rate": 0.01892744479495268
+     },
+     "9": {
+      "accepts": 8,
+      "ci_high": 0.016918154834010986,
+      "ci_low": 0.004374586149852062,
+      "gated": 928,
+      "rate": 0.008620689655172414
+     }
+    },
+    "cached_parent_calls": 253870,
+    "candidates": 11242,
+    "cell": "L1",
+    "ci_high": 0.024722515320844712,
+    "ci_low": 0.01900547743939049,
+    "drop_ci_high": 0.11558830634569792,
+    "drop_ci_low": 0.10403433975549445,
+    "drop_rate": 0.10967799323963708,
+    "drops": 1233,
+    "false_accept": 0.021680487561194926,
+    "gated": 10009,
+    "jge2": {
+     "accepts": 184,
+     "ci_high": 0.02383570274852469,
+     "ci_low": 0.01791214473925665,
+     "gated": 8903,
+     "rate": 0.020667190834550153
+    },
+    "mean_calls": 41.75981616545109,
+    "mean_calls_ci_high": 42.39249887756883,
+    "mean_calls_ci_low": 41.12713345333335,
+    "mean_calls_n": 10009,
+    "mean_pairs": 33.561994205215306,
+    "mean_pairs_ci_high": 34.00082685846801,
+    "mean_pairs_ci_low": 33.1231615519626,
+    "mean_pairs_n": 10009,
+    "screen": "P3",
+    "streams_or_runs": 1242,
+    "verdicts": {
+     "ACCEPT": 217,
+     "FUTILE": 7319,
+     "NOISE": 2473,
+     "REJECT": 0,
+     "SCREENED": 1233
+    }
+   },
+   {
+    "accepts": 459,
+    "by_j": {
+     "1": {
+      "accepts": 85,
+      "ci_high": 0.08987508706781679,
+      "ci_low": 0.059750713854409485,
+      "gated": 1158,
+      "rate": 0.07340241796200346
+     },
+     "10": {
+      "accepts": 27,
+      "ci_high": 0.04427248440212463,
+      "ci_low": 0.021170767035606906,
+      "gated": 880,
+      "rate": 0.03068181818181818
+     },
+     "2": {
+      "accepts": 75,
+      "ci_high": 0.08485891858608353,
+      "ci_low": 0.054890050339469934,
+      "gated": 1097,
+      "rate": 0.06836827711941659
+     },
+     "3": {
+      "accepts": 49,
+      "ci_high": 0.05980543309415319,
+      "ci_low": 0.03468105931830477,
+      "gated": 1074,
+      "rate": 0.04562383612662942
+     },
+     "4": {
+      "accepts": 43,
+      "ci_high": 0.05554678345444171,
+      "ci_low": 0.0310189034885154,
+      "gated": 1034,
+      "rate": 0.041586073500967116
+     },
+     "5": {
+      "accepts": 46,
+      "ci_high": 0.06306223187518226,
+      "ci_low": 0.03596375832932504,
+      "gated": 964,
+      "rate": 0.04771784232365145
+     },
+     "6": {
+      "accepts": 40,
+      "ci_high": 0.05566551660427041,
+      "ci_low": 0.03042802363401924,
+      "gated": 970,
+      "rate": 0.041237113402061855
+     },
+     "7": {
+      "accepts": 30,
+      "ci_high": 0.043276471909082154,
+      "ci_low": 0.021481870570310035,
+      "gated": 982,
+      "rate": 0.03054989816700611
+     },
+     "8": {
+      "accepts": 40,
+      "ci_high": 0.05797622966586338,
+      "ci_low": 0.031708987040785924,
+      "gated": 931,
+      "rate": 0.04296455424274973
+     },
+     "9": {
+      "accepts": 24,
+      "ci_high": 0.0389431039136464,
+      "ci_low": 0.01778605662104324,
+      "gated": 910,
+      "rate": 0.026373626373626374
+     }
+    },
+    "cached_parent_calls": 354366,
+    "candidates": 24050,
+    "cell": "L1",
+    "ci_high": 0.05017887360287923,
+    "ci_low": 0.04196987371736925,
+    "drop_ci_high": 0.5904145870288225,
+    "drop_ci_low": 0.5779576876007185,
+    "drop_rate": 0.5841995841995842,
+    "drops": 14050,
+    "false_accept": 0.0459,
+    "gated": 10000,
+    "jge2": {
+     "accepts": 374,
+     "ci_high": 0.046695843792159825,
+     "ci_low": 0.03829793122864274,
+     "gated": 8842,
+     "rate": 0.04229812259669758
+    },
+    "mean_calls": 66.0188,
+    "mean_calls_ci_high": 66.65746052041608,
+    "mean_calls_ci_low": 65.38013947958392,
+    "mean_calls_n": 10000,
+    "mean_pairs": 50.7277,
+    "mean_pairs_ci_high": 51.06526623984274,
+    "mean_pairs_ci_low": 50.390133760157255,
+    "mean_pairs_n": 10000,
+    "screen": "V1",
+    "streams_or_runs": 2660,
+    "verdicts": {
+     "ACCEPT": 459,
+     "FUTILE": 4650,
+     "NOISE": 4891,
+     "REJECT": 0,
+     "SCREENED": 14050
+    }
+   },
+   {
+    "accepts": 489,
+    "by_j": {
+     "1": {
+      "accepts": 102,
+      "ci_high": 0.09544261797785072,
+      "ci_low": 0.06581962059947719,
+      "gated": 1285,
+      "rate": 0.07937743190661478
+     },
+     "10": {
+      "accepts": 36,
+      "ci_high": 0.059320512268726595,
+      "ci_low": 0.031416143613000554,
+      "gated": 832,
+      "rate": 0.04326923076923077
+     },
+     "2": {
+      "accepts": 72,
+      "ci_high": 0.0759592478727697,
+      "ci_low": 0.0486079027958604,
+      "gated": 1183,
+      "rate": 0.060862214708368556
+     },
+     "3": {
+      "accepts": 77,
+      "ci_high": 0.08577314302750749,
+      "ci_low": 0.05580883490472924,
+      "gated": 1111,
+      "rate": 0.06930693069306931
+     },
+     "4": {
+      "accepts": 51,
+      "ci_high": 0.0642705295388803,
+      "ci_low": 0.03771177028267669,
+      "gated": 1034,
+      "rate": 0.04932301740812379
+     },
+     "5": {
+      "accepts": 47,
+      "ci_high": 0.06300134760699119,
+      "ci_low": 0.036144728944775995,
+      "gated": 983,
+      "rate": 0.04781281790437437
+     },
+     "6": {
+      "accepts": 25,
+      "ci_high": 0.03913185195978911,
+      "ci_low": 0.018155957931311,
+      "gated": 936,
+      "rate": 0.026709401709401708
+     },
+     "7": {
+      "accepts": 33,
+      "ci_high": 0.05043464046104297,
+      "ci_low": 0.025908050556399026,
+      "gated": 911,
+      "rate": 0.036223929747530186
+     },
+     "8": {
+      "accepts": 24,
+      "ci_high": 0.040351060666514636,
+      "ci_low": 0.018436670735933657,
+      "gated": 878,
+      "rate": 0.02733485193621868
+     },
+     "9": {
+      "accepts": 22,
+      "ci_high": 0.03869672021204711,
+      "ci_low": 0.017072860902001066,
+      "gated": 854,
+      "rate": 0.02576112412177986
+     }
+    },
+    "cached_parent_calls": 383576,
+    "candidates": 48747,
+    "cell": "L1",
+    "ci_high": 0.0532656010388282,
+    "ci_low": 0.044812214183745286,
+    "drop_ci_high": 0.79827785161749,
+    "drop_ci_low": 0.7911068469885936,
+    "drop_rate": 0.794715572240343,
+    "drops": 38740,
+    "false_accept": 0.04886579394423903,
+    "gated": 10007,
+    "jge2": {
+     "accepts": 387,
+     "ci_high": 0.048896323062789314,
+     "ci_low": 0.04024596338505775,
+     "gated": 8722,
+     "rate": 0.044370557211648703
+    },
+    "mean_calls": 57.36224642750075,
+    "mean_calls_ci_high": 57.96053526440227,
+    "mean_calls_ci_low": 56.76395759059923,
+    "mean_calls_n": 10007,
+    "mean_pairs": 47.84650744478865,
+    "mean_pairs_ci_high": 48.22449997696233,
+    "mean_pairs_ci_low": 47.46851491261497,
+    "mean_pairs_n": 10007,
+    "screen": "V2",
+    "streams_or_runs": 5159,
+    "verdicts": {
+     "ACCEPT": 489,
+     "FUTILE": 4938,
+     "NOISE": 4580,
+     "REJECT": 0,
+     "SCREENED": 38740
+    }
+   },
+   {
+    "accepts": 736,
+    "by_j": {
+     "1": {
+      "accepts": 181,
+      "ci_high": 0.14293520868487725,
+      "ci_low": 0.10887579009929586,
+      "gated": 1449,
+      "rate": 0.12491373360938578
+     },
+     "10": {
+      "accepts": 33,
+      "ci_high": 0.06147211823981181,
+      "ci_low": 0.03166951590047245,
+      "gated": 746,
+      "rate": 0.04423592493297587
+     },
+     "2": {
+      "accepts": 128,
+      "ci_high": 0.11875203125456851,
+      "ci_low": 0.08555130940050831,
+      "gated": 1268,
+      "rate": 0.10094637223974763
+     },
+     "3": {
+      "accepts": 87,
+      "ci_high": 0.09319063471314369,
+      "ci_low": 0.06228673275703832,
+      "gated": 1140,
+      "rate": 0.07631578947368421
+     },
+     "4": {
+      "accepts": 80,
+      "ci_high": 0.09356295813497112,
+      "ci_low": 0.061466405496846614,
+      "gated": 1053,
+      "rate": 0.07597340930674264
+     },
+     "5": {
+      "accepts": 57,
+      "ci_high": 0.07514635079811169,
+      "ci_low": 0.04548884312881267,
+      "gated": 973,
+      "rate": 0.05858170606372045
+     },
+     "6": {
+      "accepts": 50,
+      "ci_high": 0.07124315611050516,
+      "ci_low": 0.041647448922482476,
+      "gated": 916,
+      "rate": 0.05458515283842795
+     },
+     "7": {
+      "accepts": 49,
+      "ci_high": 0.07401853515332242,
+      "ci_low": 0.043061948638250164,
+      "gated": 866,
+      "rate": 0.05658198614318707
+     },
+     "8": {
+      "accepts": 42,
+      "ci_high": 0.06875891311540241,
+      "ci_low": 0.03825500275928582,
+      "gated": 817,
+      "rate": 0.051407588739290085
+     },
+     "9": {
+      "accepts": 29,
+      "ci_high": 0.05322357109351794,
+      "ci_low": 0.026178286781810393,
+      "gated": 775,
+      "rate": 0.03741935483870968
+     }
+    },
+    "cached_parent_calls": 414435,
+    "candidates": 285213,
+    "cell": "L1",
+    "ci_high": 0.07885962027441738,
+    "ci_low": 0.06862362555234543,
+    "drop_ci_high": 0.9655968648397545,
+    "drop_ci_low": 0.9642465435772424,
+    "drop_rate": 0.9649279661165515,
+    "drops": 275210,
+    "false_accept": 0.0735779266220134,
+    "gated": 10003,
+    "jge2": {
+     "accepts": 555,
+     "ci_high": 0.07029958166084815,
+     "ci_low": 0.059854904628757165,
+     "gated": 8554,
+     "rate": 0.06488192658405424
+    },
+    "mean_calls": 62.82625212436269,
+    "mean_calls_ci_high": 63.41337355082791,
+    "mean_calls_ci_low": 62.239130697897465,
+    "mean_calls_n": 10003,
+    "mean_pairs": 52.12866140157953,
+    "mean_pairs_ci_high": 52.467598511747134,
+    "mean_pairs_ci_low": 51.78972429141192,
+    "mean_pairs_n": 10003,
+    "screen": "V3",
+    "streams_or_runs": 28970,
+    "verdicts": {
+     "ACCEPT": 736,
+     "FUTILE": 3884,
+     "NOISE": 5383,
+     "REJECT": 0,
+     "SCREENED": 275210
+    }
+   },
+   {
+    "accepts": 400,
+    "by_j": {
+     "1": {
+      "accepts": 82,
+      "ci_high": 0.08193350245421688,
+      "ci_low": 0.053987961489006364,
+      "gated": 1231,
+      "rate": 0.06661251015434606
+     },
+     "10": {
+      "accepts": 31,
+      "ci_high": 0.05059369913694452,
+      "ci_low": 0.025449620514637495,
+      "gated": 862,
+      "rate": 0.03596287703016241
+     },
+     "2": {
+      "accepts": 66,
+      "ci_high": 0.07242829641047147,
+      "ci_low": 0.045403568310679286,
+      "gated": 1149,
+      "rate": 0.057441253263707574
+     },
+     "3": {
+      "accepts": 56,
+      "ci_high": 0.06655256861486177,
+      "ci_low": 0.040032856407837436,
+      "gated": 1083,
+      "rate": 0.05170821791320406
+     },
+     "4": {
+      "accepts": 40,
+      "ci_high": 0.052601385284146686,
+      "ci_low": 0.02873164425524597,
+      "gated": 1027,
+      "rate": 0.03894839337877313
+     },
+     "5": {
+      "accepts": 34,
+      "ci_high": 0.047751021193413304,
+      "ci_low": 0.02475448226644424,
+      "gated": 987,
+      "rate": 0.034447821681864235
+     },
+     "6": {
+      "accepts": 22,
+      "ci_high": 0.034705681815388904,
+      "ci_low": 0.01529367636423958,
+      "gated": 953,
+      "rate": 0.023084994753410283
+     },
+     "7": {
+      "accepts": 31,
+      "ci_high": 0.04687499835992155,
+      "ci_low": 0.02355561658494125,
+      "gated": 931,
+      "rate": 0.03329752953813104
+     },
+     "8": {
+      "accepts": 18,
+      "ci_high": 0.03139233022526484,
+      "ci_low": 0.012687810635587127,
+      "gated": 900,
+      "rate": 0.02
+     },
+     "9": {
+      "accepts": 20,
+      "ci_high": 0.03476505413848242,
+      "ci_low": 0.014726261021974768,
+      "gated": 882,
+      "rate": 0.022675736961451247
+     }
+    },
+    "cached_parent_calls": 356314,
+    "candidates": 46935,
+    "cell": "L1",
+    "ci_high": 0.04399874065069025,
+    "ci_low": 0.03631439670171296,
+    "drop_ci_high": 0.7905144119824435,
+    "drop_ci_low": 0.7831043473050266,
+    "drop_rate": 0.7868328539469479,
+    "drops": 36930,
+    "false_accept": 0.0399800099950025,
+    "gated": 10005,
+    "jge2": {
+     "accepts": 318,
+     "ci_high": 0.04036144793083636,
+     "ci_low": 0.032531353998017,
+     "gated": 8774,
+     "rate": 0.036243446546615
+    },
+    "mean_calls": 53.70954522738631,
+    "mean_calls_ci_high": 54.32057583405526,
+    "mean_calls_ci_low": 53.09851462071735,
+    "mean_calls_n": 10005,
+    "mean_pairs": 44.661569215392305,
+    "mean_pairs_ci_high": 45.06539488870295,
+    "mean_pairs_ci_low": 44.25774354208166,
+    "mean_pairs_n": 10005,
+    "screen": "V3x4",
+    "streams_or_runs": 4924,
+    "verdicts": {
+     "ACCEPT": 400,
+     "FUTILE": 5574,
+     "NOISE": 4031,
+     "REJECT": 0,
+     "SCREENED": 36930
+    }
+   },
+   {
+    "accepts": 195,
+    "by_j": {
+     "1": {
+      "accepts": 39,
+      "ci_high": 0.045051146613171326,
+      "ci_low": 0.024374184679950846,
+      "gated": 1175,
+      "rate": 0.033191489361702124
+     },
+     "10": {
+      "accepts": 6,
+      "ci_high": 0.02603348682010754,
+      "ci_low": 0.005533173411434257,
+      "gated": 498,
+      "rate": 0.012048192771084338
+     },
+     "11": {
+      "accepts": 6,
+      "ci_high": 0.03627682342142234,
+      "ci_low": 0.0077466164362617294,
+      "gated": 356,
+      "rate": 0.016853932584269662
+     },
+     "12": {
+      "accepts": 6,
+      "ci_high": 0.05744667670711609,
+      "ci_low": 0.012388259565339909,
+      "gated": 223,
+      "rate": 0.026905829596412557
+     },
+     "13": {
+      "accepts": 2,
+      "ci_high": 0.04889254477653414,
+      "ci_low": 0.003790752490395701,
+      "gated": 145,
+      "rate": 0.013793103448275862
+     },
+     "14": {
+      "accepts": 5,
+      "ci_high": 0.12353736221799518,
+      "ci_low": 0.023960971616961965,
+      "gated": 90,
+      "rate": 0.05555555555555555
+     },
+     "15": {
+      "accepts": 0,
+      "ci_high": 0.08029560375848066,
+      "ci_low": 0.0,
+      "gated": 44,
+      "rate": 0.0
+     },
+     "16": {
+      "accepts": 1,
+      "ci_high": 0.28328737570298945,
+      "ci_low": 0.01111934476464252,
+      "gated": 16,
+      "rate": 0.0625
+     },
+     "17": {
+      "accepts": 0,
+      "ci_high": 0.35433043506668743,
+      "ci_low": 5.551115123125783e-17,
+      "gated": 7,
+      "rate": 0.0
+     },
+     "18": {
+      "accepts": 1,
+      "ci_high": 0.7923403991979522,
+      "ci_low": 0.06149194472039621,
+      "gated": 3,
+      "rate": 0.3333333333333333
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.6576197724933469,
+      "ci_low": 0.0,
+      "gated": 2,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 23,
+      "ci_high": 0.030599579033553852,
+      "ci_low": 0.013710184293403264,
+      "gated": 1121,
+      "rate": 0.020517395182872437
+     },
+     "20": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "3": {
+      "accepts": 21,
+      "ci_high": 0.029542788179988573,
+      "ci_low": 0.012752566410500417,
+      "gated": 1080,
+      "rate": 0.019444444444444445
+     },
+     "4": {
+      "accepts": 21,
+      "ci_high": 0.030701020117991955,
+      "ci_low": 0.013257204243872524,
+      "gated": 1039,
+      "rate": 0.02021174205967276
+     },
+     "5": {
+      "accepts": 14,
+      "ci_high": 0.023455296281730334,
+      "ci_low": 0.008391211521867748,
+      "gated": 996,
+      "rate": 0.014056224899598393
+     },
+     "6": {
+      "accepts": 16,
+      "ci_high": 0.02741211277738936,
+      "ci_low": 0.0104816150629851,
+      "gated": 942,
+      "rate": 0.016985138004246284
+     },
+     "7": {
+      "accepts": 17,
+      "ci_high": 0.03146444426422532,
+      "ci_low": 0.012392348236699118,
+      "gated": 859,
+      "rate": 0.01979045401629802
+     },
+     "8": {
+      "accepts": 10,
+      "ci_high": 0.02398735291043031,
+      "ci_low": 0.0071437102438251035,
+      "gated": 762,
+      "rate": 0.013123359580052493
+     },
+     "9": {
+      "accepts": 7,
+      "ci_high": 0.02236825687015629,
+      "ci_low": 0.005299720392538848,
+      "gated": 641,
+      "rate": 0.0109204368174727
+     }
+    },
+    "cached_parent_calls": 258342,
+    "candidates": 10000,
+    "cell": "L2",
+    "ci_high": 0.022400389939914802,
+    "ci_low": 0.016968632494305403,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.0195,
+    "gated": 10000,
+    "jge2": {
+     "accepts": 156,
+     "ci_high": 0.02064361999885326,
+     "ci_low": 0.015130208344744892,
+     "gated": 8825,
+     "rate": 0.017677053824362608
+    },
+    "mean_calls": 41.5286,
+    "mean_calls_ci_high": 42.14919010326369,
+    "mean_calls_ci_low": 40.9080098967363,
+    "mean_calls_n": 10000,
+    "mean_pairs": 33.6814,
+    "mean_pairs_ci_high": 34.11664733082344,
+    "mean_pairs_ci_low": 33.24615266917655,
+    "mean_pairs_n": 10000,
+    "n0v2": {
+     "diff": -0.004300000000000002,
+     "mc_se": 0.0020579919824916713,
+     "n": 10000,
+     "rate": 0.0238
+    },
+    "screen": "P0",
+    "streams_or_runs": 250,
+    "verdicts": {
+     "ACCEPT": 195,
+     "FUTILE": 7343,
+     "NOISE": 2462,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 265,
+    "by_j": {
+     "1": {
+      "accepts": 38,
+      "ci_high": 0.04602175952947918,
+      "ci_low": 0.024706913834542075,
+      "gated": 1125,
+      "rate": 0.033777777777777775
+     },
+     "10": {
+      "accepts": 5,
+      "ci_high": 0.02337837821749783,
+      "ci_low": 0.004313319972866582,
+      "gated": 496,
+      "rate": 0.010080645161290322
+     },
+     "11": {
+      "accepts": 7,
+      "ci_high": 0.03603290181630869,
+      "ci_low": 0.00858843103225665,
+      "gated": 396,
+      "rate": 0.017676767676767676
+     },
+     "12": {
+      "accepts": 3,
+      "ci_high": 0.0346807804270196,
+      "ci_low": 0.0040893198805342975,
+      "gated": 250,
+      "rate": 0.012
+     },
+     "13": {
+      "accepts": 5,
+      "ci_high": 0.07237814947578017,
+      "ci_low": 0.013678386706999463,
+      "gated": 157,
+      "rate": 0.03184713375796178
+     },
+     "14": {
+      "accepts": 1,
+      "ci_high": 0.05782291296278563,
+      "ci_low": 0.0018803957480879353,
+      "gated": 94,
+      "rate": 0.010638297872340425
+     },
+     "15": {
+      "accepts": 1,
+      "ci_high": 0.1349487611595213,
+      "ci_low": 0.004660587685768783,
+      "gated": 38,
+      "rate": 0.02631578947368421
+     },
+     "16": {
+      "accepts": 1,
+      "ci_high": 0.28328737570298945,
+      "ci_low": 0.01111934476464252,
+      "gated": 16,
+      "rate": 0.0625
+     },
+     "17": {
+      "accepts": 0,
+      "ci_high": 0.32440756488388023,
+      "ci_low": 0.0,
+      "gated": 8,
+      "rate": 0.0
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 38,
+      "ci_high": 0.04854917741523985,
+      "ci_low": 0.026080066163247782,
+      "gated": 1066,
+      "rate": 0.03564727954971857
+     },
+     "20": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "3": {
+      "accepts": 38,
+      "ci_high": 0.05003964831780545,
+      "ci_low": 0.026890655576026747,
+      "gated": 1034,
+      "rate": 0.0367504835589942
+     },
+     "4": {
+      "accepts": 42,
+      "ci_high": 0.05234069142529076,
+      "ci_low": 0.029005934140120183,
+      "gated": 1076,
+      "rate": 0.03903345724907063
+     },
+     "5": {
+      "accepts": 24,
+      "ci_high": 0.035357579378607756,
+      "ci_low": 0.016131618217025263,
+      "gated": 1003,
+      "rate": 0.023928215353938187
+     },
+     "6": {
+      "accepts": 21,
+      "ci_high": 0.033451941560715445,
+      "ci_low": 0.01445720618586491,
+      "gated": 953,
+      "rate": 0.022035676810073453
+     },
+     "7": {
+      "accepts": 16,
+      "ci_high": 0.029903441350382396,
+      "ci_low": 0.011443749022185982,
+      "gated": 863,
+      "rate": 0.01853997682502897
+     },
+     "8": {
+      "accepts": 13,
+      "ci_high": 0.02798473482541964,
+      "ci_low": 0.009653885719325303,
+      "gated": 789,
+      "rate": 0.016476552598225603
+     },
+     "9": {
+      "accepts": 12,
+      "ci_high": 0.03169956875558749,
+      "ci_low": 0.01049459538568055,
+      "gated": 656,
+      "rate": 0.018292682926829267
+     }
+    },
+    "cached_parent_calls": 216592,
+    "candidates": 20000,
+    "cell": "L2",
+    "ci_high": 0.02976615949903635,
+    "ci_low": 0.02347507913160635,
+    "drop_ci_high": 0.5057790562491823,
+    "drop_ci_low": 0.49192138543374675,
+    "drop_rate": 0.49885,
+    "drops": 9977,
+    "false_accept": 0.026439189863314377,
+    "gated": 10023,
+    "jge2": {
+     "accepts": 227,
+     "ci_high": 0.0289978953868553,
+     "ci_low": 0.022434323546568442,
+     "gated": 8898,
+     "rate": 0.025511350865363002
+    },
+    "mean_calls": 46.96597825002494,
+    "mean_calls_ci_high": 47.681499662228205,
+    "mean_calls_ci_low": 46.25045683782167,
+    "mean_calls_n": 10023,
+    "mean_pairs": 34.28773820213509,
+    "mean_pairs_ci_high": 34.73245916773621,
+    "mean_pairs_ci_low": 33.84301723653397,
+    "mean_pairs_n": 10023,
+    "screen": "P1",
+    "streams_or_runs": 500,
+    "verdicts": {
+     "ACCEPT": 265,
+     "FUTILE": 7263,
+     "NOISE": 2495,
+     "REJECT": 0,
+     "SCREENED": 9977
+    }
+   },
+   {
+    "accepts": 279,
+    "by_j": {
+     "1": {
+      "accepts": 48,
+      "ci_high": 0.05707121257024684,
+      "ci_low": 0.03288889662119084,
+      "gated": 1106,
+      "rate": 0.0433996383363472
+     },
+     "10": {
+      "accepts": 13,
+      "ci_high": 0.04205934317930747,
+      "ci_low": 0.01458285595113418,
+      "gated": 523,
+      "rate": 0.0248565965583174
+     },
+     "11": {
+      "accepts": 8,
+      "ci_high": 0.043468867598368,
+      "ci_low": 0.011365807469991988,
+      "gated": 358,
+      "rate": 0.0223463687150838
+     },
+     "12": {
+      "accepts": 8,
+      "ci_high": 0.06044160650774316,
+      "ci_low": 0.015918258891511296,
+      "gated": 256,
+      "rate": 0.03125
+     },
+     "13": {
+      "accepts": 4,
+      "ci_high": 0.06102661493792126,
+      "ci_low": 0.009524838224461082,
+      "gated": 164,
+      "rate": 0.024390243902439025
+     },
+     "14": {
+      "accepts": 4,
+      "ci_high": 0.09652513868491805,
+      "ci_low": 0.015354071528489173,
+      "gated": 102,
+      "rate": 0.0392156862745098
+     },
+     "15": {
+      "accepts": 2,
+      "ci_high": 0.1424852767789945,
+      "ci_low": 0.011748275966789345,
+      "gated": 47,
+      "rate": 0.0425531914893617
+     },
+     "16": {
+      "accepts": 1,
+      "ci_high": 0.19544063736193734,
+      "ci_low": 0.007096233501987265,
+      "gated": 25,
+      "rate": 0.04
+     },
+     "17": {
+      "accepts": 1,
+      "ci_high": 0.4041500267952385,
+      "ci_low": 0.017876213095072896,
+      "gated": 10,
+      "rate": 0.1
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.6576197724933469,
+      "ci_low": 0.0,
+      "gated": 2,
+      "rate": 0.0
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 31,
+      "ci_high": 0.04148374869275772,
+      "ci_low": 0.02081647455375,
+      "gated": 1053,
+      "rate": 0.029439696106362774
+     },
+     "3": {
+      "accepts": 28,
+      "ci_high": 0.037456152493560275,
+      "ci_low": 0.018115128060802538,
+      "gated": 1073,
+      "rate": 0.0260950605778192
+     },
+     "4": {
+      "accepts": 25,
+      "ci_high": 0.03621382363299901,
+      "ci_low": 0.016788008841134787,
+      "gated": 1012,
+      "rate": 0.024703557312252964
+     },
+     "5": {
+      "accepts": 26,
+      "ci_high": 0.03782382884268993,
+      "ci_low": 0.017803938201616326,
+      "gated": 1000,
+      "rate": 0.026
+     },
+     "6": {
+      "accepts": 26,
+      "ci_high": 0.038203097577067746,
+      "ci_low": 0.017984394225655356,
+      "gated": 990,
+      "rate": 0.026262626262626262
+     },
+     "7": {
+      "accepts": 12,
+      "ci_high": 0.025010094259077624,
+      "ci_low": 0.008259599214198986,
+      "gated": 833,
+      "rate": 0.014405762304921969
+     },
+     "8": {
+      "accepts": 24,
+      "ci_high": 0.04514561842370252,
+      "ci_low": 0.020656273873631857,
+      "gated": 784,
+      "rate": 0.030612244897959183
+     },
+     "9": {
+      "accepts": 18,
+      "ci_high": 0.041818356829257816,
+      "ci_low": 0.01695860097147945,
+      "gated": 674,
+      "rate": 0.026706231454005934
+     }
+    },
+    "cached_parent_calls": 189828,
+    "candidates": 28840,
+    "cell": "L2",
+    "ci_high": 0.03127296734290796,
+    "ci_low": 0.024816715331059516,
+    "drop_ci_high": 0.658282415912861,
+    "drop_ci_low": 0.6472940799427077,
+    "drop_rate": 0.6528085991678225,
+    "drops": 18827,
+    "false_accept": 0.02786377708978328,
+    "gated": 10013,
+    "jge2": {
+     "accepts": 231,
+     "ci_high": 0.02944541872006899,
+     "ci_low": 0.022832636160995623,
+     "gated": 8907,
+     "rate": 0.02593465813405187
+    },
+    "mean_calls": 50.36312793368621,
+    "mean_calls_ci_high": 51.12212588956883,
+    "mean_calls_ci_low": 49.60412997780359,
+    "mean_calls_n": 10013,
+    "mean_pairs": 34.66064116648357,
+    "mean_pairs_ci_high": 35.108067523627355,
+    "mean_pairs_ci_low": 34.21321480933979,
+    "mean_pairs_n": 10013,
+    "screen": "P2",
+    "streams_or_runs": 721,
+    "verdicts": {
+     "ACCEPT": 279,
+     "FUTILE": 7209,
+     "NOISE": 2525,
+     "REJECT": 0,
+     "SCREENED": 18827
+    }
+   },
+   {
+    "accepts": 208,
+    "by_j": {
+     "1": {
+      "accepts": 40,
+      "ci_high": 0.045599565238875886,
+      "ci_low": 0.02486482999558938,
+      "gated": 1186,
+      "rate": 0.03372681281618887
+     },
+     "10": {
+      "accepts": 9,
+      "ci_high": 0.03398617485062686,
+      "ci_low": 0.009536452538550219,
+      "gated": 498,
+      "rate": 0.018072289156626505
+     },
+     "11": {
+      "accepts": 9,
+      "ci_high": 0.04760466329648893,
+      "ci_low": 0.013432028462691398,
+      "gated": 354,
+      "rate": 0.025423728813559324
+     },
+     "12": {
+      "accepts": 6,
+      "ci_high": 0.05821290028774992,
+      "ci_low": 0.012557987751287386,
+      "gated": 220,
+      "rate": 0.02727272727272727
+     },
+     "13": {
+      "accepts": 0,
+      "ci_high": 0.027275057024116055,
+      "ci_low": 1.734723475976807e-18,
+      "gated": 137,
+      "rate": 0.0
+     },
+     "14": {
+      "accepts": 1,
+      "ci_high": 0.06666881598048346,
+      "ci_low": 0.0021826500585387723,
+      "gated": 81,
+      "rate": 0.012345679012345678
+     },
+     "15": {
+      "accepts": 0,
+      "ci_high": 0.08200980322579117,
+      "ci_low": 0.0,
+      "gated": 43,
+      "rate": 0.0
+     },
+     "16": {
+      "accepts": 0,
+      "ci_high": 0.17587922364665765,
+      "ci_low": 0.0,
+      "gated": 18,
+      "rate": 0.0
+     },
+     "17": {
+      "accepts": 1,
+      "ci_high": 0.5131278292743189,
+      "ci_low": 0.02567962434474355,
+      "gated": 7,
+      "rate": 0.14285714285714285
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.4898908364545973,
+      "ci_low": 0.0,
+      "gated": 4,
+      "rate": 0.0
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 25,
+      "ci_high": 0.03228573364380912,
+      "ci_low": 0.0149501853553118,
+      "gated": 1136,
+      "rate": 0.022007042253521125
+     },
+     "20": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "3": {
+      "accepts": 20,
+      "ci_high": 0.02843063506598159,
+      "ci_low": 0.012019431190385026,
+      "gated": 1080,
+      "rate": 0.018518518518518517
+     },
+     "4": {
+      "accepts": 25,
+      "ci_high": 0.03527921413407334,
+      "ci_low": 0.016350358477645786,
+      "gated": 1039,
+      "rate": 0.02406159769008662
+     },
+     "5": {
+      "accepts": 24,
+      "ci_high": 0.03532260952343756,
+      "ci_low": 0.016115499483663007,
+      "gated": 1004,
+      "rate": 0.02390438247011952
+     },
+     "6": {
+      "accepts": 13,
+      "ci_high": 0.02361711532494718,
+      "ci_low": 0.008134472712187252,
+      "gated": 936,
+      "rate": 0.013888888888888888
+     },
+     "7": {
+      "accepts": 16,
+      "ci_high": 0.02963073653987454,
+      "ci_low": 0.011338353869957227,
+      "gated": 871,
+      "rate": 0.018369690011481057
+     },
+     "8": {
+      "accepts": 15,
+      "ci_high": 0.0318913635746821,
+      "ci_low": 0.011840409174050253,
+      "gated": 770,
+      "rate": 0.01948051948051948
+     },
+     "9": {
+      "accepts": 4,
+      "ci_high": 0.015909410952812956,
+      "ci_low": 0.002425520413031253,
+      "gated": 642,
+      "rate": 0.006230529595015576
+     }
+    },
+    "cached_parent_calls": 251296,
+    "candidates": 11360,
+    "cell": "L2",
+    "ci_high": 0.02372036152182106,
+    "ci_low": 0.01813052503216652,
+    "drop_ci_high": 0.12329947987612519,
+    "drop_ci_low": 0.11146633135841089,
+    "drop_rate": 0.11725352112676056,
+    "drops": 1332,
+    "false_accept": 0.020741922616673316,
+    "gated": 10028,
+    "jge2": {
+     "accepts": 168,
+     "ci_high": 0.022061832360380305,
+     "ci_low": 0.016356384877937793,
+     "gated": 8842,
+     "rate": 0.019000226193168965
+    },
+    "mean_calls": 42.15456721180694,
+    "mean_calls_ci_high": 42.795112388934754,
+    "mean_calls_ci_low": 41.51402203467913,
+    "mean_calls_n": 10028,
+    "mean_pairs": 33.60700039888313,
+    "mean_pairs_ci_high": 34.04560649064647,
+    "mean_pairs_ci_low": 33.16839430711979,
+    "mean_pairs_n": 10028,
+    "screen": "P3",
+    "streams_or_runs": 284,
+    "verdicts": {
+     "ACCEPT": 208,
+     "FUTILE": 7348,
+     "NOISE": 2472,
+     "REJECT": 0,
+     "SCREENED": 1332
+    }
+   },
+   {
+    "accepts": 473,
+    "by_j": {
+     "1": {
+      "accepts": 88,
+      "ci_high": 0.08304115212809805,
+      "ci_low": 0.05552851491282864,
+      "gated": 1294,
+      "rate": 0.06800618238021638
+     },
+     "10": {
+      "accepts": 13,
+      "ci_high": 0.04723964048327571,
+      "ci_low": 0.01640971957066703,
+      "gated": 465,
+      "rate": 0.02795698924731183
+     },
+     "11": {
+      "accepts": 13,
+      "ci_high": 0.06468354602463139,
+      "ci_low": 0.02261264947969112,
+      "gated": 338,
+      "rate": 0.038461538461538464
+     },
+     "12": {
+      "accepts": 2,
+      "ci_high": 0.03503535902804605,
+      "ci_low": 0.0026927192157608845,
+      "gated": 204,
+      "rate": 0.00980392156862745
+     },
+     "13": {
+      "accepts": 2,
+      "ci_high": 0.054358461159778264,
+      "ci_low": 0.00422920584405527,
+      "gated": 130,
+      "rate": 0.015384615384615385
+     },
+     "14": {
+      "accepts": 1,
+      "ci_high": 0.056666176227157854,
+      "ci_low": 0.0018411702168162486,
+      "gated": 96,
+      "rate": 0.010416666666666666
+     },
+     "15": {
+      "accepts": 0,
+      "ci_high": 0.08566757018443186,
+      "ci_low": 0.0,
+      "gated": 41,
+      "rate": 0.0
+     },
+     "16": {
+      "accepts": 0,
+      "ci_high": 0.13319225093904846,
+      "ci_low": 1.3877787807814457e-17,
+      "gated": 25,
+      "rate": 0.0
+     },
+     "17": {
+      "accepts": 0,
+      "ci_high": 0.3903342879021653,
+      "ci_low": 2.7755575615628914e-17,
+      "gated": 6,
+      "rate": 0.0
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.4898908364545973,
+      "ci_low": 0.0,
+      "gated": 4,
+      "rate": 0.0
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 74,
+      "ci_high": 0.08044603296853836,
+      "ci_low": 0.05183831488617132,
+      "gated": 1144,
+      "rate": 0.06468531468531469
+     },
+     "3": {
+      "accepts": 63,
+      "ci_high": 0.07157581095608655,
+      "ci_low": 0.04437047572402105,
+      "gated": 1116,
+      "rate": 0.056451612903225805
+     },
+     "4": {
+      "accepts": 62,
+      "ci_high": 0.07352040779233433,
+      "ci_low": 0.045419420748481903,
+      "gated": 1071,
+      "rate": 0.05788982259570495
+     },
+     "5": {
+      "accepts": 43,
+      "ci_high": 0.05674397971050145,
+      "ci_low": 0.03169645362738617,
+      "gated": 1012,
+      "rate": 0.042490118577075096
+     },
+     "6": {
+      "accepts": 29,
+      "ci_high": 0.046769240461406895,
+      "ci_low": 0.022963019127505195,
+      "gated": 883,
+      "rate": 0.03284258210645526
+     },
+     "7": {
+      "accepts": 40,
+      "ci_high": 0.06503693866960339,
+      "ci_low": 0.0356322318342448,
+      "gated": 829,
+      "rate": 0.04825090470446321
+     },
+     "8": {
+      "accepts": 25,
+      "ci_high": 0.05096531823203586,
+      "ci_low": 0.023727193084917855,
+      "gated": 717,
+      "rate": 0.03486750348675035
+     },
+     "9": {
+      "accepts": 18,
+      "ci_high": 0.044991971587873866,
+      "ci_low": 0.018264357862544794,
+      "gated": 626,
+      "rate": 0.02875399361022364
+     }
+    },
+    "cached_parent_calls": 347874,
+    "candidates": 23840,
+    "cell": "L2",
+    "ci_high": 0.051626974481857824,
+    "ci_low": 0.04330171919471021,
+    "drop_ci_high": 0.586703813176974,
+    "drop_ci_low": 0.574176303671015,
+    "drop_rate": 0.5804530201342282,
+    "drops": 13838,
+    "false_accept": 0.04729054189162168,
+    "gated": 10002,
+    "jge2": {
+     "accepts": 385,
+     "ci_high": 0.048734504718084215,
+     "ci_low": 0.04009188892997555,
+     "gated": 8708,
+     "rate": 0.04421221864951769
+    },
+    "mean_calls": 66.64367126574685,
+    "mean_calls_ci_high": 67.2886550937643,
+    "mean_calls_ci_low": 65.99868743772939,
+    "mean_calls_n": 10002,
+    "mean_pairs": 50.7120575884823,
+    "mean_pairs_ci_high": 51.051031833849606,
+    "mean_pairs_ci_low": 50.373083343115,
+    "mean_pairs_n": 10002,
+    "screen": "V1",
+    "streams_or_runs": 596,
+    "verdicts": {
+     "ACCEPT": 473,
+     "FUTILE": 4683,
+     "NOISE": 4846,
+     "REJECT": 0,
+     "SCREENED": 13838
+    }
+   },
+   {
+    "accepts": 471,
+    "by_j": {
+     "1": {
+      "accepts": 102,
+      "ci_high": 0.09356759432532896,
+      "ci_low": 0.06450580488670302,
+      "gated": 1311,
+      "rate": 0.07780320366132723
+     },
+     "10": {
+      "accepts": 8,
+      "ci_high": 0.03322400161801993,
+      "ci_low": 0.008649621829949213,
+      "gated": 470,
+      "rate": 0.01702127659574468
+     },
+     "11": {
+      "accepts": 19,
+      "ci_high": 0.08416765817820243,
+      "ci_low": 0.035433543353887355,
+      "gated": 346,
+      "rate": 0.05491329479768786
+     },
+     "12": {
+      "accepts": 2,
+      "ci_high": 0.03210504258520995,
+      "ci_low": 0.002462971839756233,
+      "gated": 223,
+      "rate": 0.008968609865470852
+     },
+     "13": {
+      "accepts": 4,
+      "ci_high": 0.06787112288723109,
+      "ci_low": 0.010631557432044515,
+      "gated": 147,
+      "rate": 0.027210884353741496
+     },
+     "14": {
+      "accepts": 2,
+      "ci_high": 0.0817869968792071,
+      "ci_low": 0.006476511225947848,
+      "gated": 85,
+      "rate": 0.023529411764705882
+     },
+     "15": {
+      "accepts": 0,
+      "ci_high": 0.08029560375848066,
+      "ci_low": 0.0,
+      "gated": 44,
+      "rate": 0.0
+     },
+     "16": {
+      "accepts": 2,
+      "ci_high": 0.2414155377162906,
+      "ci_low": 0.0213550884722762,
+      "gated": 26,
+      "rate": 0.07692307692307693
+     },
+     "17": {
+      "accepts": 0,
+      "ci_high": 0.2991450484195441,
+      "ci_low": 0.0,
+      "gated": 9,
+      "rate": 0.0
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.3903342879021653,
+      "ci_low": 2.7755575615628914e-17,
+      "gated": 6,
+      "rate": 0.0
+     },
+     "19": {
+      "accepts": 0,
+      "ci_high": 0.6576197724933469,
+      "ci_low": 0.0,
+      "gated": 2,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 79,
+      "ci_high": 0.08156520196933066,
+      "ci_low": 0.05332050116328623,
+      "gated": 1196,
+      "rate": 0.06605351170568562
+     },
+     "20": {
+      "accepts": 0,
+      "ci_high": 0.7934506856227626,
+      "ci_low": 0.0,
+      "gated": 1,
+      "rate": 0.0
+     },
+     "3": {
+      "accepts": 62,
+      "ci_high": 0.07083408051403468,
+      "ci_low": 0.043735473977879136,
+      "gated": 1112,
+      "rate": 0.05575539568345324
+     },
+     "4": {
+      "accepts": 59,
+      "ci_high": 0.07242081059067963,
+      "ci_low": 0.04419157858290444,
+      "gated": 1041,
+      "rate": 0.056676272814601344
+     },
+     "5": {
+      "accepts": 45,
+      "ci_high": 0.06182770497766201,
+      "ci_low": 0.03503175326117209,
+      "gated": 965,
+      "rate": 0.046632124352331605
+     },
+     "6": {
+      "accepts": 37,
+      "ci_high": 0.05671344807588252,
+      "ci_low": 0.03027565826624079,
+      "gated": 891,
+      "rate": 0.04152637485970819
+     },
+     "7": {
+      "accepts": 18,
+      "ci_high": 0.034810094053707274,
+      "ci_low": 0.014084642940107407,
+      "gated": 811,
+      "rate": 0.02219482120838471
+     },
+     "8": {
+      "accepts": 16,
+      "ci_high": 0.03613985573522816,
+      "ci_low": 0.013859287561615204,
+      "gated": 713,
+      "rate": 0.02244039270687237
+     },
+     "9": {
+      "accepts": 16,
+      "ci_high": 0.04280532880281814,
+      "ci_low": 0.01645228044006837,
+      "gated": 601,
+      "rate": 0.026622296173044926
+     }
+    },
+    "cached_parent_calls": 381991,
+    "candidates": 47040,
+    "cell": "L2",
+    "ci_high": 0.05142899446380179,
+    "ci_low": 0.04311883126035707,
+    "drop_ci_high": 0.7910887023664528,
+    "drop_ci_low": 0.7836942907203079,
+    "drop_rate": 0.7874149659863946,
+    "drops": 37040,
+    "false_accept": 0.0471,
+    "gated": 10000,
+    "jge2": {
+     "accepts": 369,
+     "ci_high": 0.04691358149621542,
+     "ci_low": 0.038425770697760424,
+     "gated": 8689,
+     "rate": 0.04246748762803545
+    },
+    "mean_calls": 57.4691,
+    "mean_calls_ci_high": 58.06851478815938,
+    "mean_calls_ci_low": 56.86968521184061,
+    "mean_calls_n": 10000,
+    "mean_pairs": 47.8341,
+    "mean_pairs_ci_high": 48.21354186817395,
+    "mean_pairs_ci_low": 47.45465813182605,
+    "mean_pairs_n": 10000,
+    "screen": "V2",
+    "streams_or_runs": 1176,
+    "verdicts": {
+     "ACCEPT": 471,
+     "FUTILE": 4863,
+     "NOISE": 4666,
+     "REJECT": 0,
+     "SCREENED": 37040
+    }
+   },
+   {
+    "accepts": 402,
+    "by_j": {
+     "1": {
+      "accepts": 69,
+      "ci_high": 0.07304307158742387,
+      "ci_low": 0.046267588188353026,
+      "gated": 1185,
+      "rate": 0.05822784810126582
+     },
+     "10": {
+      "accepts": 14,
+      "ci_high": 0.046816467818447505,
+      "ci_low": 0.016886648957458963,
+      "gated": 496,
+      "rate": 0.028225806451612902
+     },
+     "11": {
+      "accepts": 11,
+      "ci_high": 0.05373119815188059,
+      "ci_low": 0.01709808452948878,
+      "gated": 361,
+      "rate": 0.030470914127423823
+     },
+     "12": {
+      "accepts": 5,
+      "ci_high": 0.04903551627613144,
+      "ci_low": 0.009160640480243978,
+      "gated": 234,
+      "rate": 0.021367521367521368
+     },
+     "13": {
+      "accepts": 2,
+      "ci_high": 0.047615754933434895,
+      "ci_low": 0.0036887725239569367,
+      "gated": 149,
+      "rate": 0.013422818791946308
+     },
+     "14": {
+      "accepts": 1,
+      "ci_high": 0.0658933968841392,
+      "ci_low": 0.002155992081812344,
+      "gated": 82,
+      "rate": 0.012195121951219513
+     },
+     "15": {
+      "accepts": 0,
+      "ci_high": 0.09180986822558396,
+      "ci_low": 0.0,
+      "gated": 38,
+      "rate": 0.0
+     },
+     "16": {
+      "accepts": 0,
+      "ci_high": 0.20388330103584862,
+      "ci_low": 0.0,
+      "gated": 15,
+      "rate": 0.0
+     },
+     "17": {
+      "accepts": 0,
+      "ci_high": 0.4898908364545973,
+      "ci_low": 0.0,
+      "gated": 4,
+      "rate": 0.0
+     },
+     "18": {
+      "accepts": 0,
+      "ci_high": 0.6576197724933469,
+      "ci_low": 0.0,
+      "gated": 2,
+      "rate": 0.0
+     },
+     "2": {
+      "accepts": 64,
+      "ci_high": 0.07117781068723655,
+      "ci_low": 0.04428608125872708,
+      "gated": 1138,
+      "rate": 0.056239015817223195
+     },
+     "3": {
+      "accepts": 56,
+      "ci_high": 0.0664917173315276,
+      "ci_low": 0.03999572886883636,
+      "gated": 1084,
+      "rate": 0.05166051660516605
+     },
+     "4": {
+      "accepts": 48,
+      "ci_high": 0.0607774337580499,
+      "ci_low": 0.03505428610238744,
+      "gated": 1038,
+      "rate": 0.046242774566473986
+     },
+     "5": {
+      "accepts": 35,
+      "ci_high": 0.04872159580349836,
+      "ci_low": 0.02550275237377536,
+      "gated": 991,
+      "rate": 0.035317860746720484
+     },
+     "6": {
+      "accepts": 33,
+      "ci_high": 0.04894333036257162,
+      "ci_low": 0.025132176359472416,
+      "gated": 939,
+      "rate": 0.03514376996805112
+     },
+     "7": {
+      "accepts": 27,
+      "ci_high": 0.045503140235376,
+      "ci_low": 0.021766771243451645,
+      "gated": 856,
+      "rate": 0.03154205607476635
+     },
+     "8": {
+      "accepts": 25,
+      "ci_high": 0.04867993401555201,
+      "ci_low": 0.022648234557504185,
+      "gated": 751,
+      "rate": 0.033288948069241014
+     },
+     "9": {
+      "accepts": 12,
+      "ci_high": 0.032484989239258355,
+      "ci_low": 0.01075773525333726,
+      "gated": 640,
+      "rate": 0.01875
+     }
+    },
+    "cached_parent_calls": 345155,
+    "candidates": 40040,
+    "cell": "L2",
+    "ci_high": 0.044216552909645795,
+    "ci_low": 0.036512362617301924,
+    "drop_ci_high": 0.754391027350486,
+    "drop_ci_low": 0.7459106237935998,
+    "drop_rate": 0.7501748251748251,
+    "drops": 30037,
+    "false_accept": 0.040187943616914926,
+    "gated": 10003,
+    "jge2": {
+     "accepts": 333,
+     "ci_high": 0.041947866364515606,
+     "ci_low": 0.03398202445787498,
+     "gated": 8818,
+     "rate": 0.037763665230210935
+    },
+    "mean_calls": 54.086074177746674,
+    "mean_calls_ci_high": 54.71314602960807,
+    "mean_calls_ci_low": 53.45900232588528,
+    "mean_calls_n": 10003,
+    "mean_pairs": 44.29561131660502,
+    "mean_pairs_ci_high": 44.70608737261136,
+    "mean_pairs_ci_low": 43.88513526059868,
+    "mean_pairs_n": 10003,
+    "screen": "V3",
+    "streams_or_runs": 1001,
+    "verdicts": {
+     "ACCEPT": 402,
+     "FUTILE": 5477,
+     "NOISE": 4124,
+     "REJECT": 0,
+     "SCREENED": 30037
+    }
+   },
+   {
+    "accepts": 158,
+    "by_j": {
+     "1": {
+      "accepts": 39,
+      "ci_high": 0.04836130468758054,
+      "ci_low": 0.026186307049189325,
+      "gated": 1094,
+      "rate": 0.0356489945155393
+     },
+     "10": {
+      "accepts": 5,
+      "ci_high": 0.01237782420623875,
+      "ci_low": 0.0022716798893693832,
+      "gated": 941,
+      "rate": 0.005313496280552604
+     },
+     "2": {
+      "accepts": 21,
+      "ci_high": 0.030238385147560845,
+      "ci_low": 0.01305559284962768,
+      "gated": 1055,
+      "rate": 0.01990521327014218
+     },
+     "3": {
+      "accepts": 20,
+      "ci_high": 0.029687329928293427,
+      "ci_low": 0.012555594988689035,
+      "gated": 1034,
+      "rate": 0.019342359767891684
+     },
+     "4": {
+      "accepts": 20,
+      "ci_high": 0.030269049130641053,
+      "ci_low": 0.012803924995889756,
+      "gated": 1014,
+      "rate": 0.01972386587771203
+     },
+     "5": {
+      "accepts": 9,
+      "ci_high": 0.017117979141845298,
+      "ci_low": 0.004770727353180079,
+      "gated": 994,
+      "rate": 0.009054325955734407
+     },
+     "6": {
+      "accepts": 11,
+      "ci_high": 0.019886021729062307,
+      "ci_low": 0.006247043981504686,
+      "gated": 985,
+      "rate": 0.01116751269035533
+     },
+     "7": {
+      "accepts": 11,
+      "ci_high": 0.020109320779913467,
+      "ci_low": 0.00631772277360869,
+      "gated": 974,
+      "rate": 0.011293634496919919
+     },
+     "8": {
+      "accepts": 11,
+      "ci_high": 0.020337691528260596,
+      "ci_low": 0.006390019188876289,
+      "gated": 963,
+      "rate": 0.01142263759086189
+     },
+     "9": {
+      "accepts": 11,
+      "ci_high": 0.0205713087430508,
+      "ci_low": 0.006463989404172281,
+      "gated": 952,
+      "rate": 0.011554621848739496
+     }
+    },
+    "cached_parent_calls": 262604,
+    "candidates": 10006,
+    "cell": "L3",
+    "ci_high": 0.018425583066355732,
+    "ci_low": 0.013527116697819763,
+    "drop_ci_high": 0.0003837681981775069,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.015790525684589246,
+    "gated": 10006,
+    "jge2": {
+     "accepts": 119,
+     "ci_high": 0.01595417174258239,
+     "ci_low": 0.01117074517498275,
+     "gated": 8912,
+     "rate": 0.01335278276481149
+    },
+    "mean_calls": 40.030981411153306,
+    "mean_calls_ci_high": 40.631389337729225,
+    "mean_calls_ci_low": 39.43057348457739,
+    "mean_calls_n": 10006,
+    "mean_pairs": 33.137817309614235,
+    "mean_pairs_ci_high": 33.57289607562569,
+    "mean_pairs_ci_low": 32.70273854360278,
+    "mean_pairs_n": 10006,
+    "n0v2": {
+     "diff": 0.0009024361562119474,
+     "mc_se": 0.001737428456478355,
+     "n": 10008,
+     "rate": 0.014888089528377299
+    },
+    "screen": "P0",
+    "streams_or_runs": 1094,
+    "verdicts": {
+     "ACCEPT": 158,
+     "FUTILE": 7421,
+     "NOISE": 2427,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 195,
+    "by_j": {
+     "1": {
+      "accepts": 32,
+      "ci_high": 0.042425285853797984,
+      "ci_low": 0.02152532453817467,
+      "gated": 1057,
+      "rate": 0.030274361400189215
+     },
+     "10": {
+      "accepts": 20,
+      "ci_high": 0.031248751601306732,
+      "ci_low": 0.013222353187833666,
+      "gated": 982,
+      "rate": 0.020366598778004074
+     },
+     "2": {
+      "accepts": 26,
+      "ci_high": 0.036379179824380166,
+      "ci_low": 0.017116931437364896,
+      "gated": 1040,
+      "rate": 0.025
+     },
+     "3": {
+      "accepts": 24,
+      "ci_high": 0.03440388965453196,
+      "ci_low": 0.015692150061322376,
+      "gated": 1031,
+      "rate": 0.023278370514064017
+     },
+     "4": {
+      "accepts": 24,
+      "ci_high": 0.03447030096676343,
+      "ci_low": 0.015722745001673085,
+      "gated": 1029,
+      "rate": 0.023323615160349854
+     },
+     "5": {
+      "accepts": 19,
+      "ci_high": 0.03035912354833854,
+      "ci_low": 0.012562172465591211,
+      "gated": 971,
+      "rate": 0.01956745623069001
+     },
+     "6": {
+      "accepts": 20,
+      "ci_high": 0.03166511176073242,
+      "ci_low": 0.013400256725762784,
+      "gated": 969,
+      "rate": 0.02063983488132095
+     },
+     "7": {
+      "accepts": 7,
+      "ci_high": 0.014640524703914162,
+      "ci_low": 0.0034571710878989028,
+      "gated": 982,
+      "rate": 0.007128309572301426
+     },
+     "8": {
+      "accepts": 14,
+      "ci_high": 0.023572926328192672,
+      "ci_low": 0.008433639681269433,
+      "gated": 991,
+      "rate": 0.014127144298688193
+     },
+     "9": {
+      "accepts": 9,
+      "ci_high": 0.01792514821725978,
+      "ci_low": 0.004997299812789945,
+      "gated": 949,
+      "rate": 0.009483667017913594
+     }
+    },
+    "cached_parent_calls": 229434,
+    "candidates": 19949,
+    "cell": "L3",
+    "ci_high": 0.022398153671510157,
+    "ci_low": 0.01696693376557929,
+    "drop_ci_high": 0.5056095471305182,
+    "drop_ci_low": 0.49173418959442994,
+    "drop_rate": 0.49867161261216103,
+    "drops": 9948,
+    "false_accept": 0.019498050194980503,
+    "gated": 10001,
+    "jge2": {
+     "accepts": 163,
+     "ci_high": 0.02121060092085973,
+     "ci_low": 0.015652083821452025,
+     "gated": 8944,
+     "rate": 0.018224508050089447
+    },
+    "mean_calls": 45.695430456954305,
+    "mean_calls_ci_high": 46.38755274923767,
+    "mean_calls_ci_low": 45.00330816467094,
+    "mean_calls_n": 10001,
+    "mean_pairs": 34.31826817318268,
+    "mean_pairs_ci_high": 34.763968328725724,
+    "mean_pairs_ci_low": 33.87256801763964,
+    "mean_pairs_n": 10001,
+    "screen": "P1",
+    "streams_or_runs": 2099,
+    "verdicts": {
+     "ACCEPT": 195,
+     "FUTILE": 7206,
+     "NOISE": 2600,
+     "REJECT": 0,
+     "SCREENED": 9948
+    }
+   },
+   {
+    "accepts": 222,
+    "by_j": {
+     "1": {
+      "accepts": 37,
+      "ci_high": 0.04805627653454692,
+      "ci_low": 0.02559853533057018,
+      "gated": 1053,
+      "rate": 0.03513770180436847
+     },
+     "10": {
+      "accepts": 21,
+      "ci_high": 0.03163888907069971,
+      "ci_low": 0.013666092674288824,
+      "gated": 1008,
+      "rate": 0.020833333333333332
+     },
+     "2": {
+      "accepts": 30,
+      "ci_high": 0.04026566075668666,
+      "ci_low": 0.01997114003022702,
+      "gated": 1056,
+      "rate": 0.028409090909090908
+     },
+     "3": {
+      "accepts": 22,
+      "ci_high": 0.03302008482414987,
+      "ci_low": 0.014543533081187008,
+      "gated": 1002,
+      "rate": 0.021956087824351298
+     },
+     "4": {
+      "accepts": 22,
+      "ci_high": 0.033619912783900856,
+      "ci_low": 0.014810387841270574,
+      "gated": 984,
+      "rate": 0.022357723577235773
+     },
+     "5": {
+      "accepts": 20,
+      "ci_high": 0.03093585042788969,
+      "ci_low": 0.01308868624144372,
+      "gated": 992,
+      "rate": 0.020161290322580645
+     },
+     "6": {
+      "accepts": 20,
+      "ci_high": 0.02963038537282238,
+      "ci_low": 0.012531290764245322,
+      "gated": 1036,
+      "rate": 0.019305019305019305
+     },
+     "7": {
+      "accepts": 18,
+      "ci_high": 0.029907613840681146,
+      "ci_low": 0.012081970878996564,
+      "gated": 945,
+      "rate": 0.01904761904761905
+     },
+     "8": {
+      "accepts": 20,
+      "ci_high": 0.030997928368779716,
+      "ci_low": 0.013115202987922792,
+      "gated": 990,
+      "rate": 0.020202020202020204
+     },
+     "9": {
+      "accepts": 12,
+      "ci_high": 0.022251081509597356,
+      "ci_low": 0.007341001789529617,
+      "gated": 937,
+      "rate": 0.012806830309498399
+     }
+    },
+    "cached_parent_calls": 197582,
+    "candidates": 29305,
+    "cell": "L3",
+    "ci_high": 0.02526885945895334,
+    "ci_low": 0.019484668481267696,
+    "drop_ci_high": 0.664066595198916,
+    "drop_ci_low": 0.6532096783469086,
+    "drop_rate": 0.65865893192288,
+    "drops": 19302,
+    "false_accept": 0.02219334199740078,
+    "gated": 10003,
+    "jge2": {
+     "accepts": 185,
+     "ci_high": 0.023830217716605734,
+     "ci_low": 0.017921857137524255,
+     "gated": 8950,
+     "rate": 0.020670391061452513
+    },
+    "mean_calls": 48.97630710786764,
+    "mean_calls_ci_high": 49.71860983885359,
+    "mean_calls_ci_low": 48.23400437688169,
+    "mean_calls_n": 10003,
+    "mean_pairs": 34.364290712786165,
+    "mean_pairs_ci_high": 34.810983708717075,
+    "mean_pairs_ci_low": 33.917597716855255,
+    "mean_pairs_n": 10003,
+    "screen": "P2",
+    "streams_or_runs": 3045,
+    "verdicts": {
+     "ACCEPT": 222,
+     "FUTILE": 7235,
+     "NOISE": 2546,
+     "REJECT": 0,
+     "SCREENED": 19302
+    }
+   },
+   {
+    "accepts": 155,
+    "by_j": {
+     "1": {
+      "accepts": 35,
+      "ci_high": 0.044777577309646925,
+      "ci_low": 0.023414731194234796,
+      "gated": 1079,
+      "rate": 0.03243744207599629
+     },
+     "10": {
+      "accepts": 11,
+      "ci_high": 0.0205713087430508,
+      "ci_low": 0.006463989404172281,
+      "gated": 952,
+      "rate": 0.011554621848739496
+     },
+     "2": {
+      "accepts": 23,
+      "ci_high": 0.03256260514446635,
+      "ci_low": 0.014598166610562176,
+      "gated": 1053,
+      "rate": 0.02184235517568851
+     },
+     "3": {
+      "accepts": 19,
+      "ci_high": 0.028742039631738794,
+      "ci_low": 0.011886989683713479,
+      "gated": 1026,
+      "rate": 0.018518518518518517
+     },
+     "4": {
+      "accepts": 14,
+      "ci_high": 0.02322352319632412,
+      "ci_low": 0.008307623146072038,
+      "gated": 1006,
+      "rate": 0.013916500994035786
+     },
+     "5": {
+      "accepts": 10,
+      "ci_high": 0.018605536578512133,
+      "ci_low": 0.005529367466876442,
+      "gated": 984,
+      "rate": 0.01016260162601626
+     },
+     "6": {
+      "accepts": 10,
+      "ci_high": 0.018605536578512133,
+      "ci_low": 0.005529367466876442,
+      "gated": 984,
+      "rate": 0.01016260162601626
+     },
+     "7": {
+      "accepts": 17,
+      "ci_high": 0.02735496546745909,
+      "ci_low": 0.010759336150890472,
+      "gated": 989,
+      "rate": 0.017189079878665317
+     },
+     "8": {
+      "accepts": 9,
+      "ci_high": 0.017831723322295552,
+      "ci_low": 0.004971067911637457,
+      "gated": 954,
+      "rate": 0.009433962264150943
+     },
+     "9": {
+      "accepts": 7,
+      "ci_high": 0.014775248616419219,
+      "ci_low": 0.0034891879096814295,
+      "gated": 973,
+      "rate": 0.007194244604316547
+     }
+    },
+    "cached_parent_calls": 257551,
+    "candidates": 11208,
+    "cell": "L3",
+    "ci_high": 0.018113871895676464,
+    "ci_low": 0.013258222525509154,
+    "drop_ci_high": 0.11365615485205548,
+    "drop_ci_low": 0.10217292797152759,
+    "drop_rate": 0.10778015703069237,
+    "drops": 1208,
+    "false_accept": 0.0155,
+    "gated": 10000,
+    "jge2": {
+     "accepts": 120,
+     "ci_high": 0.016059948043527894,
+     "ci_low": 0.01126170914733438,
+     "gated": 8921,
+     "rate": 0.01345140679296043
+    },
+    "mean_calls": 40.6201,
+    "mean_calls_ci_high": 41.2349962749048,
+    "mean_calls_ci_low": 40.0052037250952,
+    "mean_calls_n": 10000,
+    "mean_pairs": 33.1876,
+    "mean_pairs_ci_high": 33.62714048426228,
+    "mean_pairs_ci_low": 32.74805951573773,
+    "mean_pairs_n": 10000,
+    "screen": "P3",
+    "streams_or_runs": 1209,
+    "verdicts": {
+     "ACCEPT": 155,
+     "FUTILE": 7346,
+     "NOISE": 2499,
+     "REJECT": 0,
+     "SCREENED": 1208
+    }
+   },
+   {
+    "accepts": 335,
+    "by_j": {
+     "1": {
+      "accepts": 74,
+      "ci_high": 0.07955055514573461,
+      "ci_low": 0.05125237032433844,
+      "gated": 1157,
+      "rate": 0.06395851339671564
+     },
+     "10": {
+      "accepts": 18,
+      "ci_high": 0.03231933906145649,
+      "ci_low": 0.01306637201468448,
+      "gated": 874,
+      "rate": 0.020594965675057208
+     },
+     "2": {
+      "accepts": 44,
+      "ci_high": 0.053079736179359405,
+      "ci_low": 0.029821529240387622,
+      "gated": 1104,
+      "rate": 0.03985507246376811
+     },
+     "3": {
+      "accepts": 40,
+      "ci_high": 0.050976823686256854,
+      "ci_low": 0.027833282956546225,
+      "gated": 1060,
+      "rate": 0.03773584905660377
+     },
+     "4": {
+      "accepts": 43,
+      "ci_high": 0.055760683883547116,
+      "ci_low": 0.031139931345384148,
+      "gated": 1030,
+      "rate": 0.04174757281553398
+     },
+     "5": {
+      "accepts": 27,
+      "ci_high": 0.038921457932079934,
+      "ci_low": 0.018584084629777443,
+      "gated": 1002,
+      "rate": 0.02694610778443114
+     },
+     "6": {
+      "accepts": 32,
+      "ci_high": 0.04610565950886161,
+      "ci_low": 0.02341532487591809,
+      "gated": 972,
+      "rate": 0.03292181069958848
+     },
+     "7": {
+      "accepts": 20,
+      "ci_high": 0.03199301671556244,
+      "ci_low": 0.013540397346594733,
+      "gated": 959,
+      "rate": 0.020855057351407715
+     },
+     "8": {
+      "accepts": 20,
+      "ci_high": 0.03202618109952948,
+      "ci_low": 0.013554572795657964,
+      "gated": 958,
+      "rate": 0.020876826722338204
+     },
+     "9": {
+      "accepts": 17,
+      "ci_high": 0.030342410773787576,
+      "ci_low": 0.011946039820092085,
+      "gated": 891,
+      "rate": 0.019079685746352413
+     }
+    },
+    "cached_parent_calls": 375585,
+    "candidates": 23674,
+    "cell": "L3",
+    "ci_high": 0.03718375309608743,
+    "ci_low": 0.030127417657392325,
+    "drop_ci_high": 0.5835795387357419,
+    "drop_ci_low": 0.5709953622899824,
+    "drop_rate": 0.5772999915519135,
+    "drops": 13667,
+    "false_accept": 0.03347656640351754,
+    "gated": 10007,
+    "jge2": {
+     "accepts": 261,
+     "ci_high": 0.03322553141030297,
+     "ci_low": 0.026165802991424014,
+     "gated": 8850,
+     "rate": 0.029491525423728814
+    },
+    "mean_calls": 62.99880083941241,
+    "mean_calls_ci_high": 63.60073282510087,
+    "mean_calls_ci_low": 62.39686885372395,
+    "mean_calls_n": 10007,
+    "mean_pairs": 50.26551414010193,
+    "mean_pairs_ci_high": 50.60502185629891,
+    "mean_pairs_ci_low": 49.926006423904944,
+    "mean_pairs_n": 10007,
+    "screen": "V1",
+    "streams_or_runs": 2561,
+    "verdicts": {
+     "ACCEPT": 335,
+     "FUTILE": 4810,
+     "NOISE": 4862,
+     "REJECT": 0,
+     "SCREENED": 13667
+    }
+   },
+   {
+    "accepts": 335,
+    "by_j": {
+     "1": {
+      "accepts": 100,
+      "ci_high": 0.09951135639176348,
+      "ci_low": 0.06841951904458551,
+      "gated": 1210,
+      "rate": 0.08264462809917356
+     },
+     "10": {
+      "accepts": 10,
+      "ci_high": 0.02067403414118213,
+      "ci_low": 0.006149038279772146,
+      "gated": 885,
+      "rate": 0.011299435028248588
+     },
+     "2": {
+      "accepts": 49,
+      "ci_high": 0.05788171741539656,
+      "ci_low": 0.03355091692784396,
+      "gated": 1110,
+      "rate": 0.044144144144144144
+     },
+     "3": {
+      "accepts": 40,
+      "ci_high": 0.05092915944631352,
+      "ci_low": 0.02780693607869362,
+      "gated": 1061,
+      "rate": 0.03770028275212064
+     },
+     "4": {
+      "accepts": 30,
+      "ci_high": 0.041635705780227,
+      "ci_low": 0.020658279568646163,
+      "gated": 1021,
+      "rate": 0.029382957884427033
+     },
+     "5": {
+      "accepts": 27,
+      "ci_high": 0.03935028947337662,
+      "ci_low": 0.0187910940685403,
+      "gated": 991,
+      "rate": 0.027245206861755803
+     },
+     "6": {
+      "accepts": 20,
+      "ci_high": 0.03182821974370278,
+      "ci_low": 0.013469962537220102,
+      "gated": 964,
+      "rate": 0.02074688796680498
+     },
+     "7": {
+      "accepts": 20,
+      "ci_high": 0.032497808036756615,
+      "ci_low": 0.013756191946786778,
+      "gated": 944,
+      "rate": 0.0211864406779661
+     },
+     "8": {
+      "accepts": 25,
+      "ci_high": 0.039636132380929966,
+      "ci_low": 0.018392594734937165,
+      "gated": 924,
+      "rate": 0.027056277056277056
+     },
+     "9": {
+      "accepts": 14,
+      "ci_high": 0.025969299556725497,
+      "ci_low": 0.00929875167154436,
+      "gated": 899,
+      "rate": 0.01557285873192436
+     }
+    },
+    "cached_parent_calls": 386639,
+    "candidates": 45369,
+    "cell": "L3",
+    "ci_high": 0.03717633805373028,
+    "ci_low": 0.030121387730900163,
+    "drop_ci_high": 0.7831786453515324,
+    "drop_ci_low": 0.7755476584222343,
+    "drop_rate": 0.7793868059688334,
+    "drops": 35360,
+    "false_accept": 0.03346987711060046,
+    "gated": 10009,
+    "jge2": {
+     "accepts": 235,
+     "ci_high": 0.030288473925845737,
+     "ci_low": 0.023539765630359345,
+     "gated": 8799,
+     "rate": 0.026707580406864415
+    },
+    "mean_calls": 56.08442401838345,
+    "mean_calls_ci_high": 56.67368636159602,
+    "mean_calls_ci_low": 55.495161675170884,
+    "mean_calls_n": 10009,
+    "mean_pairs": 47.35677889899091,
+    "mean_pairs_ci_high": 47.74282836291136,
+    "mean_pairs_ci_low": 46.97072943507046,
+    "mean_pairs_n": 10009,
+    "screen": "V2",
+    "streams_or_runs": 4746,
+    "verdicts": {
+     "ACCEPT": 335,
+     "FUTILE": 4913,
+     "NOISE": 4761,
+     "REJECT": 0,
+     "SCREENED": 35360
+    }
+   },
+   {
+    "accepts": 70,
+    "by_j": {
+     "1": {
+      "accepts": 19,
+      "ci_high": 0.011840020357384769,
+      "ci_low": 0.004870885468258599,
+      "gated": 2500,
+      "rate": 0.0076
+     },
+     "2": {
+      "accepts": 12,
+      "ci_high": 0.008371537266439306,
+      "ci_low": 0.0027479602251500425,
+      "gated": 2500,
+      "rate": 0.0048
+     },
+     "3": {
+      "accepts": 23,
+      "ci_high": 0.013767710340806842,
+      "ci_low": 0.006138285961438823,
+      "gated": 2500,
+      "rate": 0.0092
+     },
+     "4": {
+      "accepts": 16,
+      "ci_high": 0.010371278905383547,
+      "ci_low": 0.003943309062808098,
+      "gated": 2500,
+      "rate": 0.0064
+     }
+    },
+    "cached_parent_calls": 203580,
+    "candidates": 10000,
+    "cell": "M1",
+    "ci_high": 0.008834003083932618,
+    "ci_low": 0.005544619309554507,
+    "drop_ci_high": 0.00038399837067659573,
+    "drop_ci_low": 0.0,
+    "drop_rate": 0.0,
+    "drops": 0,
+    "false_accept": 0.007,
+    "familywise": {
+     "any_accept": 61,
+     "gated": 2500,
+     "rate": 0.0244
+    },
+    "gated": 10000,
+    "jge2": {
+     "accepts": 51,
+     "ci_high": 0.008928975504724636,
+     "ci_low": 0.005175994516500758,
+     "gated": 7500,
+     "rate": 0.0068
+    },
+    "killswitch": {
+     "audit_rho": 0.5,
+     "audited": 0,
+     "e_value": 1.0,
+     "eps_drop": 0.1,
+     "folded": 0,
+     "rotations": 61,
+     "tripped": false
+    },
+    "mean_calls": 46.5946,
+    "mean_calls_ci_high": 47.284170770886355,
+    "mean_calls_ci_low": 45.905029229113644,
+    "mean_calls_n": 10000,
+    "mean_pairs": 33.4763,
+    "mean_pairs_ci_high": 33.90176595592839,
+    "mean_pairs_ci_low": 33.050834044071614,
+    "mean_pairs_n": 10000,
+    "screen": "P0",
+    "streams_or_runs": 2500,
+    "verdicts": {
+     "ACCEPT": 70,
+     "FUTILE": 6870,
+     "NOISE": 3060,
+     "REJECT": 0,
+     "SCREENED": 0
+    }
+   },
+   {
+    "accepts": 76,
+    "by_j": {
+     "1": {
+      "accepts": 21,
+      "ci_high": 0.01273154685121172,
+      "ci_low": 0.005467875212516267,
+      "gated": 2515,
+      "rate": 0.008349900596421472
+     },
+     "2": {
+      "accepts": 17,
+      "ci_high": 0.010798765319979708,
+      "ci_low": 0.00422459341035152,
+      "gated": 2515,
+      "rate": 0.006759443339960238
+     },
+     "3": {
+      "accepts": 19,
+      "ci_high": 0.011940055392779488,
+      "ci_low": 0.004912192128722784,
+      "gated": 2479,
+      "rate": 0.007664380798709157
+     },
+     "4": {
+      "accepts": 19,
+      "ci_high": 0.011877930662293208,
+      "ci_low": 0.004886539161228581,
+      "gated": 2492,
+      "rate": 0.007624398073836276
+     }
+    },
+    "cached_parent_calls": 175777,
+    "candidates": 13284,
+    "cell": "M1",
+    "ci_high": 0.009500428300752517,
+    "ci_low": 0.006076176232375559,
+    "drop_ci_high": 0.2545470204600495,
+    "drop_ci_low": 0.23987801307009712,
+    "drop_rate": 0.24713941583860283,
+    "drops": 3283,
+    "false_accept": 0.007599240075992401,
+    "familywise": {
+     "any_accept": 69,
+     "gated": 3312,
+     "rate": 0.020833333333333332
+    },
+    "gated": 10001,
+    "jge2": {
+     "accepts": 55,
+     "ci_high": 0.009550206593439789,
+     "ci_low": 0.005649241812323787,
+     "gated": 7486,
+     "rate": 0.007347047822602191
+    },
+    "killswitch": {
+     "audit_rho": 0.5,
+     "audited": 3351,
+     "e_value": 4.933603798444466e-70,
+     "eps_drop": 0.1,
+     "folded": 3318,
+     "rotations": 69,
+     "tripped": false
+    },
+    "mean_calls": 49.757924207579244,
+    "mean_calls_ci_high": 50.489177995545596,
+    "mean_calls_ci_low": 49.02667041961289,
+    "mean_calls_n": 10001,
+    "mean_pairs": 33.666933306669335,
+    "mean_pairs_ci_high": 34.094330408864835,
+    "mean_pairs_ci_low": 33.239536204473836,
+    "mean_pairs_n": 10001,
+    "screen": "P1",
+    "streams_or_runs": 3321,
+    "verdicts": {
+     "ACCEPT": 76,
+     "FUTILE": 6853,
+     "NOISE": 3072,
+     "REJECT": 0,
+     "SCREENED": 3283
+    }
+   },
+   {
+    "accepts": 70,
+    "by_j": {
+     "1": {
+      "accepts": 18,
+      "ci_high": 0.011380150129321582,
+      "ci_low": 0.004570205198475912,
+      "gated": 2494,
+      "rate": 0.007217321571772253
+     },
+     "2": {
+      "accepts": 13,
+      "ci_high": 0.008848551978208184,
+      "ci_low": 0.0030317594625881815,
+      "gated": 2508,
+      "rate": 0.00518341307814992
+     },
+     "3": {
+      "accepts": 17,
+      "ci_high": 0.010764609794567327,
+      "ci_low": 0.004211184863462056,
+      "gated": 2523,
+      "rate": 0.006738010305192232
+     },
+     "4": {
+      "accepts": 22,
+      "ci_high": 0.01341167381242054,
+      "ci_low": 0.005872693856699394,
+      "gated": 2477,
+      "rate": 0.008881711748082357
+     }
+    },
+    "cached_parent_calls": 167853,
+    "candidates": 14804,
+    "cell": "M1",
+    "ci_high": 0.008832238457924902,
+    "ci_low": 0.005543509889945436,
+    "drop_ci_high": 0.33195759990150947,
+    "drop_ci_low": 0.31687710605744185,
+    "drop_rate": 0.32437179140772765,
+    "drops": 4802,
+    "false_accept": 0.006998600279944011,
+    "familywise": {
+     "any_accept": 65,
+     "gated": 3593,
+     "rate": 0.01809073197884776
+    },
+    "gated": 10002,
+    "jge2": {
+     "accepts": 52,
+     "ci_high": 0.009070421116217748,
+     "ci_low": 0.005285773621367206,
+     "gated": 7508,
+     "rate": 0.006925945657964837
+    },
+    "killswitch": {
+     "audit_rho": 0.5,
+     "audited": 4819,
+     "e_value": 6.782654859220524e-102,
+     "eps_drop": 0.1,
+     "folded": 4806,
+     "rotations": 65,
+     "tripped": false
+    },
+    "mean_calls": 50.55998800239952,
+    "mean_calls_ci_high": 51.30157604390043,
+    "mean_calls_ci_low": 49.81839996089861,
+    "mean_calls_n": 10002,
+    "mean_pairs": 33.67096580683863,
+    "mean_pairs_ci_high": 34.09838948065585,
+    "mean_pairs_ci_low": 33.243542133021414,
+    "mean_pairs_n": 10002,
+    "screen": "P2",
+    "streams_or_runs": 3701,
+    "verdicts": {
+     "ACCEPT": 70,
+     "FUTILE": 6885,
+     "NOISE": 3047,
+     "REJECT": 0,
+     "SCREENED": 4802
+    }
+   },
+   {
+    "accepts": 74,
+    "by_j": {
+     "1": {
+      "accepts": 19,
+      "ci_high": 0.011844745906258178,
+      "ci_low": 0.004872836693004532,
+      "gated": 2499,
+      "rate": 0.007603041216486595
+     },
+     "2": {
+      "accepts": 13,
+      "ci_high": 0.008855597429052021,
+      "ci_low": 0.0030341809933331966,
+      "gated": 2506,
+      "rate": 0.0051875498802873106
+     },
+     "3": {
+      "accepts": 22,
+      "ci_high": 0.013278029745912807,
+      "ci_low": 0.005813943791475069,
+      "gated": 2502,
+      "rate": 0.008792965627498001
+     },
+     "4": {
+      "accepts": 20,
+      "ci_high": 0.012354481519990908,
+      "ci_low": 0.005197256467972904,
+      "gated": 2494,
+      "rate": 0.00801924619085806
+     }
+    },
+    "cached_parent_calls": 197503,
+    "candidates": 10608,
+    "cell": "M1",
+    "ci_high": 0.009278301983090122,
+    "ci_low": 0.005898496114677257,
+    "drop_ci_high": 0.061803270619709215,
+    "drop_ci_low": 0.052959229700949954,
+    "drop_rate": 0.0572209653092006,
+    "drops": 607,
+    "false_accept": 0.007399260073992601,
+    "familywise": {
+     "any_accept": 64,
+     "gated": 2649,
+     "rate": 0.024160060400151
+    },
+    "gated": 10001,
+    "jge2": {
+     "accepts": 55,
+     "ci_high": 0.009529863771610806,
+     "ci_low": 0.0056371843795209025,
+     "gated": 7502,
+     "rate": 0.007331378299120235
+    },
+    "killswitch": {
+     "audit_rho": 0.5,
+     "audited": 620,
+     "e_value": 1.2064763825055076e-14,
+     "eps_drop": 0.1,
+     "folded": 609,
+     "rotations": 64,
+     "tripped": false
+    },
+    "mean_calls": 47.147185281471856,
+    "mean_calls_ci_high": 47.84439188260886,
+    "mean_calls_ci_low": 46.44997868033485,
+    "mean_calls_n": 10001,
+    "mean_pairs": 33.447755224477554,
+    "mean_pairs_ci_high": 33.87241142234565,
+    "mean_pairs_ci_low": 33.02309902660946,
+    "mean_pairs_n": 10001,
+    "screen": "P3",
+    "streams_or_runs": 2652,
+    "verdicts": {
+     "ACCEPT": 74,
+     "FUTILE": 6905,
+     "NOISE": 3022,
+     "REJECT": 0,
+     "SCREENED": 607
+    }
+   }
+  ],
+  "screens_by_cell": {
+   "B1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "V1",
+    "V2"
+   ],
+   "B2": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "B3": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "C1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "F1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "L1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "V1",
+    "V2",
+    "V3",
+    "V3x4"
+   ],
+   "L2": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "V1",
+    "V2",
+    "V3"
+   ],
+   "L3": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "V1",
+    "V2"
+   ],
+   "M1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "U1": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  "selection_draws": 3,
+  "smoke": false,
+  "v3_panels": {
+   "V3": 20,
+   "V3x4": 4
+  },
+  "workers": 3
+ },
+ "dirty": false,
+ "git_commit": "31d309b97d9f1717c1ad9cc04fa266971c8f1181",
+ "logs": null,
+ "metrics": {
+  "B1.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B1.P0.false_accept_given_gated": {
+   "ci_high": 0.04025231748431056,
+   "ci_low": 0.03290372580498077,
+   "n": 10000,
+   "value": 0.0364
+  },
+  "B1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "B1.P0.mean_calls": {
+   "ci_high": 202.3992475616773,
+   "ci_low": 196.7071524383227,
+   "n": 10000,
+   "value": 199.5532
+  },
+  "B1.P0.mean_pairs": {
+   "ci_high": 101.19962378083865,
+   "ci_low": 98.35357621916135,
+   "n": 10000,
+   "value": 99.7766
+  },
+  "B1.P0.minus_n0v2": {
+   "ci_high": 0.00692898258729741,
+   "ci_low": -0.0033289825872974037,
+   "n": 10000,
+   "value": 0.001800000000000003
+  },
+  "B1.P0.n0v2": {
+   "ci_high": 0.03836459828547208,
+   "ci_low": 0.031192827397953683,
+   "n": 10000,
+   "value": 0.0346
+  },
+  "B1.P1.drop_rate": {
+   "ci_high": 0.5086109825116113,
+   "ci_low": 0.4947768481535276,
+   "n": 20068,
+   "value": 0.5016942395854096
+  },
+  "B1.P1.false_accept_given_gated": {
+   "ci_high": 0.04245162393424062,
+   "ci_low": 0.03490280656189386,
+   "n": 10000,
+   "value": 0.0385
+  },
+  "B1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 20068,
+   "value": 10000.0
+  },
+  "B1.P1.mean_calls": {
+   "ci_high": 203.43117620368002,
+   "ci_low": 197.73962379631996,
+   "n": 10000,
+   "value": 200.5854
+  },
+  "B1.P1.mean_pairs": {
+   "ci_high": 101.71558810184001,
+   "ci_low": 98.86981189815998,
+   "n": 10000,
+   "value": 100.2927
+  },
+  "B1.P2.drop_rate": {
+   "ci_high": 0.6633149270610373,
+   "ci_low": 0.6524384527889099,
+   "n": 29231,
+   "value": 0.657897437651808
+  },
+  "B1.P2.false_accept_given_gated": {
+   "ci_high": 0.04203294892989998,
+   "ci_low": 0.03452178876493106,
+   "n": 10000,
+   "value": 0.0381
+  },
+  "B1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 29231,
+   "value": 10000.0
+  },
+  "B1.P2.mean_calls": {
+   "ci_high": 203.16489863731076,
+   "ci_low": 197.48470136268926,
+   "n": 10000,
+   "value": 200.3248
+  },
+  "B1.P2.mean_pairs": {
+   "ci_high": 101.58244931865538,
+   "ci_low": 98.74235068134463,
+   "n": 10000,
+   "value": 100.1624
+  },
+  "B1.P3.drop_rate": {
+   "ci_high": 0.11178503405857111,
+   "ci_low": 0.10037647234558679,
+   "n": 11185,
+   "value": 0.10594546267322306
+  },
+  "B1.P3.false_accept_given_gated": {
+   "ci_high": 0.04088101358199439,
+   "ci_low": 0.03347456890925213,
+   "n": 10000,
+   "value": 0.037
+  },
+  "B1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 11185,
+   "value": 10000.0
+  },
+  "B1.P3.mean_calls": {
+   "ci_high": 203.01109821786062,
+   "ci_low": 197.3249017821394,
+   "n": 10000,
+   "value": 200.168
+  },
+  "B1.P3.mean_pairs": {
+   "ci_high": 101.50554910893031,
+   "ci_low": 98.6624508910697,
+   "n": 10000,
+   "value": 100.084
+  },
+  "B1.V1.drop_rate": {
+   "ci_high": 0.5629174806460969,
+   "ci_low": 0.54994862844637,
+   "n": 22545,
+   "value": 0.5564426702151253
+  },
+  "B1.V1.false_accept_given_gated": {
+   "ci_high": 0.0701042309142474,
+   "ci_low": 0.060429770868567115,
+   "n": 10000,
+   "value": 0.0651
+  },
+  "B1.V1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 22545,
+   "value": 10000.0
+  },
+  "B1.V1.mean_calls": {
+   "ci_high": 286.4513870963047,
+   "ci_low": 282.00261290369525,
+   "n": 10000,
+   "value": 284.227
+  },
+  "B1.V1.mean_pairs": {
+   "ci_high": 143.22569354815235,
+   "ci_low": 141.00130645184763,
+   "n": 10000,
+   "value": 142.1135
+  },
+  "B1.V2.drop_rate": {
+   "ci_high": 0.7505293658271448,
+   "ci_low": 0.741937221584271,
+   "n": 39410,
+   "value": 0.7462572951027658
+  },
+  "B1.V2.false_accept_given_gated": {
+   "ci_high": 0.07496114651940568,
+   "ci_low": 0.06496924567872446,
+   "n": 10000,
+   "value": 0.0698
+  },
+  "B1.V2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 39410,
+   "value": 10000.0
+  },
+  "B1.V2.mean_calls": {
+   "ci_high": 280.7494073401362,
+   "ci_low": 276.01939265986385,
+   "n": 10000,
+   "value": 278.3844
+  },
+  "B1.V2.mean_pairs": {
+   "ci_high": 140.3747036700681,
+   "ci_low": 138.00969632993193,
+   "n": 10000,
+   "value": 139.1922
+  },
+  "B2.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P0.false_accept_given_gated": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "B2.P0.mean_calls": {
+   "ci_high": 397.5609801905549,
+   "ci_low": 397.4490198094451,
+   "n": 10000,
+   "value": 397.505
+  },
+  "B2.P0.mean_pairs": {
+   "ci_high": 198.78049009527746,
+   "ci_low": 198.72450990472254,
+   "n": 10000,
+   "value": 198.7525
+  },
+  "B2.P0.minus_n0v2": {
+   "ci_high": 0.0,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P0.n0v2": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P1.drop_rate": {
+   "ci_high": 0.5050601353740195,
+   "ci_low": 0.49117647475934045,
+   "n": 19925,
+   "value": 0.4981179422835634
+  },
+  "B2.P1.false_accept_given_gated": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19925,
+   "value": 10000.0
+  },
+  "B2.P1.mean_calls": {
+   "ci_high": 397.5140250518888,
+   "ci_low": 397.40077494811123,
+   "n": 10000,
+   "value": 397.4574
+  },
+  "B2.P1.mean_pairs": {
+   "ci_high": 198.7570125259444,
+   "ci_low": 198.70038747405562,
+   "n": 10000,
+   "value": 198.7287
+  },
+  "B2.P2.drop_rate": {
+   "ci_high": 0.9917923363843864,
+   "ci_low": 0.991465621367553,
+   "n": 1194823,
+   "value": 0.9916305595054665
+  },
+  "B2.P2.false_accept_given_gated": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1194823,
+   "value": 10000.0
+  },
+  "B2.P2.mean_calls": {
+   "ci_high": 397.5585755371137,
+   "ci_low": 397.4458244628863,
+   "n": 10000,
+   "value": 397.5022
+  },
+  "B2.P2.mean_pairs": {
+   "ci_high": 198.77928776855686,
+   "ci_low": 198.72291223144316,
+   "n": 10000,
+   "value": 198.7511
+  },
+  "B2.P3.drop_rate": {
+   "ci_high": 0.0005662122986135379,
+   "ci_low": 1.765090848846433e-05,
+   "n": 10001,
+   "value": 9.999000099990002e-05
+  },
+  "B2.P3.false_accept_given_gated": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B2.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10001,
+   "value": 10000.0
+  },
+  "B2.P3.mean_calls": {
+   "ci_high": 397.56038226872806,
+   "ci_low": 397.4484177312719,
+   "n": 10000,
+   "value": 397.5044
+  },
+  "B2.P3.mean_pairs": {
+   "ci_high": 198.78019113436403,
+   "ci_low": 198.72420886563594,
+   "n": 10000,
+   "value": 198.7522
+  },
+  "B3.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "B3.P0.false_accept_given_gated": {
+   "ci_high": 0.04182356979168103,
+   "ci_low": 0.03433132150249828,
+   "n": 10000,
+   "value": 0.0379
+  },
+  "B3.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "B3.P0.mean_calls": {
+   "ci_high": 203.8898481824127,
+   "ci_low": 198.22415181758728,
+   "n": 10000,
+   "value": 201.057
+  },
+  "B3.P0.mean_pairs": {
+   "ci_high": 101.94492409120635,
+   "ci_low": 99.11207590879364,
+   "n": 10000,
+   "value": 100.5285
+  },
+  "B3.P0.minus_n0v2": {
+   "ci_high": 0.013111454009366946,
+   "ci_low": 0.0030885459906330607,
+   "n": 10000,
+   "value": 0.008100000000000003
+  },
+  "B3.P0.n0v2": {
+   "ci_high": 0.03331743271942335,
+   "ci_low": 0.026643679348360923,
+   "n": 10000,
+   "value": 0.0298
+  },
+  "B3.P1.drop_rate": {
+   "ci_high": 0.506630809246601,
+   "ci_low": 0.4927689458972804,
+   "n": 19988,
+   "value": 0.4996998198919352
+  },
+  "B3.P1.false_accept_given_gated": {
+   "ci_high": 0.04035711856928287,
+   "ci_low": 0.03299884792033432,
+   "n": 10000,
+   "value": 0.0365
+  },
+  "B3.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19988,
+   "value": 10000.0
+  },
+  "B3.P1.mean_calls": {
+   "ci_high": 201.66273311469087,
+   "ci_low": 196.00926688530916,
+   "n": 10000,
+   "value": 198.836
+  },
+  "B3.P1.mean_pairs": {
+   "ci_high": 100.83136655734543,
+   "ci_low": 98.00463344265458,
+   "n": 10000,
+   "value": 99.418
+  },
+  "B3.P2.drop_rate": {
+   "ci_high": 0.6865489778875057,
+   "ci_low": 0.6762407369250075,
+   "n": 31389,
+   "value": 0.6814170569307719
+  },
+  "B3.P2.false_accept_given_gated": {
+   "ci_high": 0.03941363887102814,
+   "ci_low": 0.032143018815656274,
+   "n": 10000,
+   "value": 0.0356
+  },
+  "B3.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 31389,
+   "value": 10000.0
+  },
+  "B3.P2.mean_calls": {
+   "ci_high": 201.4844964518313,
+   "ci_low": 195.83790354816873,
+   "n": 10000,
+   "value": 198.6612
+  },
+  "B3.P2.mean_pairs": {
+   "ci_high": 100.74224822591565,
+   "ci_low": 97.91895177408436,
+   "n": 10000,
+   "value": 99.3306
+  },
+  "B3.P3.drop_rate": {
+   "ci_high": 0.08380906762272597,
+   "ci_low": 0.07368070187478523,
+   "n": 10853,
+   "value": 0.07859577996867226
+  },
+  "B3.P3.false_accept_given_gated": {
+   "ci_high": 0.040671477544003444,
+   "ci_low": 0.033284258546591346,
+   "n": 10000,
+   "value": 0.0368
+  },
+  "B3.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10853,
+   "value": 10000.0
+  },
+  "B3.P3.mean_calls": {
+   "ci_high": 203.45538935810902,
+   "ci_low": 197.800210641891,
+   "n": 10000,
+   "value": 200.6278
+  },
+  "B3.P3.mean_pairs": {
+   "ci_high": 101.72769467905451,
+   "ci_low": 98.9001053209455,
+   "n": 10000,
+   "value": 100.3139
+  },
+  "C1.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "C1.P0.false_accept_given_gated": {
+   "ci_high": 0.05371897998535363,
+   "ci_low": 0.04522715614597424,
+   "n": 10000,
+   "value": 0.0493
+  },
+  "C1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "C1.P0.mean_calls": {
+   "ci_high": 282.4242680757903,
+   "ci_low": 278.0237319242097,
+   "n": 10000,
+   "value": 280.224
+  },
+  "C1.P0.mean_pairs": {
+   "ci_high": 141.21213403789514,
+   "ci_low": 139.01186596210485,
+   "n": 10000,
+   "value": 140.112
+  },
+  "C1.P0.minus_n0v2": {
+   "ci_high": 0.006098012162308438,
+   "ci_low": -0.005898012162308446,
+   "n": 10000,
+   "value": 9.999999999999593e-05
+  },
+  "C1.P0.n0v2": {
+   "ci_high": 0.05361494143042977,
+   "ci_low": 0.045131271500572244,
+   "n": 10000,
+   "value": 0.0492
+  },
+  "C1.P1.drop_rate": {
+   "ci_high": 0.5117463548652856,
+   "ci_low": 0.4979566915868148,
+   "n": 20196,
+   "value": 0.5048524460289167
+  },
+  "C1.P1.false_accept_given_gated": {
+   "ci_high": 0.05579875809568468,
+   "ci_low": 0.047145842042160484,
+   "n": 10000,
+   "value": 0.0513
+  },
+  "C1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 20196,
+   "value": 10000.0
+  },
+  "C1.P1.mean_calls": {
+   "ci_high": 281.6771658816199,
+   "ci_low": 277.2672341183801,
+   "n": 10000,
+   "value": 279.4722
+  },
+  "C1.P1.mean_pairs": {
+   "ci_high": 140.83858294080994,
+   "ci_low": 138.63361705919004,
+   "n": 10000,
+   "value": 139.7361
+  },
+  "C1.P2.drop_rate": {
+   "ci_high": 0.5047598229084778,
+   "ci_low": 0.4908720145904611,
+   "n": 19913,
+   "value": 0.4978154974137498
+  },
+  "C1.P2.false_accept_given_gated": {
+   "ci_high": 0.057149631213210914,
+   "ci_low": 0.0483939705288705,
+   "n": 10000,
+   "value": 0.0526
+  },
+  "C1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19913,
+   "value": 10000.0
+  },
+  "C1.P2.mean_calls": {
+   "ci_high": 282.01280922153836,
+   "ci_low": 277.5787907784616,
+   "n": 10000,
+   "value": 279.7958
+  },
+  "C1.P2.mean_pairs": {
+   "ci_high": 141.00640461076918,
+   "ci_low": 138.7893953892308,
+   "n": 10000,
+   "value": 139.8979
+  },
+  "C1.P3.drop_rate": {
+   "ci_high": 0.20916349523509284,
+   "ci_low": 0.19510465664511203,
+   "n": 12532,
+   "value": 0.2020427705075008
+  },
+  "C1.P3.false_accept_given_gated": {
+   "ci_high": 0.052053775790535536,
+   "ci_low": 0.0436935891355785,
+   "n": 10000,
+   "value": 0.0477
+  },
+  "C1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12532,
+   "value": 10000.0
+  },
+  "C1.P3.mean_calls": {
+   "ci_high": 283.10107559912194,
+   "ci_low": 278.6977244008781,
+   "n": 10000,
+   "value": 280.8994
+  },
+  "C1.P3.mean_pairs": {
+   "ci_high": 141.55053779956097,
+   "ci_low": 139.34886220043904,
+   "n": 10000,
+   "value": 140.4497
+  },
+  "F1.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "F1.P0.false_accept_given_gated": {
+   "ci_high": 0.03668445637586344,
+   "ci_low": 0.02967419810234849,
+   "n": 10000,
+   "value": 0.033
+  },
+  "F1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "F1.P0.mean_calls": {
+   "ci_high": 71.25018196027443,
+   "ci_low": 69.43461803972556,
+   "n": 10000,
+   "value": 70.3424
+  },
+  "F1.P0.mean_pairs": {
+   "ci_high": 35.625090980137216,
+   "ci_low": 34.71730901986278,
+   "n": 10000,
+   "value": 35.1712
+  },
+  "F1.P0.minus_n0v2": {
+   "ci_high": 0.005915146988646424,
+   "ci_low": -0.003915146988646422,
+   "n": 10000,
+   "value": 0.0010000000000000009
+  },
+  "F1.P0.n0v2": {
+   "ci_high": 0.03563326443077679,
+   "ci_low": 0.028726158044176497,
+   "n": 10000,
+   "value": 0.032
+  },
+  "F1.P1.drop_rate": {
+   "ci_high": 0.5111127300928026,
+   "ci_low": 0.4973140239464323,
+   "n": 20170,
+   "value": 0.504214179474467
+  },
+  "F1.P1.false_accept_given_gated": {
+   "ci_high": 0.03783978032829767,
+   "ci_low": 0.030718029353498766,
+   "n": 10000,
+   "value": 0.0341
+  },
+  "F1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 20170,
+   "value": 10000.0
+  },
+  "F1.P1.mean_calls": {
+   "ci_high": 71.14996561476075,
+   "ci_low": 69.33283438523925,
+   "n": 10000,
+   "value": 70.2414
+  },
+  "F1.P1.mean_pairs": {
+   "ci_high": 35.57498280738037,
+   "ci_low": 34.666417192619626,
+   "n": 10000,
+   "value": 35.1207
+  },
+  "F1.P2.drop_rate": {
+   "ci_high": 0.6624336904407804,
+   "ci_low": 0.6515362597346772,
+   "n": 29155,
+   "value": 0.6570056594066198
+  },
+  "F1.P2.false_accept_given_gated": {
+   "ci_high": 0.03836459828547208,
+   "ci_low": 0.031192827397953683,
+   "n": 10000,
+   "value": 0.0346
+  },
+  "F1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 29155,
+   "value": 10000.0
+  },
+  "F1.P2.mean_calls": {
+   "ci_high": 71.44747630072807,
+   "ci_low": 69.61772369927193,
+   "n": 10000,
+   "value": 70.5326
+  },
+  "F1.P2.mean_pairs": {
+   "ci_high": 35.723738150364035,
+   "ci_low": 34.80886184963597,
+   "n": 10000,
+   "value": 35.2663
+  },
+  "F1.P3.drop_rate": {
+   "ci_high": 0.11446710110643911,
+   "ci_low": 0.10295189093456035,
+   "n": 11218,
+   "value": 0.10857550365484044
+  },
+  "F1.P3.false_accept_given_gated": {
+   "ci_high": 0.03563326443077679,
+   "ci_low": 0.028726158044176497,
+   "n": 10000,
+   "value": 0.032
+  },
+  "F1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 11218,
+   "value": 10000.0
+  },
+  "F1.P3.mean_calls": {
+   "ci_high": 71.33384998402559,
+   "ci_low": 69.5221500159744,
+   "n": 10000,
+   "value": 70.428
+  },
+  "F1.P3.mean_pairs": {
+   "ci_high": 35.666924992012795,
+   "ci_low": 34.7610750079872,
+   "n": 10000,
+   "value": 35.214
+  },
+  "L1.P0.drop_rate": {
+   "ci_high": 0.0003838832499247811,
+   "ci_low": 0.0,
+   "n": 10003,
+   "value": 0.0
+  },
+  "L1.P0.false_accept_given_gated": {
+   "ci_high": 0.024205386768642822,
+   "ci_low": 0.018549508527871173,
+   "n": 10003,
+   "value": 0.02119364190742777
+  },
+  "L1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10003,
+   "value": 10003.0
+  },
+  "L1.P0.mean_calls": {
+   "ci_high": 41.480777708334884,
+   "ci_low": 40.242705246778584,
+   "n": 10003,
+   "value": 40.861741477556734
+  },
+  "L1.P0.mean_pairs": {
+   "ci_high": 33.7350754787613,
+   "ci_low": 32.86154553493459,
+   "n": 10003,
+   "value": 33.29831050684795
+  },
+  "L1.P0.minus_n0v2": {
+   "ci_high": 0.006474026446176997,
+   "ci_low": -0.001264436015291073,
+   "n": 10003,
+   "value": 0.002604795215442962
+  },
+  "L1.P0.n0v2": {
+   "ci_high": 0.02142601693532753,
+   "ci_low": 0.016121177030417225,
+   "n": 10006,
+   "value": 0.01858884669198481
+  },
+  "L1.P0.pr_accept_j10_given_gated": {
+   "ci_high": 0.029360829321225912,
+   "ci_low": 0.011555868843395115,
+   "n": 921,
+   "value": 0.018458197611292075
+  },
+  "L1.P0.pr_accept_j2_given_gated": {
+   "ci_high": 0.052148378121901234,
+   "ci_low": 0.02889803148515756,
+   "n": 1080,
+   "value": 0.03888888888888889
+  },
+  "L1.P0.pr_accept_j3_given_gated": {
+   "ci_high": 0.029573658848161127,
+   "ci_low": 0.012507080451962506,
+   "n": 1038,
+   "value": 0.019267822736030827
+  },
+  "L1.P0.pr_accept_j4_given_gated": {
+   "ci_high": 0.02537808390422898,
+   "ci_low": 0.009697277847151421,
+   "n": 1018,
+   "value": 0.015717092337917484
+  },
+  "L1.P0.pr_accept_j5_given_gated": {
+   "ci_high": 0.029425988038859673,
+   "ci_low": 0.012172475072564916,
+   "n": 1002,
+   "value": 0.018962075848303395
+  },
+  "L1.P0.pr_accept_j6_given_gated": {
+   "ci_high": 0.031217176945432787,
+   "ci_low": 0.013208863761334866,
+   "n": 983,
+   "value": 0.02034587995930824
+  },
+  "L1.P0.pr_accept_j7_given_gated": {
+   "ci_high": 0.022958966251010175,
+   "ci_low": 0.007905927417382237,
+   "n": 963,
+   "value": 0.013499480789200415
+  },
+  "L1.P0.pr_accept_j8_given_gated": {
+   "ci_high": 0.02975126895200325,
+   "ci_low": 0.012018207990163966,
+   "n": 950,
+   "value": 0.018947368421052633
+  },
+  "L1.P0.pr_accept_j9_given_gated": {
+   "ci_high": 0.021010110757149897,
+   "ci_low": 0.006602962565395986,
+   "n": 932,
+   "value": 0.011802575107296138
+  },
+  "L1.P0.pr_accept_jge2_given_gated": {
+   "ci_high": 0.02291519705639985,
+   "ci_low": 0.01710817536215343,
+   "n": 8887,
+   "value": 0.019804208394283786
+  },
+  "L1.P1.drop_rate": {
+   "ci_high": 0.5093488625782541,
+   "ci_low": 0.4955258276743892,
+   "n": 20100,
+   "value": 0.5024378109452736
+  },
+  "L1.P1.false_accept_given_gated": {
+   "ci_high": 0.026123751040216154,
+   "ci_low": 0.02023794901568546,
+   "n": 10001,
+   "value": 0.022997700229977002
+  },
+  "L1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 20100,
+   "value": 10001.0
+  },
+  "L1.P1.mean_calls": {
+   "ci_high": 46.8996209906853,
+   "ci_low": 45.48394065315032,
+   "n": 10001,
+   "value": 46.19178082191781
+  },
+  "L1.P1.mean_pairs": {
+   "ci_high": 34.37769432062883,
+   "ci_low": 33.48971893804531,
+   "n": 10001,
+   "value": 33.93370662933707
+  },
+  "L1.P1.pr_accept_j10_given_gated": {
+   "ci_high": 0.028470503426832598,
+   "ci_low": 0.011202189000984866,
+   "n": 950,
+   "value": 0.017894736842105262
+  },
+  "L1.P1.pr_accept_j2_given_gated": {
+   "ci_high": 0.05176084895250045,
+   "ci_low": 0.028476702240663013,
+   "n": 1066,
+   "value": 0.038461538461538464
+  },
+  "L1.P1.pr_accept_j3_given_gated": {
+   "ci_high": 0.03641394988030389,
+   "ci_low": 0.017133459793878897,
+   "n": 1039,
+   "value": 0.025024061597690085
+  },
+  "L1.P1.pr_accept_j4_given_gated": {
+   "ci_high": 0.03823954035239218,
+   "ci_low": 0.01825500606626767,
+   "n": 1020,
+   "value": 0.026470588235294117
+  },
+  "L1.P1.pr_accept_j5_given_gated": {
+   "ci_high": 0.0316003356802783,
+   "ci_low": 0.013372575990641962,
+   "n": 971,
+   "value": 0.02059732234809475
+  },
+  "L1.P1.pr_accept_j6_given_gated": {
+   "ci_high": 0.03260272226578418,
+   "ci_low": 0.014086545547122251,
+   "n": 978,
+   "value": 0.02147239263803681
+  },
+  "L1.P1.pr_accept_j7_given_gated": {
+   "ci_high": 0.033347706737212324,
+   "ci_low": 0.014411700193404183,
+   "n": 956,
+   "value": 0.021966527196652718
+  },
+  "L1.P1.pr_accept_j8_given_gated": {
+   "ci_high": 0.021194443348038217,
+   "ci_low": 0.006989693460647503,
+   "n": 984,
+   "value": 0.012195121951219513
+  },
+  "L1.P1.pr_accept_j9_given_gated": {
+   "ci_high": 0.025935158278866347,
+   "ci_low": 0.00991198379000612,
+   "n": 996,
+   "value": 0.01606425702811245
+  },
+  "L1.P1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.025710141096638443,
+   "ci_low": 0.019565253463283593,
+   "n": 8960,
+   "value": 0.022433035714285714
+  },
+  "L1.P2.drop_rate": {
+   "ci_high": 0.6570263752562461,
+   "ci_low": 0.6460024345303866,
+   "n": 28703,
+   "value": 0.6515346827857715
+  },
+  "L1.P2.false_accept_given_gated": {
+   "ci_high": 0.028453352131929007,
+   "ci_low": 0.022301145719224157,
+   "n": 10002,
+   "value": 0.02519496100779844
+  },
+  "L1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 28703,
+   "value": 10002.0
+  },
+  "L1.P2.mean_calls": {
+   "ci_high": 50.18905036312187,
+   "ci_low": 48.67297723135923,
+   "n": 10002,
+   "value": 49.43101379724055
+  },
+  "L1.P2.mean_pairs": {
+   "ci_high": 34.42481067593487,
+   "ci_low": 33.53079820228948,
+   "n": 10002,
+   "value": 33.97780443911218
+  },
+  "L1.P2.pr_accept_j10_given_gated": {
+   "ci_high": 0.03260272226578418,
+   "ci_low": 0.014086545547122251,
+   "n": 978,
+   "value": 0.02147239263803681
+  },
+  "L1.P2.pr_accept_j2_given_gated": {
+   "ci_high": 0.04081178771853809,
+   "ci_low": 0.020005420592791215,
+   "n": 1013,
+   "value": 0.028627838104639685
+  },
+  "L1.P2.pr_accept_j3_given_gated": {
+   "ci_high": 0.03497667806009676,
+   "ci_low": 0.01595606629948102,
+   "n": 1014,
+   "value": 0.023668639053254437
+  },
+  "L1.P2.pr_accept_j4_given_gated": {
+   "ci_high": 0.034738529994873334,
+   "ci_low": 0.015846327179375973,
+   "n": 1021,
+   "value": 0.023506366307541625
+  },
+  "L1.P2.pr_accept_j5_given_gated": {
+   "ci_high": 0.04148794950838476,
+   "ci_low": 0.02008738078603412,
+   "n": 968,
+   "value": 0.028925619834710745
+  },
+  "L1.P2.pr_accept_j6_given_gated": {
+   "ci_high": 0.03715978804457418,
+   "ci_low": 0.017488081582031776,
+   "n": 1018,
+   "value": 0.025540275049115914
+  },
+  "L1.P2.pr_accept_j7_given_gated": {
+   "ci_high": 0.03522081256527493,
+   "ci_low": 0.015802266329089307,
+   "n": 973,
+   "value": 0.023638232271325797
+  },
+  "L1.P2.pr_accept_j8_given_gated": {
+   "ci_high": 0.03507763704924975,
+   "ci_low": 0.015737363043242823,
+   "n": 977,
+   "value": 0.02354145342886387
+  },
+  "L1.P2.pr_accept_j9_given_gated": {
+   "ci_high": 0.024006343033770496,
+   "ci_low": 0.008589999528445472,
+   "n": 973,
+   "value": 0.014388489208633094
+  },
+  "L1.P2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.027093331255079723,
+   "ci_low": 0.020769857816084255,
+   "n": 8935,
+   "value": 0.023726916620033577
+  },
+  "L1.P3.drop_rate": {
+   "ci_high": 0.11558830634569792,
+   "ci_low": 0.10403433975549445,
+   "n": 11242,
+   "value": 0.10967799323963708
+  },
+  "L1.P3.false_accept_given_gated": {
+   "ci_high": 0.024722515320844712,
+   "ci_low": 0.01900547743939049,
+   "n": 10009,
+   "value": 0.021680487561194926
+  },
+  "L1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 11242,
+   "value": 10009.0
+  },
+  "L1.P3.mean_calls": {
+   "ci_high": 42.39249887756883,
+   "ci_low": 41.12713345333335,
+   "n": 10009,
+   "value": 41.75981616545109
+  },
+  "L1.P3.mean_pairs": {
+   "ci_high": 34.00082685846801,
+   "ci_low": 33.1231615519626,
+   "n": 10009,
+   "value": 33.561994205215306
+  },
+  "L1.P3.pr_accept_j10_given_gated": {
+   "ci_high": 0.0360190240901552,
+   "ci_low": 0.015878683875699788,
+   "n": 918,
+   "value": 0.023965141612200435
+  },
+  "L1.P3.pr_accept_j2_given_gated": {
+   "ci_high": 0.05608718094808206,
+   "ci_low": 0.031934319376215284,
+   "n": 1085,
+   "value": 0.0423963133640553
+  },
+  "L1.P3.pr_accept_j3_given_gated": {
+   "ci_high": 0.03052588258452745,
+   "ci_low": 0.013180874461706923,
+   "n": 1045,
+   "value": 0.020095693779904306
+  },
+  "L1.P3.pr_accept_j4_given_gated": {
+   "ci_high": 0.025230283623006194,
+   "ci_low": 0.00964032654076094,
+   "n": 1024,
+   "value": 0.015625
+  },
+  "L1.P3.pr_accept_j5_given_gated": {
+   "ci_high": 0.035079743978371575,
+   "ci_low": 0.016003564030090137,
+   "n": 1011,
+   "value": 0.02373887240356083
+  },
+  "L1.P3.pr_accept_j6_given_gated": {
+   "ci_high": 0.030266241597343334,
+   "ci_low": 0.012523372652758281,
+   "n": 974,
+   "value": 0.019507186858316223
+  },
+  "L1.P3.pr_accept_j7_given_gated": {
+   "ci_high": 0.018930783072274804,
+   "ci_low": 0.005626737214976784,
+   "n": 967,
+   "value": 0.010341261633919338
+  },
+  "L1.P3.pr_accept_j8_given_gated": {
+   "ci_high": 0.02972019591712311,
+   "ci_low": 0.012005536090682169,
+   "n": 951,
+   "value": 0.01892744479495268
+  },
+  "L1.P3.pr_accept_j9_given_gated": {
+   "ci_high": 0.016918154834010986,
+   "ci_low": 0.004374586149852062,
+   "n": 928,
+   "value": 0.008620689655172414
+  },
+  "L1.P3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.02383570274852469,
+   "ci_low": 0.01791214473925665,
+   "n": 8903,
+   "value": 0.020667190834550153
+  },
+  "L1.V1.drop_rate": {
+   "ci_high": 0.5904145870288225,
+   "ci_low": 0.5779576876007185,
+   "n": 24050,
+   "value": 0.5841995841995842
+  },
+  "L1.V1.false_accept_given_gated": {
+   "ci_high": 0.05017887360287923,
+   "ci_low": 0.04196987371736925,
+   "n": 10000,
+   "value": 0.0459
+  },
+  "L1.V1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 24050,
+   "value": 10000.0
+  },
+  "L1.V1.mean_calls": {
+   "ci_high": 66.65746052041608,
+   "ci_low": 65.38013947958392,
+   "n": 10000,
+   "value": 66.0188
+  },
+  "L1.V1.mean_pairs": {
+   "ci_high": 51.06526623984274,
+   "ci_low": 50.390133760157255,
+   "n": 10000,
+   "value": 50.7277
+  },
+  "L1.V1.pr_accept_j10_given_gated": {
+   "ci_high": 0.04427248440212463,
+   "ci_low": 0.021170767035606906,
+   "n": 880,
+   "value": 0.03068181818181818
+  },
+  "L1.V1.pr_accept_j2_given_gated": {
+   "ci_high": 0.08485891858608353,
+   "ci_low": 0.054890050339469934,
+   "n": 1097,
+   "value": 0.06836827711941659
+  },
+  "L1.V1.pr_accept_j3_given_gated": {
+   "ci_high": 0.05980543309415319,
+   "ci_low": 0.03468105931830477,
+   "n": 1074,
+   "value": 0.04562383612662942
+  },
+  "L1.V1.pr_accept_j4_given_gated": {
+   "ci_high": 0.05554678345444171,
+   "ci_low": 0.0310189034885154,
+   "n": 1034,
+   "value": 0.041586073500967116
+  },
+  "L1.V1.pr_accept_j5_given_gated": {
+   "ci_high": 0.06306223187518226,
+   "ci_low": 0.03596375832932504,
+   "n": 964,
+   "value": 0.04771784232365145
+  },
+  "L1.V1.pr_accept_j6_given_gated": {
+   "ci_high": 0.05566551660427041,
+   "ci_low": 0.03042802363401924,
+   "n": 970,
+   "value": 0.041237113402061855
+  },
+  "L1.V1.pr_accept_j7_given_gated": {
+   "ci_high": 0.043276471909082154,
+   "ci_low": 0.021481870570310035,
+   "n": 982,
+   "value": 0.03054989816700611
+  },
+  "L1.V1.pr_accept_j8_given_gated": {
+   "ci_high": 0.05797622966586338,
+   "ci_low": 0.031708987040785924,
+   "n": 931,
+   "value": 0.04296455424274973
+  },
+  "L1.V1.pr_accept_j9_given_gated": {
+   "ci_high": 0.0389431039136464,
+   "ci_low": 0.01778605662104324,
+   "n": 910,
+   "value": 0.026373626373626374
+  },
+  "L1.V1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.046695843792159825,
+   "ci_low": 0.03829793122864274,
+   "n": 8842,
+   "value": 0.04229812259669758
+  },
+  "L1.V2.drop_rate": {
+   "ci_high": 0.79827785161749,
+   "ci_low": 0.7911068469885936,
+   "n": 48747,
+   "value": 0.794715572240343
+  },
+  "L1.V2.false_accept_given_gated": {
+   "ci_high": 0.0532656010388282,
+   "ci_low": 0.044812214183745286,
+   "n": 10007,
+   "value": 0.04886579394423903
+  },
+  "L1.V2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48747,
+   "value": 10007.0
+  },
+  "L1.V2.mean_calls": {
+   "ci_high": 57.96053526440227,
+   "ci_low": 56.76395759059923,
+   "n": 10007,
+   "value": 57.36224642750075
+  },
+  "L1.V2.mean_pairs": {
+   "ci_high": 48.22449997696233,
+   "ci_low": 47.46851491261497,
+   "n": 10007,
+   "value": 47.84650744478865
+  },
+  "L1.V2.pr_accept_j10_given_gated": {
+   "ci_high": 0.059320512268726595,
+   "ci_low": 0.031416143613000554,
+   "n": 832,
+   "value": 0.04326923076923077
+  },
+  "L1.V2.pr_accept_j2_given_gated": {
+   "ci_high": 0.0759592478727697,
+   "ci_low": 0.0486079027958604,
+   "n": 1183,
+   "value": 0.060862214708368556
+  },
+  "L1.V2.pr_accept_j3_given_gated": {
+   "ci_high": 0.08577314302750749,
+   "ci_low": 0.05580883490472924,
+   "n": 1111,
+   "value": 0.06930693069306931
+  },
+  "L1.V2.pr_accept_j4_given_gated": {
+   "ci_high": 0.0642705295388803,
+   "ci_low": 0.03771177028267669,
+   "n": 1034,
+   "value": 0.04932301740812379
+  },
+  "L1.V2.pr_accept_j5_given_gated": {
+   "ci_high": 0.06300134760699119,
+   "ci_low": 0.036144728944775995,
+   "n": 983,
+   "value": 0.04781281790437437
+  },
+  "L1.V2.pr_accept_j6_given_gated": {
+   "ci_high": 0.03913185195978911,
+   "ci_low": 0.018155957931311,
+   "n": 936,
+   "value": 0.026709401709401708
+  },
+  "L1.V2.pr_accept_j7_given_gated": {
+   "ci_high": 0.05043464046104297,
+   "ci_low": 0.025908050556399026,
+   "n": 911,
+   "value": 0.036223929747530186
+  },
+  "L1.V2.pr_accept_j8_given_gated": {
+   "ci_high": 0.040351060666514636,
+   "ci_low": 0.018436670735933657,
+   "n": 878,
+   "value": 0.02733485193621868
+  },
+  "L1.V2.pr_accept_j9_given_gated": {
+   "ci_high": 0.03869672021204711,
+   "ci_low": 0.017072860902001066,
+   "n": 854,
+   "value": 0.02576112412177986
+  },
+  "L1.V2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.048896323062789314,
+   "ci_low": 0.04024596338505775,
+   "n": 8722,
+   "value": 0.044370557211648703
+  },
+  "L1.V3.drop_rate": {
+   "ci_high": 0.9655968648397545,
+   "ci_low": 0.9642465435772424,
+   "n": 285213,
+   "value": 0.9649279661165515
+  },
+  "L1.V3.false_accept_given_gated": {
+   "ci_high": 0.07885962027441738,
+   "ci_low": 0.06862362555234543,
+   "n": 10003,
+   "value": 0.0735779266220134
+  },
+  "L1.V3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 285213,
+   "value": 10003.0
+  },
+  "L1.V3.mean_calls": {
+   "ci_high": 63.41337355082791,
+   "ci_low": 62.239130697897465,
+   "n": 10003,
+   "value": 62.82625212436269
+  },
+  "L1.V3.mean_pairs": {
+   "ci_high": 52.467598511747134,
+   "ci_low": 51.78972429141192,
+   "n": 10003,
+   "value": 52.12866140157953
+  },
+  "L1.V3.pr_accept_j10_given_gated": {
+   "ci_high": 0.06147211823981181,
+   "ci_low": 0.03166951590047245,
+   "n": 746,
+   "value": 0.04423592493297587
+  },
+  "L1.V3.pr_accept_j2_given_gated": {
+   "ci_high": 0.11875203125456851,
+   "ci_low": 0.08555130940050831,
+   "n": 1268,
+   "value": 0.10094637223974763
+  },
+  "L1.V3.pr_accept_j3_given_gated": {
+   "ci_high": 0.09319063471314369,
+   "ci_low": 0.06228673275703832,
+   "n": 1140,
+   "value": 0.07631578947368421
+  },
+  "L1.V3.pr_accept_j4_given_gated": {
+   "ci_high": 0.09356295813497112,
+   "ci_low": 0.061466405496846614,
+   "n": 1053,
+   "value": 0.07597340930674264
+  },
+  "L1.V3.pr_accept_j5_given_gated": {
+   "ci_high": 0.07514635079811169,
+   "ci_low": 0.04548884312881267,
+   "n": 973,
+   "value": 0.05858170606372045
+  },
+  "L1.V3.pr_accept_j6_given_gated": {
+   "ci_high": 0.07124315611050516,
+   "ci_low": 0.041647448922482476,
+   "n": 916,
+   "value": 0.05458515283842795
+  },
+  "L1.V3.pr_accept_j7_given_gated": {
+   "ci_high": 0.07401853515332242,
+   "ci_low": 0.043061948638250164,
+   "n": 866,
+   "value": 0.05658198614318707
+  },
+  "L1.V3.pr_accept_j8_given_gated": {
+   "ci_high": 0.06875891311540241,
+   "ci_low": 0.03825500275928582,
+   "n": 817,
+   "value": 0.051407588739290085
+  },
+  "L1.V3.pr_accept_j9_given_gated": {
+   "ci_high": 0.05322357109351794,
+   "ci_low": 0.026178286781810393,
+   "n": 775,
+   "value": 0.03741935483870968
+  },
+  "L1.V3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.07029958166084815,
+   "ci_low": 0.059854904628757165,
+   "n": 8554,
+   "value": 0.06488192658405424
+  },
+  "L1.V3x4.drop_rate": {
+   "ci_high": 0.7905144119824435,
+   "ci_low": 0.7831043473050266,
+   "n": 46935,
+   "value": 0.7868328539469479
+  },
+  "L1.V3x4.false_accept_given_gated": {
+   "ci_high": 0.04399874065069025,
+   "ci_low": 0.03631439670171296,
+   "n": 10005,
+   "value": 0.0399800099950025
+  },
+  "L1.V3x4.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 46935,
+   "value": 10005.0
+  },
+  "L1.V3x4.mean_calls": {
+   "ci_high": 54.32057583405526,
+   "ci_low": 53.09851462071735,
+   "n": 10005,
+   "value": 53.70954522738631
+  },
+  "L1.V3x4.mean_pairs": {
+   "ci_high": 45.06539488870295,
+   "ci_low": 44.25774354208166,
+   "n": 10005,
+   "value": 44.661569215392305
+  },
+  "L1.V3x4.pr_accept_j10_given_gated": {
+   "ci_high": 0.05059369913694452,
+   "ci_low": 0.025449620514637495,
+   "n": 862,
+   "value": 0.03596287703016241
+  },
+  "L1.V3x4.pr_accept_j2_given_gated": {
+   "ci_high": 0.07242829641047147,
+   "ci_low": 0.045403568310679286,
+   "n": 1149,
+   "value": 0.057441253263707574
+  },
+  "L1.V3x4.pr_accept_j3_given_gated": {
+   "ci_high": 0.06655256861486177,
+   "ci_low": 0.040032856407837436,
+   "n": 1083,
+   "value": 0.05170821791320406
+  },
+  "L1.V3x4.pr_accept_j4_given_gated": {
+   "ci_high": 0.052601385284146686,
+   "ci_low": 0.02873164425524597,
+   "n": 1027,
+   "value": 0.03894839337877313
+  },
+  "L1.V3x4.pr_accept_j5_given_gated": {
+   "ci_high": 0.047751021193413304,
+   "ci_low": 0.02475448226644424,
+   "n": 987,
+   "value": 0.034447821681864235
+  },
+  "L1.V3x4.pr_accept_j6_given_gated": {
+   "ci_high": 0.034705681815388904,
+   "ci_low": 0.01529367636423958,
+   "n": 953,
+   "value": 0.023084994753410283
+  },
+  "L1.V3x4.pr_accept_j7_given_gated": {
+   "ci_high": 0.04687499835992155,
+   "ci_low": 0.02355561658494125,
+   "n": 931,
+   "value": 0.03329752953813104
+  },
+  "L1.V3x4.pr_accept_j8_given_gated": {
+   "ci_high": 0.03139233022526484,
+   "ci_low": 0.012687810635587127,
+   "n": 900,
+   "value": 0.02
+  },
+  "L1.V3x4.pr_accept_j9_given_gated": {
+   "ci_high": 0.03476505413848242,
+   "ci_low": 0.014726261021974768,
+   "n": 882,
+   "value": 0.022675736961451247
+  },
+  "L1.V3x4.pr_accept_jge2_given_gated": {
+   "ci_high": 0.04036144793083636,
+   "ci_low": 0.032531353998017,
+   "n": 8774,
+   "value": 0.036243446546615
+  },
+  "L2.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "L2.P0.false_accept_given_gated": {
+   "ci_high": 0.022400389939914802,
+   "ci_low": 0.016968632494305403,
+   "n": 10000,
+   "value": 0.0195
+  },
+  "L2.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "L2.P0.mean_calls": {
+   "ci_high": 42.14919010326369,
+   "ci_low": 40.9080098967363,
+   "n": 10000,
+   "value": 41.5286
+  },
+  "L2.P0.mean_pairs": {
+   "ci_high": 34.11664733082344,
+   "ci_low": 33.24615266917655,
+   "n": 10000,
+   "value": 33.6814
+  },
+  "L2.P0.minus_n0v2": {
+   "ci_high": -0.00026633571431632606,
+   "ci_low": -0.008333664285683677,
+   "n": 10000,
+   "value": -0.004300000000000002
+  },
+  "L2.P0.n0v2": {
+   "ci_high": 0.026975365157518093,
+   "ci_low": 0.0209903548907143,
+   "n": 10000,
+   "value": 0.0238
+  },
+  "L2.P0.pr_accept_j10_given_gated": {
+   "ci_high": 0.02603348682010754,
+   "ci_low": 0.005533173411434257,
+   "n": 498,
+   "value": 0.012048192771084338
+  },
+  "L2.P0.pr_accept_j11_given_gated": {
+   "ci_high": 0.03627682342142234,
+   "ci_low": 0.0077466164362617294,
+   "n": 356,
+   "value": 0.016853932584269662
+  },
+  "L2.P0.pr_accept_j12_given_gated": {
+   "ci_high": 0.05744667670711609,
+   "ci_low": 0.012388259565339909,
+   "n": 223,
+   "value": 0.026905829596412557
+  },
+  "L2.P0.pr_accept_j13_given_gated": {
+   "ci_high": 0.04889254477653414,
+   "ci_low": 0.003790752490395701,
+   "n": 145,
+   "value": 0.013793103448275862
+  },
+  "L2.P0.pr_accept_j14_given_gated": {
+   "ci_high": 0.12353736221799518,
+   "ci_low": 0.023960971616961965,
+   "n": 90,
+   "value": 0.05555555555555555
+  },
+  "L2.P0.pr_accept_j15_given_gated": {
+   "ci_high": 0.08029560375848066,
+   "ci_low": 0.0,
+   "n": 44,
+   "value": 0.0
+  },
+  "L2.P0.pr_accept_j16_given_gated": {
+   "ci_high": 0.28328737570298945,
+   "ci_low": 0.01111934476464252,
+   "n": 16,
+   "value": 0.0625
+  },
+  "L2.P0.pr_accept_j17_given_gated": {
+   "ci_high": 0.35433043506668743,
+   "ci_low": 5.551115123125783e-17,
+   "n": 7,
+   "value": 0.0
+  },
+  "L2.P0.pr_accept_j18_given_gated": {
+   "ci_high": 0.7923403991979522,
+   "ci_low": 0.06149194472039621,
+   "n": 3,
+   "value": 0.3333333333333333
+  },
+  "L2.P0.pr_accept_j19_given_gated": {
+   "ci_high": 0.6576197724933469,
+   "ci_low": 0.0,
+   "n": 2,
+   "value": 0.0
+  },
+  "L2.P0.pr_accept_j20_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P0.pr_accept_j2_given_gated": {
+   "ci_high": 0.030599579033553852,
+   "ci_low": 0.013710184293403264,
+   "n": 1121,
+   "value": 0.020517395182872437
+  },
+  "L2.P0.pr_accept_j3_given_gated": {
+   "ci_high": 0.029542788179988573,
+   "ci_low": 0.012752566410500417,
+   "n": 1080,
+   "value": 0.019444444444444445
+  },
+  "L2.P0.pr_accept_j4_given_gated": {
+   "ci_high": 0.030701020117991955,
+   "ci_low": 0.013257204243872524,
+   "n": 1039,
+   "value": 0.02021174205967276
+  },
+  "L2.P0.pr_accept_j5_given_gated": {
+   "ci_high": 0.023455296281730334,
+   "ci_low": 0.008391211521867748,
+   "n": 996,
+   "value": 0.014056224899598393
+  },
+  "L2.P0.pr_accept_j6_given_gated": {
+   "ci_high": 0.02741211277738936,
+   "ci_low": 0.0104816150629851,
+   "n": 942,
+   "value": 0.016985138004246284
+  },
+  "L2.P0.pr_accept_j7_given_gated": {
+   "ci_high": 0.03146444426422532,
+   "ci_low": 0.012392348236699118,
+   "n": 859,
+   "value": 0.01979045401629802
+  },
+  "L2.P0.pr_accept_j8_given_gated": {
+   "ci_high": 0.02398735291043031,
+   "ci_low": 0.0071437102438251035,
+   "n": 762,
+   "value": 0.013123359580052493
+  },
+  "L2.P0.pr_accept_j9_given_gated": {
+   "ci_high": 0.02236825687015629,
+   "ci_low": 0.005299720392538848,
+   "n": 641,
+   "value": 0.0109204368174727
+  },
+  "L2.P0.pr_accept_jge2_given_gated": {
+   "ci_high": 0.02064361999885326,
+   "ci_low": 0.015130208344744892,
+   "n": 8825,
+   "value": 0.017677053824362608
+  },
+  "L2.P1.drop_rate": {
+   "ci_high": 0.5057790562491823,
+   "ci_low": 0.49192138543374675,
+   "n": 20000,
+   "value": 0.49885
+  },
+  "L2.P1.false_accept_given_gated": {
+   "ci_high": 0.02976615949903635,
+   "ci_low": 0.02347507913160635,
+   "n": 10023,
+   "value": 0.026439189863314377
+  },
+  "L2.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 20000,
+   "value": 10023.0
+  },
+  "L2.P1.mean_calls": {
+   "ci_high": 47.681499662228205,
+   "ci_low": 46.25045683782167,
+   "n": 10023,
+   "value": 46.96597825002494
+  },
+  "L2.P1.mean_pairs": {
+   "ci_high": 34.73245916773621,
+   "ci_low": 33.84301723653397,
+   "n": 10023,
+   "value": 34.28773820213509
+  },
+  "L2.P1.pr_accept_j10_given_gated": {
+   "ci_high": 0.02337837821749783,
+   "ci_low": 0.004313319972866582,
+   "n": 496,
+   "value": 0.010080645161290322
+  },
+  "L2.P1.pr_accept_j11_given_gated": {
+   "ci_high": 0.03603290181630869,
+   "ci_low": 0.00858843103225665,
+   "n": 396,
+   "value": 0.017676767676767676
+  },
+  "L2.P1.pr_accept_j12_given_gated": {
+   "ci_high": 0.0346807804270196,
+   "ci_low": 0.0040893198805342975,
+   "n": 250,
+   "value": 0.012
+  },
+  "L2.P1.pr_accept_j13_given_gated": {
+   "ci_high": 0.07237814947578017,
+   "ci_low": 0.013678386706999463,
+   "n": 157,
+   "value": 0.03184713375796178
+  },
+  "L2.P1.pr_accept_j14_given_gated": {
+   "ci_high": 0.05782291296278563,
+   "ci_low": 0.0018803957480879353,
+   "n": 94,
+   "value": 0.010638297872340425
+  },
+  "L2.P1.pr_accept_j15_given_gated": {
+   "ci_high": 0.1349487611595213,
+   "ci_low": 0.004660587685768783,
+   "n": 38,
+   "value": 0.02631578947368421
+  },
+  "L2.P1.pr_accept_j16_given_gated": {
+   "ci_high": 0.28328737570298945,
+   "ci_low": 0.01111934476464252,
+   "n": 16,
+   "value": 0.0625
+  },
+  "L2.P1.pr_accept_j17_given_gated": {
+   "ci_high": 0.32440756488388023,
+   "ci_low": 0.0,
+   "n": 8,
+   "value": 0.0
+  },
+  "L2.P1.pr_accept_j18_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P1.pr_accept_j19_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P1.pr_accept_j20_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P1.pr_accept_j2_given_gated": {
+   "ci_high": 0.04854917741523985,
+   "ci_low": 0.026080066163247782,
+   "n": 1066,
+   "value": 0.03564727954971857
+  },
+  "L2.P1.pr_accept_j3_given_gated": {
+   "ci_high": 0.05003964831780545,
+   "ci_low": 0.026890655576026747,
+   "n": 1034,
+   "value": 0.0367504835589942
+  },
+  "L2.P1.pr_accept_j4_given_gated": {
+   "ci_high": 0.05234069142529076,
+   "ci_low": 0.029005934140120183,
+   "n": 1076,
+   "value": 0.03903345724907063
+  },
+  "L2.P1.pr_accept_j5_given_gated": {
+   "ci_high": 0.035357579378607756,
+   "ci_low": 0.016131618217025263,
+   "n": 1003,
+   "value": 0.023928215353938187
+  },
+  "L2.P1.pr_accept_j6_given_gated": {
+   "ci_high": 0.033451941560715445,
+   "ci_low": 0.01445720618586491,
+   "n": 953,
+   "value": 0.022035676810073453
+  },
+  "L2.P1.pr_accept_j7_given_gated": {
+   "ci_high": 0.029903441350382396,
+   "ci_low": 0.011443749022185982,
+   "n": 863,
+   "value": 0.01853997682502897
+  },
+  "L2.P1.pr_accept_j8_given_gated": {
+   "ci_high": 0.02798473482541964,
+   "ci_low": 0.009653885719325303,
+   "n": 789,
+   "value": 0.016476552598225603
+  },
+  "L2.P1.pr_accept_j9_given_gated": {
+   "ci_high": 0.03169956875558749,
+   "ci_low": 0.01049459538568055,
+   "n": 656,
+   "value": 0.018292682926829267
+  },
+  "L2.P1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.0289978953868553,
+   "ci_low": 0.022434323546568442,
+   "n": 8898,
+   "value": 0.025511350865363002
+  },
+  "L2.P2.drop_rate": {
+   "ci_high": 0.658282415912861,
+   "ci_low": 0.6472940799427077,
+   "n": 28840,
+   "value": 0.6528085991678225
+  },
+  "L2.P2.false_accept_given_gated": {
+   "ci_high": 0.03127296734290796,
+   "ci_low": 0.024816715331059516,
+   "n": 10013,
+   "value": 0.02786377708978328
+  },
+  "L2.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 28840,
+   "value": 10013.0
+  },
+  "L2.P2.mean_calls": {
+   "ci_high": 51.12212588956883,
+   "ci_low": 49.60412997780359,
+   "n": 10013,
+   "value": 50.36312793368621
+  },
+  "L2.P2.mean_pairs": {
+   "ci_high": 35.108067523627355,
+   "ci_low": 34.21321480933979,
+   "n": 10013,
+   "value": 34.66064116648357
+  },
+  "L2.P2.pr_accept_j10_given_gated": {
+   "ci_high": 0.04205934317930747,
+   "ci_low": 0.01458285595113418,
+   "n": 523,
+   "value": 0.0248565965583174
+  },
+  "L2.P2.pr_accept_j11_given_gated": {
+   "ci_high": 0.043468867598368,
+   "ci_low": 0.011365807469991988,
+   "n": 358,
+   "value": 0.0223463687150838
+  },
+  "L2.P2.pr_accept_j12_given_gated": {
+   "ci_high": 0.06044160650774316,
+   "ci_low": 0.015918258891511296,
+   "n": 256,
+   "value": 0.03125
+  },
+  "L2.P2.pr_accept_j13_given_gated": {
+   "ci_high": 0.06102661493792126,
+   "ci_low": 0.009524838224461082,
+   "n": 164,
+   "value": 0.024390243902439025
+  },
+  "L2.P2.pr_accept_j14_given_gated": {
+   "ci_high": 0.09652513868491805,
+   "ci_low": 0.015354071528489173,
+   "n": 102,
+   "value": 0.0392156862745098
+  },
+  "L2.P2.pr_accept_j15_given_gated": {
+   "ci_high": 0.1424852767789945,
+   "ci_low": 0.011748275966789345,
+   "n": 47,
+   "value": 0.0425531914893617
+  },
+  "L2.P2.pr_accept_j16_given_gated": {
+   "ci_high": 0.19544063736193734,
+   "ci_low": 0.007096233501987265,
+   "n": 25,
+   "value": 0.04
+  },
+  "L2.P2.pr_accept_j17_given_gated": {
+   "ci_high": 0.4041500267952385,
+   "ci_low": 0.017876213095072896,
+   "n": 10,
+   "value": 0.1
+  },
+  "L2.P2.pr_accept_j18_given_gated": {
+   "ci_high": 0.6576197724933469,
+   "ci_low": 0.0,
+   "n": 2,
+   "value": 0.0
+  },
+  "L2.P2.pr_accept_j19_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P2.pr_accept_j2_given_gated": {
+   "ci_high": 0.04148374869275772,
+   "ci_low": 0.02081647455375,
+   "n": 1053,
+   "value": 0.029439696106362774
+  },
+  "L2.P2.pr_accept_j3_given_gated": {
+   "ci_high": 0.037456152493560275,
+   "ci_low": 0.018115128060802538,
+   "n": 1073,
+   "value": 0.0260950605778192
+  },
+  "L2.P2.pr_accept_j4_given_gated": {
+   "ci_high": 0.03621382363299901,
+   "ci_low": 0.016788008841134787,
+   "n": 1012,
+   "value": 0.024703557312252964
+  },
+  "L2.P2.pr_accept_j5_given_gated": {
+   "ci_high": 0.03782382884268993,
+   "ci_low": 0.017803938201616326,
+   "n": 1000,
+   "value": 0.026
+  },
+  "L2.P2.pr_accept_j6_given_gated": {
+   "ci_high": 0.038203097577067746,
+   "ci_low": 0.017984394225655356,
+   "n": 990,
+   "value": 0.026262626262626262
+  },
+  "L2.P2.pr_accept_j7_given_gated": {
+   "ci_high": 0.025010094259077624,
+   "ci_low": 0.008259599214198986,
+   "n": 833,
+   "value": 0.014405762304921969
+  },
+  "L2.P2.pr_accept_j8_given_gated": {
+   "ci_high": 0.04514561842370252,
+   "ci_low": 0.020656273873631857,
+   "n": 784,
+   "value": 0.030612244897959183
+  },
+  "L2.P2.pr_accept_j9_given_gated": {
+   "ci_high": 0.041818356829257816,
+   "ci_low": 0.01695860097147945,
+   "n": 674,
+   "value": 0.026706231454005934
+  },
+  "L2.P2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.02944541872006899,
+   "ci_low": 0.022832636160995623,
+   "n": 8907,
+   "value": 0.02593465813405187
+  },
+  "L2.P3.drop_rate": {
+   "ci_high": 0.12329947987612519,
+   "ci_low": 0.11146633135841089,
+   "n": 11360,
+   "value": 0.11725352112676056
+  },
+  "L2.P3.false_accept_given_gated": {
+   "ci_high": 0.02372036152182106,
+   "ci_low": 0.01813052503216652,
+   "n": 10028,
+   "value": 0.020741922616673316
+  },
+  "L2.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 11360,
+   "value": 10028.0
+  },
+  "L2.P3.mean_calls": {
+   "ci_high": 42.795112388934754,
+   "ci_low": 41.51402203467913,
+   "n": 10028,
+   "value": 42.15456721180694
+  },
+  "L2.P3.mean_pairs": {
+   "ci_high": 34.04560649064647,
+   "ci_low": 33.16839430711979,
+   "n": 10028,
+   "value": 33.60700039888313
+  },
+  "L2.P3.pr_accept_j10_given_gated": {
+   "ci_high": 0.03398617485062686,
+   "ci_low": 0.009536452538550219,
+   "n": 498,
+   "value": 0.018072289156626505
+  },
+  "L2.P3.pr_accept_j11_given_gated": {
+   "ci_high": 0.04760466329648893,
+   "ci_low": 0.013432028462691398,
+   "n": 354,
+   "value": 0.025423728813559324
+  },
+  "L2.P3.pr_accept_j12_given_gated": {
+   "ci_high": 0.05821290028774992,
+   "ci_low": 0.012557987751287386,
+   "n": 220,
+   "value": 0.02727272727272727
+  },
+  "L2.P3.pr_accept_j13_given_gated": {
+   "ci_high": 0.027275057024116055,
+   "ci_low": 1.734723475976807e-18,
+   "n": 137,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j14_given_gated": {
+   "ci_high": 0.06666881598048346,
+   "ci_low": 0.0021826500585387723,
+   "n": 81,
+   "value": 0.012345679012345678
+  },
+  "L2.P3.pr_accept_j15_given_gated": {
+   "ci_high": 0.08200980322579117,
+   "ci_low": 0.0,
+   "n": 43,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j16_given_gated": {
+   "ci_high": 0.17587922364665765,
+   "ci_low": 0.0,
+   "n": 18,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j17_given_gated": {
+   "ci_high": 0.5131278292743189,
+   "ci_low": 0.02567962434474355,
+   "n": 7,
+   "value": 0.14285714285714285
+  },
+  "L2.P3.pr_accept_j18_given_gated": {
+   "ci_high": 0.4898908364545973,
+   "ci_low": 0.0,
+   "n": 4,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j19_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j20_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.P3.pr_accept_j2_given_gated": {
+   "ci_high": 0.03228573364380912,
+   "ci_low": 0.0149501853553118,
+   "n": 1136,
+   "value": 0.022007042253521125
+  },
+  "L2.P3.pr_accept_j3_given_gated": {
+   "ci_high": 0.02843063506598159,
+   "ci_low": 0.012019431190385026,
+   "n": 1080,
+   "value": 0.018518518518518517
+  },
+  "L2.P3.pr_accept_j4_given_gated": {
+   "ci_high": 0.03527921413407334,
+   "ci_low": 0.016350358477645786,
+   "n": 1039,
+   "value": 0.02406159769008662
+  },
+  "L2.P3.pr_accept_j5_given_gated": {
+   "ci_high": 0.03532260952343756,
+   "ci_low": 0.016115499483663007,
+   "n": 1004,
+   "value": 0.02390438247011952
+  },
+  "L2.P3.pr_accept_j6_given_gated": {
+   "ci_high": 0.02361711532494718,
+   "ci_low": 0.008134472712187252,
+   "n": 936,
+   "value": 0.013888888888888888
+  },
+  "L2.P3.pr_accept_j7_given_gated": {
+   "ci_high": 0.02963073653987454,
+   "ci_low": 0.011338353869957227,
+   "n": 871,
+   "value": 0.018369690011481057
+  },
+  "L2.P3.pr_accept_j8_given_gated": {
+   "ci_high": 0.0318913635746821,
+   "ci_low": 0.011840409174050253,
+   "n": 770,
+   "value": 0.01948051948051948
+  },
+  "L2.P3.pr_accept_j9_given_gated": {
+   "ci_high": 0.015909410952812956,
+   "ci_low": 0.002425520413031253,
+   "n": 642,
+   "value": 0.006230529595015576
+  },
+  "L2.P3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.022061832360380305,
+   "ci_low": 0.016356384877937793,
+   "n": 8842,
+   "value": 0.019000226193168965
+  },
+  "L2.V1.drop_rate": {
+   "ci_high": 0.586703813176974,
+   "ci_low": 0.574176303671015,
+   "n": 23840,
+   "value": 0.5804530201342282
+  },
+  "L2.V1.false_accept_given_gated": {
+   "ci_high": 0.051626974481857824,
+   "ci_low": 0.04330171919471021,
+   "n": 10002,
+   "value": 0.04729054189162168
+  },
+  "L2.V1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 23840,
+   "value": 10002.0
+  },
+  "L2.V1.mean_calls": {
+   "ci_high": 67.2886550937643,
+   "ci_low": 65.99868743772939,
+   "n": 10002,
+   "value": 66.64367126574685
+  },
+  "L2.V1.mean_pairs": {
+   "ci_high": 51.051031833849606,
+   "ci_low": 50.373083343115,
+   "n": 10002,
+   "value": 50.7120575884823
+  },
+  "L2.V1.pr_accept_j10_given_gated": {
+   "ci_high": 0.04723964048327571,
+   "ci_low": 0.01640971957066703,
+   "n": 465,
+   "value": 0.02795698924731183
+  },
+  "L2.V1.pr_accept_j11_given_gated": {
+   "ci_high": 0.06468354602463139,
+   "ci_low": 0.02261264947969112,
+   "n": 338,
+   "value": 0.038461538461538464
+  },
+  "L2.V1.pr_accept_j12_given_gated": {
+   "ci_high": 0.03503535902804605,
+   "ci_low": 0.0026927192157608845,
+   "n": 204,
+   "value": 0.00980392156862745
+  },
+  "L2.V1.pr_accept_j13_given_gated": {
+   "ci_high": 0.054358461159778264,
+   "ci_low": 0.00422920584405527,
+   "n": 130,
+   "value": 0.015384615384615385
+  },
+  "L2.V1.pr_accept_j14_given_gated": {
+   "ci_high": 0.056666176227157854,
+   "ci_low": 0.0018411702168162486,
+   "n": 96,
+   "value": 0.010416666666666666
+  },
+  "L2.V1.pr_accept_j15_given_gated": {
+   "ci_high": 0.08566757018443186,
+   "ci_low": 0.0,
+   "n": 41,
+   "value": 0.0
+  },
+  "L2.V1.pr_accept_j16_given_gated": {
+   "ci_high": 0.13319225093904846,
+   "ci_low": 1.3877787807814457e-17,
+   "n": 25,
+   "value": 0.0
+  },
+  "L2.V1.pr_accept_j17_given_gated": {
+   "ci_high": 0.3903342879021653,
+   "ci_low": 2.7755575615628914e-17,
+   "n": 6,
+   "value": 0.0
+  },
+  "L2.V1.pr_accept_j18_given_gated": {
+   "ci_high": 0.4898908364545973,
+   "ci_low": 0.0,
+   "n": 4,
+   "value": 0.0
+  },
+  "L2.V1.pr_accept_j19_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.V1.pr_accept_j2_given_gated": {
+   "ci_high": 0.08044603296853836,
+   "ci_low": 0.05183831488617132,
+   "n": 1144,
+   "value": 0.06468531468531469
+  },
+  "L2.V1.pr_accept_j3_given_gated": {
+   "ci_high": 0.07157581095608655,
+   "ci_low": 0.04437047572402105,
+   "n": 1116,
+   "value": 0.056451612903225805
+  },
+  "L2.V1.pr_accept_j4_given_gated": {
+   "ci_high": 0.07352040779233433,
+   "ci_low": 0.045419420748481903,
+   "n": 1071,
+   "value": 0.05788982259570495
+  },
+  "L2.V1.pr_accept_j5_given_gated": {
+   "ci_high": 0.05674397971050145,
+   "ci_low": 0.03169645362738617,
+   "n": 1012,
+   "value": 0.042490118577075096
+  },
+  "L2.V1.pr_accept_j6_given_gated": {
+   "ci_high": 0.046769240461406895,
+   "ci_low": 0.022963019127505195,
+   "n": 883,
+   "value": 0.03284258210645526
+  },
+  "L2.V1.pr_accept_j7_given_gated": {
+   "ci_high": 0.06503693866960339,
+   "ci_low": 0.0356322318342448,
+   "n": 829,
+   "value": 0.04825090470446321
+  },
+  "L2.V1.pr_accept_j8_given_gated": {
+   "ci_high": 0.05096531823203586,
+   "ci_low": 0.023727193084917855,
+   "n": 717,
+   "value": 0.03486750348675035
+  },
+  "L2.V1.pr_accept_j9_given_gated": {
+   "ci_high": 0.044991971587873866,
+   "ci_low": 0.018264357862544794,
+   "n": 626,
+   "value": 0.02875399361022364
+  },
+  "L2.V1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.048734504718084215,
+   "ci_low": 0.04009188892997555,
+   "n": 8708,
+   "value": 0.04421221864951769
+  },
+  "L2.V2.drop_rate": {
+   "ci_high": 0.7910887023664528,
+   "ci_low": 0.7836942907203079,
+   "n": 47040,
+   "value": 0.7874149659863946
+  },
+  "L2.V2.false_accept_given_gated": {
+   "ci_high": 0.05142899446380179,
+   "ci_low": 0.04311883126035707,
+   "n": 10000,
+   "value": 0.0471
+  },
+  "L2.V2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 47040,
+   "value": 10000.0
+  },
+  "L2.V2.mean_calls": {
+   "ci_high": 58.06851478815938,
+   "ci_low": 56.86968521184061,
+   "n": 10000,
+   "value": 57.4691
+  },
+  "L2.V2.mean_pairs": {
+   "ci_high": 48.21354186817395,
+   "ci_low": 47.45465813182605,
+   "n": 10000,
+   "value": 47.8341
+  },
+  "L2.V2.pr_accept_j10_given_gated": {
+   "ci_high": 0.03322400161801993,
+   "ci_low": 0.008649621829949213,
+   "n": 470,
+   "value": 0.01702127659574468
+  },
+  "L2.V2.pr_accept_j11_given_gated": {
+   "ci_high": 0.08416765817820243,
+   "ci_low": 0.035433543353887355,
+   "n": 346,
+   "value": 0.05491329479768786
+  },
+  "L2.V2.pr_accept_j12_given_gated": {
+   "ci_high": 0.03210504258520995,
+   "ci_low": 0.002462971839756233,
+   "n": 223,
+   "value": 0.008968609865470852
+  },
+  "L2.V2.pr_accept_j13_given_gated": {
+   "ci_high": 0.06787112288723109,
+   "ci_low": 0.010631557432044515,
+   "n": 147,
+   "value": 0.027210884353741496
+  },
+  "L2.V2.pr_accept_j14_given_gated": {
+   "ci_high": 0.0817869968792071,
+   "ci_low": 0.006476511225947848,
+   "n": 85,
+   "value": 0.023529411764705882
+  },
+  "L2.V2.pr_accept_j15_given_gated": {
+   "ci_high": 0.08029560375848066,
+   "ci_low": 0.0,
+   "n": 44,
+   "value": 0.0
+  },
+  "L2.V2.pr_accept_j16_given_gated": {
+   "ci_high": 0.2414155377162906,
+   "ci_low": 0.0213550884722762,
+   "n": 26,
+   "value": 0.07692307692307693
+  },
+  "L2.V2.pr_accept_j17_given_gated": {
+   "ci_high": 0.2991450484195441,
+   "ci_low": 0.0,
+   "n": 9,
+   "value": 0.0
+  },
+  "L2.V2.pr_accept_j18_given_gated": {
+   "ci_high": 0.3903342879021653,
+   "ci_low": 2.7755575615628914e-17,
+   "n": 6,
+   "value": 0.0
+  },
+  "L2.V2.pr_accept_j19_given_gated": {
+   "ci_high": 0.6576197724933469,
+   "ci_low": 0.0,
+   "n": 2,
+   "value": 0.0
+  },
+  "L2.V2.pr_accept_j20_given_gated": {
+   "ci_high": 0.7934506856227626,
+   "ci_low": 0.0,
+   "n": 1,
+   "value": 0.0
+  },
+  "L2.V2.pr_accept_j2_given_gated": {
+   "ci_high": 0.08156520196933066,
+   "ci_low": 0.05332050116328623,
+   "n": 1196,
+   "value": 0.06605351170568562
+  },
+  "L2.V2.pr_accept_j3_given_gated": {
+   "ci_high": 0.07083408051403468,
+   "ci_low": 0.043735473977879136,
+   "n": 1112,
+   "value": 0.05575539568345324
+  },
+  "L2.V2.pr_accept_j4_given_gated": {
+   "ci_high": 0.07242081059067963,
+   "ci_low": 0.04419157858290444,
+   "n": 1041,
+   "value": 0.056676272814601344
+  },
+  "L2.V2.pr_accept_j5_given_gated": {
+   "ci_high": 0.06182770497766201,
+   "ci_low": 0.03503175326117209,
+   "n": 965,
+   "value": 0.046632124352331605
+  },
+  "L2.V2.pr_accept_j6_given_gated": {
+   "ci_high": 0.05671344807588252,
+   "ci_low": 0.03027565826624079,
+   "n": 891,
+   "value": 0.04152637485970819
+  },
+  "L2.V2.pr_accept_j7_given_gated": {
+   "ci_high": 0.034810094053707274,
+   "ci_low": 0.014084642940107407,
+   "n": 811,
+   "value": 0.02219482120838471
+  },
+  "L2.V2.pr_accept_j8_given_gated": {
+   "ci_high": 0.03613985573522816,
+   "ci_low": 0.013859287561615204,
+   "n": 713,
+   "value": 0.02244039270687237
+  },
+  "L2.V2.pr_accept_j9_given_gated": {
+   "ci_high": 0.04280532880281814,
+   "ci_low": 0.01645228044006837,
+   "n": 601,
+   "value": 0.026622296173044926
+  },
+  "L2.V2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.04691358149621542,
+   "ci_low": 0.038425770697760424,
+   "n": 8689,
+   "value": 0.04246748762803545
+  },
+  "L2.V3.drop_rate": {
+   "ci_high": 0.754391027350486,
+   "ci_low": 0.7459106237935998,
+   "n": 40040,
+   "value": 0.7501748251748251
+  },
+  "L2.V3.false_accept_given_gated": {
+   "ci_high": 0.044216552909645795,
+   "ci_low": 0.036512362617301924,
+   "n": 10003,
+   "value": 0.040187943616914926
+  },
+  "L2.V3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 40040,
+   "value": 10003.0
+  },
+  "L2.V3.mean_calls": {
+   "ci_high": 54.71314602960807,
+   "ci_low": 53.45900232588528,
+   "n": 10003,
+   "value": 54.086074177746674
+  },
+  "L2.V3.mean_pairs": {
+   "ci_high": 44.70608737261136,
+   "ci_low": 43.88513526059868,
+   "n": 10003,
+   "value": 44.29561131660502
+  },
+  "L2.V3.pr_accept_j10_given_gated": {
+   "ci_high": 0.046816467818447505,
+   "ci_low": 0.016886648957458963,
+   "n": 496,
+   "value": 0.028225806451612902
+  },
+  "L2.V3.pr_accept_j11_given_gated": {
+   "ci_high": 0.05373119815188059,
+   "ci_low": 0.01709808452948878,
+   "n": 361,
+   "value": 0.030470914127423823
+  },
+  "L2.V3.pr_accept_j12_given_gated": {
+   "ci_high": 0.04903551627613144,
+   "ci_low": 0.009160640480243978,
+   "n": 234,
+   "value": 0.021367521367521368
+  },
+  "L2.V3.pr_accept_j13_given_gated": {
+   "ci_high": 0.047615754933434895,
+   "ci_low": 0.0036887725239569367,
+   "n": 149,
+   "value": 0.013422818791946308
+  },
+  "L2.V3.pr_accept_j14_given_gated": {
+   "ci_high": 0.0658933968841392,
+   "ci_low": 0.002155992081812344,
+   "n": 82,
+   "value": 0.012195121951219513
+  },
+  "L2.V3.pr_accept_j15_given_gated": {
+   "ci_high": 0.09180986822558396,
+   "ci_low": 0.0,
+   "n": 38,
+   "value": 0.0
+  },
+  "L2.V3.pr_accept_j16_given_gated": {
+   "ci_high": 0.20388330103584862,
+   "ci_low": 0.0,
+   "n": 15,
+   "value": 0.0
+  },
+  "L2.V3.pr_accept_j17_given_gated": {
+   "ci_high": 0.4898908364545973,
+   "ci_low": 0.0,
+   "n": 4,
+   "value": 0.0
+  },
+  "L2.V3.pr_accept_j18_given_gated": {
+   "ci_high": 0.6576197724933469,
+   "ci_low": 0.0,
+   "n": 2,
+   "value": 0.0
+  },
+  "L2.V3.pr_accept_j2_given_gated": {
+   "ci_high": 0.07117781068723655,
+   "ci_low": 0.04428608125872708,
+   "n": 1138,
+   "value": 0.056239015817223195
+  },
+  "L2.V3.pr_accept_j3_given_gated": {
+   "ci_high": 0.0664917173315276,
+   "ci_low": 0.03999572886883636,
+   "n": 1084,
+   "value": 0.05166051660516605
+  },
+  "L2.V3.pr_accept_j4_given_gated": {
+   "ci_high": 0.0607774337580499,
+   "ci_low": 0.03505428610238744,
+   "n": 1038,
+   "value": 0.046242774566473986
+  },
+  "L2.V3.pr_accept_j5_given_gated": {
+   "ci_high": 0.04872159580349836,
+   "ci_low": 0.02550275237377536,
+   "n": 991,
+   "value": 0.035317860746720484
+  },
+  "L2.V3.pr_accept_j6_given_gated": {
+   "ci_high": 0.04894333036257162,
+   "ci_low": 0.025132176359472416,
+   "n": 939,
+   "value": 0.03514376996805112
+  },
+  "L2.V3.pr_accept_j7_given_gated": {
+   "ci_high": 0.045503140235376,
+   "ci_low": 0.021766771243451645,
+   "n": 856,
+   "value": 0.03154205607476635
+  },
+  "L2.V3.pr_accept_j8_given_gated": {
+   "ci_high": 0.04867993401555201,
+   "ci_low": 0.022648234557504185,
+   "n": 751,
+   "value": 0.033288948069241014
+  },
+  "L2.V3.pr_accept_j9_given_gated": {
+   "ci_high": 0.032484989239258355,
+   "ci_low": 0.01075773525333726,
+   "n": 640,
+   "value": 0.01875
+  },
+  "L2.V3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.041947866364515606,
+   "ci_low": 0.03398202445787498,
+   "n": 8818,
+   "value": 0.037763665230210935
+  },
+  "L3.P0.drop_rate": {
+   "ci_high": 0.0003837681981775069,
+   "ci_low": 0.0,
+   "n": 10006,
+   "value": 0.0
+  },
+  "L3.P0.false_accept_given_gated": {
+   "ci_high": 0.018425583066355732,
+   "ci_low": 0.013527116697819763,
+   "n": 10006,
+   "value": 0.015790525684589246
+  },
+  "L3.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10006,
+   "value": 10006.0
+  },
+  "L3.P0.mean_calls": {
+   "ci_high": 40.631389337729225,
+   "ci_low": 39.43057348457739,
+   "n": 10006,
+   "value": 40.030981411153306
+  },
+  "L3.P0.mean_pairs": {
+   "ci_high": 33.57289607562569,
+   "ci_low": 32.70273854360278,
+   "n": 10006,
+   "value": 33.137817309614235
+  },
+  "L3.P0.minus_n0v2": {
+   "ci_high": 0.004307795930909523,
+   "ci_low": -0.0025029236184856284,
+   "n": 10006,
+   "value": 0.0009024361562119474
+  },
+  "L3.P0.n0v2": {
+   "ci_high": 0.017453725398196833,
+   "ci_low": 0.012694720326017456,
+   "n": 10008,
+   "value": 0.014888089528377299
+  },
+  "L3.P0.pr_accept_j10_given_gated": {
+   "ci_high": 0.01237782420623875,
+   "ci_low": 0.0022716798893693832,
+   "n": 941,
+   "value": 0.005313496280552604
+  },
+  "L3.P0.pr_accept_j2_given_gated": {
+   "ci_high": 0.030238385147560845,
+   "ci_low": 0.01305559284962768,
+   "n": 1055,
+   "value": 0.01990521327014218
+  },
+  "L3.P0.pr_accept_j3_given_gated": {
+   "ci_high": 0.029687329928293427,
+   "ci_low": 0.012555594988689035,
+   "n": 1034,
+   "value": 0.019342359767891684
+  },
+  "L3.P0.pr_accept_j4_given_gated": {
+   "ci_high": 0.030269049130641053,
+   "ci_low": 0.012803924995889756,
+   "n": 1014,
+   "value": 0.01972386587771203
+  },
+  "L3.P0.pr_accept_j5_given_gated": {
+   "ci_high": 0.017117979141845298,
+   "ci_low": 0.004770727353180079,
+   "n": 994,
+   "value": 0.009054325955734407
+  },
+  "L3.P0.pr_accept_j6_given_gated": {
+   "ci_high": 0.019886021729062307,
+   "ci_low": 0.006247043981504686,
+   "n": 985,
+   "value": 0.01116751269035533
+  },
+  "L3.P0.pr_accept_j7_given_gated": {
+   "ci_high": 0.020109320779913467,
+   "ci_low": 0.00631772277360869,
+   "n": 974,
+   "value": 0.011293634496919919
+  },
+  "L3.P0.pr_accept_j8_given_gated": {
+   "ci_high": 0.020337691528260596,
+   "ci_low": 0.006390019188876289,
+   "n": 963,
+   "value": 0.01142263759086189
+  },
+  "L3.P0.pr_accept_j9_given_gated": {
+   "ci_high": 0.0205713087430508,
+   "ci_low": 0.006463989404172281,
+   "n": 952,
+   "value": 0.011554621848739496
+  },
+  "L3.P0.pr_accept_jge2_given_gated": {
+   "ci_high": 0.01595417174258239,
+   "ci_low": 0.01117074517498275,
+   "n": 8912,
+   "value": 0.01335278276481149
+  },
+  "L3.P1.drop_rate": {
+   "ci_high": 0.5056095471305182,
+   "ci_low": 0.49173418959442994,
+   "n": 19949,
+   "value": 0.49867161261216103
+  },
+  "L3.P1.false_accept_given_gated": {
+   "ci_high": 0.022398153671510157,
+   "ci_low": 0.01696693376557929,
+   "n": 10001,
+   "value": 0.019498050194980503
+  },
+  "L3.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19949,
+   "value": 10001.0
+  },
+  "L3.P1.mean_calls": {
+   "ci_high": 46.38755274923767,
+   "ci_low": 45.00330816467094,
+   "n": 10001,
+   "value": 45.695430456954305
+  },
+  "L3.P1.mean_pairs": {
+   "ci_high": 34.763968328725724,
+   "ci_low": 33.87256801763964,
+   "n": 10001,
+   "value": 34.31826817318268
+  },
+  "L3.P1.pr_accept_j10_given_gated": {
+   "ci_high": 0.031248751601306732,
+   "ci_low": 0.013222353187833666,
+   "n": 982,
+   "value": 0.020366598778004074
+  },
+  "L3.P1.pr_accept_j2_given_gated": {
+   "ci_high": 0.036379179824380166,
+   "ci_low": 0.017116931437364896,
+   "n": 1040,
+   "value": 0.025
+  },
+  "L3.P1.pr_accept_j3_given_gated": {
+   "ci_high": 0.03440388965453196,
+   "ci_low": 0.015692150061322376,
+   "n": 1031,
+   "value": 0.023278370514064017
+  },
+  "L3.P1.pr_accept_j4_given_gated": {
+   "ci_high": 0.03447030096676343,
+   "ci_low": 0.015722745001673085,
+   "n": 1029,
+   "value": 0.023323615160349854
+  },
+  "L3.P1.pr_accept_j5_given_gated": {
+   "ci_high": 0.03035912354833854,
+   "ci_low": 0.012562172465591211,
+   "n": 971,
+   "value": 0.01956745623069001
+  },
+  "L3.P1.pr_accept_j6_given_gated": {
+   "ci_high": 0.03166511176073242,
+   "ci_low": 0.013400256725762784,
+   "n": 969,
+   "value": 0.02063983488132095
+  },
+  "L3.P1.pr_accept_j7_given_gated": {
+   "ci_high": 0.014640524703914162,
+   "ci_low": 0.0034571710878989028,
+   "n": 982,
+   "value": 0.007128309572301426
+  },
+  "L3.P1.pr_accept_j8_given_gated": {
+   "ci_high": 0.023572926328192672,
+   "ci_low": 0.008433639681269433,
+   "n": 991,
+   "value": 0.014127144298688193
+  },
+  "L3.P1.pr_accept_j9_given_gated": {
+   "ci_high": 0.01792514821725978,
+   "ci_low": 0.004997299812789945,
+   "n": 949,
+   "value": 0.009483667017913594
+  },
+  "L3.P1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.02121060092085973,
+   "ci_low": 0.015652083821452025,
+   "n": 8944,
+   "value": 0.018224508050089447
+  },
+  "L3.P2.drop_rate": {
+   "ci_high": 0.664066595198916,
+   "ci_low": 0.6532096783469086,
+   "n": 29305,
+   "value": 0.65865893192288
+  },
+  "L3.P2.false_accept_given_gated": {
+   "ci_high": 0.02526885945895334,
+   "ci_low": 0.019484668481267696,
+   "n": 10003,
+   "value": 0.02219334199740078
+  },
+  "L3.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 29305,
+   "value": 10003.0
+  },
+  "L3.P2.mean_calls": {
+   "ci_high": 49.71860983885359,
+   "ci_low": 48.23400437688169,
+   "n": 10003,
+   "value": 48.97630710786764
+  },
+  "L3.P2.mean_pairs": {
+   "ci_high": 34.810983708717075,
+   "ci_low": 33.917597716855255,
+   "n": 10003,
+   "value": 34.364290712786165
+  },
+  "L3.P2.pr_accept_j10_given_gated": {
+   "ci_high": 0.03163888907069971,
+   "ci_low": 0.013666092674288824,
+   "n": 1008,
+   "value": 0.020833333333333332
+  },
+  "L3.P2.pr_accept_j2_given_gated": {
+   "ci_high": 0.04026566075668666,
+   "ci_low": 0.01997114003022702,
+   "n": 1056,
+   "value": 0.028409090909090908
+  },
+  "L3.P2.pr_accept_j3_given_gated": {
+   "ci_high": 0.03302008482414987,
+   "ci_low": 0.014543533081187008,
+   "n": 1002,
+   "value": 0.021956087824351298
+  },
+  "L3.P2.pr_accept_j4_given_gated": {
+   "ci_high": 0.033619912783900856,
+   "ci_low": 0.014810387841270574,
+   "n": 984,
+   "value": 0.022357723577235773
+  },
+  "L3.P2.pr_accept_j5_given_gated": {
+   "ci_high": 0.03093585042788969,
+   "ci_low": 0.01308868624144372,
+   "n": 992,
+   "value": 0.020161290322580645
+  },
+  "L3.P2.pr_accept_j6_given_gated": {
+   "ci_high": 0.02963038537282238,
+   "ci_low": 0.012531290764245322,
+   "n": 1036,
+   "value": 0.019305019305019305
+  },
+  "L3.P2.pr_accept_j7_given_gated": {
+   "ci_high": 0.029907613840681146,
+   "ci_low": 0.012081970878996564,
+   "n": 945,
+   "value": 0.01904761904761905
+  },
+  "L3.P2.pr_accept_j8_given_gated": {
+   "ci_high": 0.030997928368779716,
+   "ci_low": 0.013115202987922792,
+   "n": 990,
+   "value": 0.020202020202020204
+  },
+  "L3.P2.pr_accept_j9_given_gated": {
+   "ci_high": 0.022251081509597356,
+   "ci_low": 0.007341001789529617,
+   "n": 937,
+   "value": 0.012806830309498399
+  },
+  "L3.P2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.023830217716605734,
+   "ci_low": 0.017921857137524255,
+   "n": 8950,
+   "value": 0.020670391061452513
+  },
+  "L3.P3.drop_rate": {
+   "ci_high": 0.11365615485205548,
+   "ci_low": 0.10217292797152759,
+   "n": 11208,
+   "value": 0.10778015703069237
+  },
+  "L3.P3.false_accept_given_gated": {
+   "ci_high": 0.018113871895676464,
+   "ci_low": 0.013258222525509154,
+   "n": 10000,
+   "value": 0.0155
+  },
+  "L3.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 11208,
+   "value": 10000.0
+  },
+  "L3.P3.mean_calls": {
+   "ci_high": 41.2349962749048,
+   "ci_low": 40.0052037250952,
+   "n": 10000,
+   "value": 40.6201
+  },
+  "L3.P3.mean_pairs": {
+   "ci_high": 33.62714048426228,
+   "ci_low": 32.74805951573773,
+   "n": 10000,
+   "value": 33.1876
+  },
+  "L3.P3.pr_accept_j10_given_gated": {
+   "ci_high": 0.0205713087430508,
+   "ci_low": 0.006463989404172281,
+   "n": 952,
+   "value": 0.011554621848739496
+  },
+  "L3.P3.pr_accept_j2_given_gated": {
+   "ci_high": 0.03256260514446635,
+   "ci_low": 0.014598166610562176,
+   "n": 1053,
+   "value": 0.02184235517568851
+  },
+  "L3.P3.pr_accept_j3_given_gated": {
+   "ci_high": 0.028742039631738794,
+   "ci_low": 0.011886989683713479,
+   "n": 1026,
+   "value": 0.018518518518518517
+  },
+  "L3.P3.pr_accept_j4_given_gated": {
+   "ci_high": 0.02322352319632412,
+   "ci_low": 0.008307623146072038,
+   "n": 1006,
+   "value": 0.013916500994035786
+  },
+  "L3.P3.pr_accept_j5_given_gated": {
+   "ci_high": 0.018605536578512133,
+   "ci_low": 0.005529367466876442,
+   "n": 984,
+   "value": 0.01016260162601626
+  },
+  "L3.P3.pr_accept_j6_given_gated": {
+   "ci_high": 0.018605536578512133,
+   "ci_low": 0.005529367466876442,
+   "n": 984,
+   "value": 0.01016260162601626
+  },
+  "L3.P3.pr_accept_j7_given_gated": {
+   "ci_high": 0.02735496546745909,
+   "ci_low": 0.010759336150890472,
+   "n": 989,
+   "value": 0.017189079878665317
+  },
+  "L3.P3.pr_accept_j8_given_gated": {
+   "ci_high": 0.017831723322295552,
+   "ci_low": 0.004971067911637457,
+   "n": 954,
+   "value": 0.009433962264150943
+  },
+  "L3.P3.pr_accept_j9_given_gated": {
+   "ci_high": 0.014775248616419219,
+   "ci_low": 0.0034891879096814295,
+   "n": 973,
+   "value": 0.007194244604316547
+  },
+  "L3.P3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.016059948043527894,
+   "ci_low": 0.01126170914733438,
+   "n": 8921,
+   "value": 0.01345140679296043
+  },
+  "L3.V1.drop_rate": {
+   "ci_high": 0.5835795387357419,
+   "ci_low": 0.5709953622899824,
+   "n": 23674,
+   "value": 0.5772999915519135
+  },
+  "L3.V1.false_accept_given_gated": {
+   "ci_high": 0.03718375309608743,
+   "ci_low": 0.030127417657392325,
+   "n": 10007,
+   "value": 0.03347656640351754
+  },
+  "L3.V1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 23674,
+   "value": 10007.0
+  },
+  "L3.V1.mean_calls": {
+   "ci_high": 63.60073282510087,
+   "ci_low": 62.39686885372395,
+   "n": 10007,
+   "value": 62.99880083941241
+  },
+  "L3.V1.mean_pairs": {
+   "ci_high": 50.60502185629891,
+   "ci_low": 49.926006423904944,
+   "n": 10007,
+   "value": 50.26551414010193
+  },
+  "L3.V1.pr_accept_j10_given_gated": {
+   "ci_high": 0.03231933906145649,
+   "ci_low": 0.01306637201468448,
+   "n": 874,
+   "value": 0.020594965675057208
+  },
+  "L3.V1.pr_accept_j2_given_gated": {
+   "ci_high": 0.053079736179359405,
+   "ci_low": 0.029821529240387622,
+   "n": 1104,
+   "value": 0.03985507246376811
+  },
+  "L3.V1.pr_accept_j3_given_gated": {
+   "ci_high": 0.050976823686256854,
+   "ci_low": 0.027833282956546225,
+   "n": 1060,
+   "value": 0.03773584905660377
+  },
+  "L3.V1.pr_accept_j4_given_gated": {
+   "ci_high": 0.055760683883547116,
+   "ci_low": 0.031139931345384148,
+   "n": 1030,
+   "value": 0.04174757281553398
+  },
+  "L3.V1.pr_accept_j5_given_gated": {
+   "ci_high": 0.038921457932079934,
+   "ci_low": 0.018584084629777443,
+   "n": 1002,
+   "value": 0.02694610778443114
+  },
+  "L3.V1.pr_accept_j6_given_gated": {
+   "ci_high": 0.04610565950886161,
+   "ci_low": 0.02341532487591809,
+   "n": 972,
+   "value": 0.03292181069958848
+  },
+  "L3.V1.pr_accept_j7_given_gated": {
+   "ci_high": 0.03199301671556244,
+   "ci_low": 0.013540397346594733,
+   "n": 959,
+   "value": 0.020855057351407715
+  },
+  "L3.V1.pr_accept_j8_given_gated": {
+   "ci_high": 0.03202618109952948,
+   "ci_low": 0.013554572795657964,
+   "n": 958,
+   "value": 0.020876826722338204
+  },
+  "L3.V1.pr_accept_j9_given_gated": {
+   "ci_high": 0.030342410773787576,
+   "ci_low": 0.011946039820092085,
+   "n": 891,
+   "value": 0.019079685746352413
+  },
+  "L3.V1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.03322553141030297,
+   "ci_low": 0.026165802991424014,
+   "n": 8850,
+   "value": 0.029491525423728814
+  },
+  "L3.V2.drop_rate": {
+   "ci_high": 0.7831786453515324,
+   "ci_low": 0.7755476584222343,
+   "n": 45369,
+   "value": 0.7793868059688334
+  },
+  "L3.V2.false_accept_given_gated": {
+   "ci_high": 0.03717633805373028,
+   "ci_low": 0.030121387730900163,
+   "n": 10009,
+   "value": 0.03346987711060046
+  },
+  "L3.V2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 45369,
+   "value": 10009.0
+  },
+  "L3.V2.mean_calls": {
+   "ci_high": 56.67368636159602,
+   "ci_low": 55.495161675170884,
+   "n": 10009,
+   "value": 56.08442401838345
+  },
+  "L3.V2.mean_pairs": {
+   "ci_high": 47.74282836291136,
+   "ci_low": 46.97072943507046,
+   "n": 10009,
+   "value": 47.35677889899091
+  },
+  "L3.V2.pr_accept_j10_given_gated": {
+   "ci_high": 0.02067403414118213,
+   "ci_low": 0.006149038279772146,
+   "n": 885,
+   "value": 0.011299435028248588
+  },
+  "L3.V2.pr_accept_j2_given_gated": {
+   "ci_high": 0.05788171741539656,
+   "ci_low": 0.03355091692784396,
+   "n": 1110,
+   "value": 0.044144144144144144
+  },
+  "L3.V2.pr_accept_j3_given_gated": {
+   "ci_high": 0.05092915944631352,
+   "ci_low": 0.02780693607869362,
+   "n": 1061,
+   "value": 0.03770028275212064
+  },
+  "L3.V2.pr_accept_j4_given_gated": {
+   "ci_high": 0.041635705780227,
+   "ci_low": 0.020658279568646163,
+   "n": 1021,
+   "value": 0.029382957884427033
+  },
+  "L3.V2.pr_accept_j5_given_gated": {
+   "ci_high": 0.03935028947337662,
+   "ci_low": 0.0187910940685403,
+   "n": 991,
+   "value": 0.027245206861755803
+  },
+  "L3.V2.pr_accept_j6_given_gated": {
+   "ci_high": 0.03182821974370278,
+   "ci_low": 0.013469962537220102,
+   "n": 964,
+   "value": 0.02074688796680498
+  },
+  "L3.V2.pr_accept_j7_given_gated": {
+   "ci_high": 0.032497808036756615,
+   "ci_low": 0.013756191946786778,
+   "n": 944,
+   "value": 0.0211864406779661
+  },
+  "L3.V2.pr_accept_j8_given_gated": {
+   "ci_high": 0.039636132380929966,
+   "ci_low": 0.018392594734937165,
+   "n": 924,
+   "value": 0.027056277056277056
+  },
+  "L3.V2.pr_accept_j9_given_gated": {
+   "ci_high": 0.025969299556725497,
+   "ci_low": 0.00929875167154436,
+   "n": 899,
+   "value": 0.01557285873192436
+  },
+  "L3.V2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.030288473925845737,
+   "ci_low": 0.023539765630359345,
+   "n": 8799,
+   "value": 0.026707580406864415
+  },
+  "M1.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "M1.P0.false_accept_given_gated": {
+   "ci_high": 0.008834003083932618,
+   "ci_low": 0.005544619309554507,
+   "n": 10000,
+   "value": 0.007
+  },
+  "M1.P0.familywise_false_accept_given_gated": {
+   "ci_high": 0.031216888190550393,
+   "ci_low": 0.01904246763941709,
+   "n": 2500,
+   "value": 0.0244
+  },
+  "M1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "M1.P0.mean_calls": {
+   "ci_high": 47.284170770886355,
+   "ci_low": 45.905029229113644,
+   "n": 10000,
+   "value": 46.5946
+  },
+  "M1.P0.mean_pairs": {
+   "ci_high": 33.90176595592839,
+   "ci_low": 33.050834044071614,
+   "n": 10000,
+   "value": 33.4763
+  },
+  "M1.P0.pr_accept_j2_given_gated": {
+   "ci_high": 0.008371537266439306,
+   "ci_low": 0.0027479602251500425,
+   "n": 2500,
+   "value": 0.0048
+  },
+  "M1.P0.pr_accept_j3_given_gated": {
+   "ci_high": 0.013767710340806842,
+   "ci_low": 0.006138285961438823,
+   "n": 2500,
+   "value": 0.0092
+  },
+  "M1.P0.pr_accept_j4_given_gated": {
+   "ci_high": 0.010371278905383547,
+   "ci_low": 0.003943309062808098,
+   "n": 2500,
+   "value": 0.0064
+  },
+  "M1.P0.pr_accept_jge2_given_gated": {
+   "ci_high": 0.008928975504724636,
+   "ci_low": 0.005175994516500758,
+   "n": 7500,
+   "value": 0.0068
+  },
+  "M1.P1.drop_rate": {
+   "ci_high": 0.2545470204600495,
+   "ci_low": 0.23987801307009712,
+   "n": 13284,
+   "value": 0.24713941583860283
+  },
+  "M1.P1.false_accept_given_gated": {
+   "ci_high": 0.009500428300752517,
+   "ci_low": 0.006076176232375559,
+   "n": 10001,
+   "value": 0.007599240075992401
+  },
+  "M1.P1.familywise_false_accept_given_gated": {
+   "ci_high": 0.02628142085456004,
+   "ci_low": 0.01649549130551084,
+   "n": 3312,
+   "value": 0.020833333333333332
+  },
+  "M1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 13284,
+   "value": 10001.0
+  },
+  "M1.P1.mean_calls": {
+   "ci_high": 50.489177995545596,
+   "ci_low": 49.02667041961289,
+   "n": 10001,
+   "value": 49.757924207579244
+  },
+  "M1.P1.mean_pairs": {
+   "ci_high": 34.094330408864835,
+   "ci_low": 33.239536204473836,
+   "n": 10001,
+   "value": 33.666933306669335
+  },
+  "M1.P1.pr_accept_j2_given_gated": {
+   "ci_high": 0.010798765319979708,
+   "ci_low": 0.00422459341035152,
+   "n": 2515,
+   "value": 0.006759443339960238
+  },
+  "M1.P1.pr_accept_j3_given_gated": {
+   "ci_high": 0.011940055392779488,
+   "ci_low": 0.004912192128722784,
+   "n": 2479,
+   "value": 0.007664380798709157
+  },
+  "M1.P1.pr_accept_j4_given_gated": {
+   "ci_high": 0.011877930662293208,
+   "ci_low": 0.004886539161228581,
+   "n": 2492,
+   "value": 0.007624398073836276
+  },
+  "M1.P1.pr_accept_jge2_given_gated": {
+   "ci_high": 0.009550206593439789,
+   "ci_low": 0.005649241812323787,
+   "n": 7486,
+   "value": 0.007347047822602191
+  },
+  "M1.P2.drop_rate": {
+   "ci_high": 0.33195759990150947,
+   "ci_low": 0.31687710605744185,
+   "n": 14804,
+   "value": 0.32437179140772765
+  },
+  "M1.P2.false_accept_given_gated": {
+   "ci_high": 0.008832238457924902,
+   "ci_low": 0.005543509889945436,
+   "n": 10002,
+   "value": 0.006998600279944011
+  },
+  "M1.P2.familywise_false_accept_given_gated": {
+   "ci_high": 0.022991350887695657,
+   "ci_low": 0.014219479879523381,
+   "n": 3593,
+   "value": 0.01809073197884776
+  },
+  "M1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 14804,
+   "value": 10002.0
+  },
+  "M1.P2.mean_calls": {
+   "ci_high": 51.30157604390043,
+   "ci_low": 49.81839996089861,
+   "n": 10002,
+   "value": 50.55998800239952
+  },
+  "M1.P2.mean_pairs": {
+   "ci_high": 34.09838948065585,
+   "ci_low": 33.243542133021414,
+   "n": 10002,
+   "value": 33.67096580683863
+  },
+  "M1.P2.pr_accept_j2_given_gated": {
+   "ci_high": 0.008848551978208184,
+   "ci_low": 0.0030317594625881815,
+   "n": 2508,
+   "value": 0.00518341307814992
+  },
+  "M1.P2.pr_accept_j3_given_gated": {
+   "ci_high": 0.010764609794567327,
+   "ci_low": 0.004211184863462056,
+   "n": 2523,
+   "value": 0.006738010305192232
+  },
+  "M1.P2.pr_accept_j4_given_gated": {
+   "ci_high": 0.01341167381242054,
+   "ci_low": 0.005872693856699394,
+   "n": 2477,
+   "value": 0.008881711748082357
+  },
+  "M1.P2.pr_accept_jge2_given_gated": {
+   "ci_high": 0.009070421116217748,
+   "ci_low": 0.005285773621367206,
+   "n": 7508,
+   "value": 0.006925945657964837
+  },
+  "M1.P3.drop_rate": {
+   "ci_high": 0.061803270619709215,
+   "ci_low": 0.052959229700949954,
+   "n": 10608,
+   "value": 0.0572209653092006
+  },
+  "M1.P3.false_accept_given_gated": {
+   "ci_high": 0.009278301983090122,
+   "ci_low": 0.005898496114677257,
+   "n": 10001,
+   "value": 0.007399260073992601
+  },
+  "M1.P3.familywise_false_accept_given_gated": {
+   "ci_high": 0.030732521587947086,
+   "ci_low": 0.018965683475277273,
+   "n": 2649,
+   "value": 0.024160060400151
+  },
+  "M1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10608,
+   "value": 10001.0
+  },
+  "M1.P3.mean_calls": {
+   "ci_high": 47.84439188260886,
+   "ci_low": 46.44997868033485,
+   "n": 10001,
+   "value": 47.147185281471856
+  },
+  "M1.P3.mean_pairs": {
+   "ci_high": 33.87241142234565,
+   "ci_low": 33.02309902660946,
+   "n": 10001,
+   "value": 33.447755224477554
+  },
+  "M1.P3.pr_accept_j2_given_gated": {
+   "ci_high": 0.008855597429052021,
+   "ci_low": 0.0030341809933331966,
+   "n": 2506,
+   "value": 0.0051875498802873106
+  },
+  "M1.P3.pr_accept_j3_given_gated": {
+   "ci_high": 0.013278029745912807,
+   "ci_low": 0.005813943791475069,
+   "n": 2502,
+   "value": 0.008792965627498001
+  },
+  "M1.P3.pr_accept_j4_given_gated": {
+   "ci_high": 0.012354481519990908,
+   "ci_low": 0.005197256467972904,
+   "n": 2494,
+   "value": 0.00801924619085806
+  },
+  "M1.P3.pr_accept_jge2_given_gated": {
+   "ci_high": 0.009529863771610806,
+   "ci_low": 0.0056371843795209025,
+   "n": 7502,
+   "value": 0.007331378299120235
+  },
+  "U1.P0.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "U1.P0.false_accept_given_gated": {
+   "ci_high": 0.012475455730363192,
+   "ci_low": 0.008500632273877465,
+   "n": 10000,
+   "value": 0.0103
+  },
+  "U1.P0.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "U1.P0.mean_calls": {
+   "ci_high": 166.4578406599997,
+   "ci_low": 162.5321593400003,
+   "n": 10000,
+   "value": 164.495
+  },
+  "U1.P0.mean_pairs": {
+   "ci_high": 83.22892032999985,
+   "ci_low": 81.26607967000015,
+   "n": 10000,
+   "value": 82.2475
+  },
+  "U1.P0.minus_n0v2": {
+   "ci_high": 0.0005551587604052683,
+   "ci_low": -0.005355158760405267,
+   "n": 10000,
+   "value": -0.0023999999999999994
+  },
+  "U1.P0.n0v2": {
+   "ci_high": 0.015089361949137917,
+   "ci_low": 0.010684882862923493,
+   "n": 10000,
+   "value": 0.0127
+  },
+  "U1.P1.drop_rate": {
+   "ci_high": 0.5035549135089102,
+   "ci_low": 0.4896505282739035,
+   "n": 19865,
+   "value": 0.4966020639315379
+  },
+  "U1.P1.false_accept_given_gated": {
+   "ci_high": 0.01378529265409716,
+   "ci_low": 0.009589873754053874,
+   "n": 10000,
+   "value": 0.0115
+  },
+  "U1.P1.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19865,
+   "value": 10000.0
+  },
+  "U1.P1.mean_calls": {
+   "ci_high": 165.78027013832306,
+   "ci_low": 161.84852986167695,
+   "n": 10000,
+   "value": 163.8144
+  },
+  "U1.P1.mean_pairs": {
+   "ci_high": 82.89013506916153,
+   "ci_low": 80.92426493083848,
+   "n": 10000,
+   "value": 81.9072
+  },
+  "U1.P2.drop_rate": {
+   "ci_high": 0.5039823233636052,
+   "ci_low": 0.4900838065386999,
+   "n": 19882,
+   "value": 0.49703249170103614
+  },
+  "U1.P2.false_accept_given_gated": {
+   "ci_high": 0.012584852090562745,
+   "ci_low": 0.008591159114003776,
+   "n": 10000,
+   "value": 0.0104
+  },
+  "U1.P2.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 19882,
+   "value": 10000.0
+  },
+  "U1.P2.mean_calls": {
+   "ci_high": 164.97553848026163,
+   "ci_low": 161.08366151973834,
+   "n": 10000,
+   "value": 163.0296
+  },
+  "U1.P2.mean_pairs": {
+   "ci_high": 82.48776924013082,
+   "ci_low": 80.54183075986917,
+   "n": 10000,
+   "value": 81.5148
+  },
+  "U1.P3.drop_rate": {
+   "ci_high": 0.00038399837067659573,
+   "ci_low": 0.0,
+   "n": 10000,
+   "value": 0.0
+  },
+  "U1.P3.false_accept_given_gated": {
+   "ci_high": 0.012475455730363192,
+   "ci_low": 0.008500632273877465,
+   "n": 10000,
+   "value": 0.0103
+  },
+  "U1.P3.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10000,
+   "value": 10000.0
+  },
+  "U1.P3.mean_calls": {
+   "ci_high": 166.4578406599997,
+   "ci_low": 162.5321593400003,
+   "n": 10000,
+   "value": 164.495
+  },
+  "U1.P3.mean_pairs": {
+   "ci_high": 83.22892032999985,
+   "ci_low": 81.26607967000015,
+   "n": 10000,
+   "value": 82.2475
+  }
+ },
+ "n": 510129,
+ "pass_bar": "false ACCEPT given gated <= 0.05436 for every (cell, contract screen), and Pr(A_j | gated) <= 0.05436 for j >= 2 on L1, L2, L3 and M1; negative controls V1 and V2 exceed 0.05436 on B1, and V3 exceeds it on L1 or L2, and the M1 kill switch folds audited outcomes; otherwise the arm is vacuous",
+ "passed": true,
+ "seeds": [
+  401,
+  305
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}

@@ -1,8 +1,8 @@
 {
  "arm": "H1v2",
  "code_tree": {
-  "ams_gate": "d0a3b3c298a22d337dfcb057d29f51f42dc3702c",
-  "bench": "bff75973217441fbe00a64a557ecf96d6b40606d"
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
  },
  "command": "python -m bench.h1v2",
  "config": {
@@ -24,7 +24,7 @@
   ]
  },
  "dirty": false,
- "git_commit": "9dce20f2288d73207308f967de9397c6c70cce62",
+ "git_commit": "31d309b97d9f1717c1ad9cc04fa266971c8f1181",
  "logs": "results/logs/H1v2/",
  "metrics": {
   "control_accept_rate": {

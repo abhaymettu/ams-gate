@@ -1,8 +1,8 @@
 {
  "arm": "S0G8",
  "code_tree": {
-  "ams_gate": "cc24f09c505628817e914010759517583a3df680",
-  "bench": "c32f6e60101892a1920df052d6fb43d3f66758e6"
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
  },
  "command": ".venv/bin/python -m bench.g8",
  "config": {
@@ -35,7 +35,7 @@
   "trip_e": 20.0
  },
  "dirty": false,
- "git_commit": "1097e1c149f3679fd3abaaef9f5f45953b5fa0ac",
+ "git_commit": "31d309b97d9f1717c1ad9cc04fa266971c8f1181",
  "logs": null,
  "metrics": {
   "bad.median_trip_at": {
