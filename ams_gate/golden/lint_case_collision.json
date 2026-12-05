@@ -1,0 +1,13 @@
+{
+  "kind": "prescreen_lint",
+  "candidate_text": "1. first step\n2. second step\n3. final step\n",
+  "parent_text": "Plan the work.\n",
+  "case_targets": ["1", "2", "3"],
+  "selection": [
+    {"candidate": "parent", "case": "1", "seed": 7, "split": "selection", "score": 1.0},
+    {"candidate": "parent", "case": "2", "seed": 7, "split": "selection", "score": 1.0},
+    {"candidate": "parent", "case": "3", "seed": 7, "split": "selection", "score": 1.0}
+  ],
+  "expect": ["PASS"],
+  "expect_fields": {"stage": "lint", "status": "ok"}
+}

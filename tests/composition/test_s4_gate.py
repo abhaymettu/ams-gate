@@ -59,6 +59,8 @@ def _make_pilot_records() -> list[EvalRecord]:
 @pytest.mark.parametrize("golden_path", GOLDEN_FILES, ids=[p.stem for p in GOLDEN_FILES])
 def test_golden_vectors_api_and_cli_agree(golden_path: Path, tmp_path: Path) -> None:
     vec = json.loads(golden_path.read_text(encoding="utf-8"))
+    if vec.get("kind") == "prescreen_lint":
+        pytest.skip("lint vectors are covered by the prescreen selftest")
     records = [EvalRecord.from_dict(r) for r in vec["records"]]
     parent = vec.get("parent", "parent")
     child = vec.get("child", "child")

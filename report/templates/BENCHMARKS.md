@@ -25,7 +25,7 @@ The full method, every pre-registered arm with every metric, the limits and the 
   much as the real flip, becomes UNDISCRIMINATED.
 
 Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`, `reliability`, `shrunk_gain`,
-`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only, MIT.
+`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only unless you opt into Stage 0, MIT.
 
 ## Evidence
 
@@ -215,6 +215,121 @@ Result: **{{H1v2@status}}**; {{H1v2@checks}}. Pass bar: {{H1v2@pass_bar}}. Comma
 The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): {{R2v2:v2a.undetermined|n}} gates, {{R2v2:v2a.undetermined|pct}} of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{{R2v2@config.v2a.cross}}`.
 {{/arm}}
 
+## Evidence, v0.3.0 (Stage-0 prescreen)
+
+Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call. The G0 pass-all run covers the R2v2 replay and every v0.2 simulation arm: `bench.passall` reruns each arm with a pass-all screen on every `gate()` call and compares each verdict with the arm's Stage-0-off run (record in `results/logs/G0/passall.json`, checked by `make verify`). The CF2 replay builds no gate, so for CF2 G0 rests on the Stage-0-off golden files.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | {{AC@status}} | {{AC@checks}} |
+| S0G1 | null calibration with screens | {{S0G1@status}} | {{S0G1@checks}} |
+| S0G2 | known answer | {{S0G2@status}} | {{S0G2@checks}} |
+| S0G3 | rival and placebo | {{S0G3@status}} | {{S0G3@checks}} |
+| S0G4 | eval-call reduction | {{S0G4@status}} | {{S0G4@checks}} |
+| S0G5 | end-to-end held-out gain | {{S0G5@status}} | {{S0G5@checks}} |
+| S0G8 | audit and kill switch | {{S0G8@status}} | {{S0G8@checks}} |
+
+### AC: agent-code loop, the Stage-0 corpus
+
+{{#arm AC}}
+Result: **{{AC@status}}**; {{AC@checks}}. Pass bar: {{AC@pass_bar}}. Command: `{{AC@command}}`.
+
+{{table:AC}}
+{{/arm}}
+
+### S0G1: null calibration with screens
+
+{{#arm S0G1}}
+Result: **{{S0G1@status}}**; {{S0G1@checks}}. Pass bar: {{S0G1@pass_bar}}. Command: `{{S0G1@command}}`.
+
+{{table:S0G1}}
+
+The `gate_many` cell M1 runs with the kill switch live: half of each screen's drops, chosen by hash, pass to the
+gate as audited, their outcomes fold into the e-process at each parent rotation, and a tripped switch passes every
+edit. The statement fixes the cache-leak control's peek (each parent's first twenty cached rows) but not its panel
+size on L1; V3 uses twenty parents and carries the check, and V3x4 (four parents, where the leak is weaker) is
+reported beside it with no check.
+{{/arm}}
+
+### S0G2: known answer
+
+{{#arm S0G2}}
+Result: **{{S0G2@status}}**; {{S0G2@checks}}. Pass bar: {{S0G2@pass_bar}}. Command: `{{S0G2@command}}`.
+
+{{table:S0G2}}
+
+Stage 0a and Stage 0b are scored independently on the same corpus. Recall is reported only for the planted classes a
+stage claims.
+The design lists seven junk classes (DESIGN-V03 calibration protocol, corpus: no-op, reworded restatement, deleted instruction,
+contradicted instruction, pasted case answers, off-task text, skipped-test diff). The AC corpus is agent code and
+plants the five that `bench/STATEMENT-V03.md` registered for it: `noop`, `restate`, `paste_answers`, `off_task` and
+`weaken_check`. It has no deleted-instruction or contradicted-instruction rows, so S0G2 says nothing about those two
+classes, and `weaken_check` has one row (one held-out parent has a check to remove). Corpus rows carry the held-out
+label (good or not); the design's row also carries the confirmed held-out gain, which here stays in each unit's
+labels and is not copied into the rows.
+{{/arm}}
+
+### S0G3: rival and placebo
+
+{{#arm S0G3}}
+Result: **{{S0G3@status}}**; {{S0G3@checks}}. Pass bar: {{S0G3@pass_bar}}. Command: `{{S0G3@command}}`.
+
+{{table:S0G3}}
+
+Planted rows count as held-out non-good. The rival is fitted on dev-run gate verdicts only: an ACCEPT is good,
+every other dev proposal is junk. Only {{S0G3@config.rival.dev_n_good}} of the {{S0G3@config.rival.dev_n}} dev proposals were gate ACCEPTs, so the fitted rival's
+threshold falls to almost zero and it drops nearly every edit, good ones included: its own false-drop rate on
+held-out good edits, outside the bar and measured after the fact, is above the S0G2 bar. The bar compares junk
+recall only. Jev lost this test, and the rival is no usable stage either. A first fit on held-out labels was
+replaced on review; it failed the same way.
+{{/arm}}
+
+### S0G4: eval-call reduction
+
+{{#arm S0G4}}
+Result: **{{S0G4@status}}**; {{S0G4@checks}}. Pass bar: {{S0G4@pass_bar}}. Command: `{{S0G4@command}}`.
+
+{{table:S0G4}}
+
+Answers are stored per lock, so enforce runs do not reuse shadow answers. The audit share in the replay is drawn
+with the enforce lock and that lock's own key for the request: an unbiased sample at the lock's audit rate, not the exact
+selection an enforce run would make.
+{{/arm}}
+
+### S0G5: end-to-end held-out gain
+
+{{#arm S0G5}}
+Result: **{{S0G5@status}}**; {{S0G5@checks}}. Pass bar: {{S0G5@pass_bar}}. Command: `{{S0G5@command}}`.
+
+{{table:S0G5}}
+
+The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
+not run.
+The screens dropped no edit in the enforce runs, and every enforce run reached its final parent on its first gate.
+Any call difference then comes from run-to-run noise (here one shadow run gated far more often than the rest), so
+the arm reads undetermined when Stage 0 dropped nothing. That rule was added on review, after the run; under the
+statement's bars alone the arm passed. It shows that enforce mode did not hurt held-out gain on these loops, and
+nothing about calls saved.
+The frozen enforce lock is kept byte for byte as frozen before the enforce runs. The ship decision sits beside it
+(`results/logs/AC/ship-decision.json`): ship rule `failed` for that lock's sha, since G2, G3 and G4 failed.
+`--prescreen-mode enforce` runs a jev lock only when the state dir holds a passed decision for its sha, so it refuses
+this one, and G5 reads the same decision (`ship_decision_passed`), so this arm cannot pass.
+`python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs: it rebuilds each screened
+proposal's input from the logs, screens it with the run's recorded Jev scores, and checks that every unit names the
+lock's sha. The lock records `lint-3`; this tree cannot run `lint-3`, so the replay runs the current lint (`lint-5`)
+and says so. It reproduces every recorded screen decision under `lint-5`, not under the lint the runs used (a test
+in `make verify`). Each lint change since (`lint-4`, `lint-5`) changed no AC lint label over the whole corpus,
+measured when it was made; this tree cannot rerun that count against `lint-3`.
+{{/arm}}
+
+### S0G8: audit and kill switch
+
+{{#arm S0G8}}
+Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Command: `{{S0G8@command}}`.
+
+{{table:S0G8}}
+{{/arm}}
+
 ## Limits
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
@@ -231,6 +346,36 @@ The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
   probe that cannot separate the two rules leaves the verdict unchanged.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
+- Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
+  common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
+  not train on requests; retention beyond that is TypeSafe's policy.
+- The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk
+  looks different can see other drop rates.
+- When a diff exists, Jev gets the diff and the parent rather than the whole candidate: the candidate is the parent
+  with the diff applied, so the request and its store key still name the edit. With a deny list only the diff goes,
+  and the key then covers the diff alone.
+- A secret inside the judged text (candidate, parent or diff) counts as a hit that cannot be removed cleanly, since
+  redacting it would change the edit Jev judges: the edit passes with nothing sent. The brief and traces are
+  scrubbed and sent.
+- The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
+  with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
+  nothing. Both err toward withholding or are covered by the scrubber floor above.
+- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
+  promise: the planner's power simulation runs without the futility stop
+  ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
+  not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
+  evaluator by module and name and never passes a scorer version or executor flags
+  ([#5](https://github.com/abhaymettu/ams-gate/issues/5)); hooks and `gate_many` mark gates bit-only while handing
+  the host the full Verdict ([#6](https://github.com/abhaymettu/ams-gate/issues/6)); the zero-config
+  T-route detectable effect adds `min_gain` to the z times SE term
+  ([#7](https://github.com/abhaymettu/ams-gate/issues/7)); offline confirm rows are refused per case rather than per
+  (case, seed) ([#8](https://github.com/abhaymettu/ams-gate/issues/8)); a `bool` parent with an undeclared numeric
+  child routes EXACT instead of ending ERROR ([#9](https://github.com/abhaymettu/ams-gate/issues/9)); decisions
+  use the pooled mean rather than the stratum-weighted composite
+  ([#10](https://github.com/abhaymettu/ams-gate/issues/10)); `gate_many` with defaults runs cached but not marked
+  hooked, so its cached children log out of contract ([#11](https://github.com/abhaymettu/ams-gate/issues/11));
+  offline rows are never type-sniffed, so `bool` or typed-dict scores end ERROR on the default T route
+  ([#12](https://github.com/abhaymettu/ams-gate/issues/12)).
 
 ## Related work
 

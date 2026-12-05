@@ -154,6 +154,7 @@ def cli_run_auto(args: Any) -> int:
             "selection": read_jsonl(args.selection) if args.selection else (), "outcome": args.outcome,
             "min_effect": args.min_effect, "alpha_f": args.alpha_f, "budget": args.budget, "horizon": args.horizon,
             "state_dir": args.state_dir, "cache": False, "log_extra": log, "return_state": True, "ledger": False,
+            **getattr(args, "prescreen_kwargs", {}),
         }
         cases = None
         default_cases = os.path.join(args.state_dir, "confirm_cases.txt")
@@ -183,12 +184,12 @@ def cli_run_auto(args: Any) -> int:
         from ams_gate.auto.many import append_ledger
 
         append_ledger(args.state_dir, v, parent=args.parent, child=args.child, cache=False, in_contract=True,
-                      stats=gate_stats(g), extra=log)
+                      stats=gate_stats(g) if g is not None else None, extra=log)
     except (ValueError, OSError, KeyError) as e:
         print(f"ams-gate run: {e}", file=sys.stderr)
         return 2
     p = None
-    if v.route == "EXACT" and v.n:
+    if v.route == "EXACT" and v.n and g is not None:
         p = exact.p_acc(int(g.st["b"][0]), int(g.st["c"][0]))
     emit(v, json_only=args.json, p_value=p)
     return RUN_EXIT[v.verdict]

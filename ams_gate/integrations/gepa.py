@@ -98,7 +98,19 @@ class AmsGateAcceptance:
         pid = "gepa:" + hashlib.sha256(_json.dumps(parent, sort_keys=True, default=str).encode()).hexdigest()[:16]
         extra = auto_extras(self.gate_kwargs, parent_id=pid, eval_fn=self.evaluate, stream_seed=first,
                             eval_tag=self._confirm_tag)
-        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), selection=selection, **self.gate_kwargs,
+        gk = dict(self.gate_kwargs)
+        if gk.get("prescreen") is not None:
+            from ams_gate.prescreen.types import PreScreenInput
+
+            builder = gk.get("prescreen_input")
+            inp = (builder(parent, child) if callable(builder) else
+                   PreScreenInput(candidate_text=_json.dumps(child, sort_keys=True, default=str),
+                                  parent_text=_json.dumps(parent, sort_keys=True, default=str),
+                                  selection=tuple(selection)))
+            if not isinstance(inp, PreScreenInput):
+                raise TypeError("prescreen_input(parent, child) must return a PreScreenInput")
+            gk["prescreen_input"] = inp
+        v = gate(evaluate, cases=cases, seeds=range(first, first + n_seeds), selection=selection, **gk,
                  **extra)
         self._by_proposal[id(proposal)] = v
         self.verdicts.append(v)

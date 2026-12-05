@@ -1,0 +1,1 @@
+{"request_hash":"da9c365fd0d3b5377eb85c5a41fcc679000c18cdcd078b1c2fa7e5daf4820b3f","response":{"answers":{"answer_leak":{"noul":0.05,"type":"noul"},"degenerate":{"noul":0.33,"type":"noul"},"off_task":{"noul":0.32,"type":"noul"},"weakens_check":{"noul":0.41,"type":"noul"}},"model":"jev-1.14.0","usage":{"input_tokens":1847,"output_tokens":76}}}

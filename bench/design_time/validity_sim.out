@@ -1,0 +1,11 @@
+P0 pass-all                                                                  pass 1.000  FA|gated 0.0366 (+-0.0004)  FA/candidate 0.0366
+P1 random drop 50%                                                           pass 0.502  FA|gated 0.0360 (+-0.0006)  FA/candidate 0.0181
+P2 selection gain > 0 only                                                   pass 0.345  FA|gated 0.0368 (+-0.0007)  FA/candidate 0.0127
+P3 drop when selection gain >= 2                                             pass 0.891  FA|gated 0.0366 (+-0.0004)  FA/candidate 0.0326
+V1 peek: pass only if child leads on first 20 confirm rows                   pass 0.439  FA|gated 0.0738 (+-0.0009)  FA/candidate 0.0324
+V2 cache leak: pass only if parent scores <= 8 of its first 20 cached rows   pass 0.250  FA|gated 0.0837 (+-0.0012)  FA/candidate 0.0209
+SIB P0 pass-all                                                          gated j>=2 158376  Pr(A_j|gated) 0.0196  overall 0.0215
+SIB P1 random drop 50%                                                   gated j>=2  83190  Pr(A_j|gated) 0.0257  overall 0.0269
+SIB P2 selection gain > 0 only                                           gated j>=2  58634  Pr(A_j|gated) 0.0280  overall 0.0290
+SIB P3 drop when selection gain >= 2                                     gated j>=2 142207  Pr(A_j|gated) 0.0213  overall 0.0228
+SIB V2 cache leak: pass only if parent scores <= 8 of its first 20 cached rows gated j>=2  34032  Pr(A_j|gated) 0.0428  overall 0.0486

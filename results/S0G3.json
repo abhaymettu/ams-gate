@@ -1,0 +1,119 @@
+{
+ "arm": "S0G3",
+ "code_tree": {
+  "ams_gate": "cf322db7fb5abd16ebcfa7fab7cb3b329596c9a3",
+  "bench": "7c82f9c25c528bc8b42374cc8bd1cd2b7b031e01"
+ },
+ "command": "python -m bench.s0 g3",
+ "config": {
+  "checks": {
+   "fisher_placebo": true,
+   "heldout_has_good_and_junk": true,
+   "rival_fit_has_dev_good": true,
+   "rival_recall_difference_positive": false
+  },
+  "fisher": {
+   "good_drops": 0,
+   "good_jev_unanswered": 1,
+   "good_n": 47,
+   "junk_drops": 52,
+   "junk_n": 433,
+   "p": 0.0034030087445150016
+  },
+  "rival": {
+   "beta": [
+    449.25352370186044,
+    -59.261987250647636,
+    -310.33198376490185,
+    24.42442186001669
+   ],
+   "bootstrap_lower": -0.8818565400843882,
+   "bootstrap_resamples": 10000,
+   "dev_n": 120,
+   "dev_n_good": 3,
+   "jev_dev_frr": 0.0,
+   "jev_junk_recall": 0.12009237875288684,
+   "label_source": "dev_gate_verdict",
+   "recall_difference": -0.8452655889145497,
+   "rival_dev_frr": 0.0,
+   "rival_dev_good_drops": 0,
+   "rival_junk_recall": 0.9653579676674365,
+   "threshold": 5.174777318064699e-10
+  },
+  "status": "fail",
+  "tau": 0.9
+ },
+ "dirty": false,
+ "git_commit": "33715d39bd03de83070b7bdb1af4639e8d723c9f",
+ "logs": "results/logs/AC",
+ "metrics": {
+  "placebo.fisher_p": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 480,
+   "value": 0.0034030087445150016
+  },
+  "placebo.good_drop_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 47,
+   "value": 0.0
+  },
+  "placebo.good_jev_unanswered": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48,
+   "value": 1.0
+  },
+  "placebo.junk_drop_rate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 433,
+   "value": 0.12009237875288684
+  },
+  "rival.bootstrap_lower": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 433,
+   "value": -0.8818565400843882
+  },
+  "rival.jev_dev_frr": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 3,
+   "value": 0.0
+  },
+  "rival.jev_junk_recall": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 433,
+   "value": 0.12009237875288684
+  },
+  "rival.recall_difference": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 433,
+   "value": -0.8452655889145497
+  },
+  "rival.rival_dev_frr": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 3,
+   "value": 0.0
+  },
+  "rival.rival_junk_recall": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 433,
+   "value": 0.9653579676674365
+  }
+ },
+ "n": 601,
+ "pass_bar": "Fisher placebo p <= 0.05 and run-clustered bootstrap lower bound of Jev minus rival junk recall > 0",
+ "passed": false,
+ "seeds": [
+  410,
+  7
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}

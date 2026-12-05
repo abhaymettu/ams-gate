@@ -1,0 +1,13 @@
+{
+ "b": 25,
+ "c": 0,
+ "final_parent_sha12": "45115158ddae",
+ "final_score": 0.8,
+ "heldout_gain": 0.33333333333333337,
+ "n": 75,
+ "p": 2.9802322387695312e-08,
+ "run_seed": 3,
+ "seed_score": 0.4666666666666667,
+ "seed_sha12": "0fd672a2c54a",
+ "task": "title_case"
+}

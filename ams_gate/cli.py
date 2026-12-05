@@ -1,7 +1,7 @@
 """`ams-gate <command>`: dispatch only. Owner: lead. Each command lives in its packet's module as `cli_<name>(argv) -> int`.
 
-Exit codes for `run`: 0 ACCEPT, 10 REJECT, 11 NOISE, 12 UNDISCRIMINATED, 13 FUTILE, 14 KEEP_SAMPLING, 15 ERROR,
-2 usage error.
+Exit codes for `run`: 0 ACCEPT, 10 REJECT, 11 NOISE, 12 UNDISCRIMINATED, 13 FUTILE, 14 KEEP_SAMPLING, 15 ERROR, 16 SCREENED,
+2 usage error. Stage-0b egress is opt-in per invocation with `run --allow-egress typesafe`.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     "uninstall": ("ams_gate.install", "restore every file byte for byte from the manifest"),
 }
 RUN_EXIT = {"ACCEPT": 0, "REJECT": 10, "NOISE": 11, "UNDISCRIMINATED": 12, "FUTILE": 13, "KEEP_SAMPLING": 14,
-            "ERROR": 15}
+            "ERROR": 15, "SCREENED": 16}
 
 
 def main(argv: list[str] | None = None) -> int:

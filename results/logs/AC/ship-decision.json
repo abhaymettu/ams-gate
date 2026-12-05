@@ -1,0 +1,12 @@
+{
+ "failed_arms": [
+  "S0G2",
+  "S0G3",
+  "S0G4"
+ ],
+ "lock_file": "prescreen.enforce.lock.json",
+ "lock_sha256": "0f83f646cc2280510a9dc3f1dd6a2517cc712a74145a4a79ef414f8336ec08c9",
+ "rule": "bench/STATEMENT-V03.md ship rule: Stage-0b ships only when G2, G3 and G4 pass",
+ "ship_rule": "failed",
+ "version": "ship-decision-1"
+}

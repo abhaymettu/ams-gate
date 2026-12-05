@@ -8,8 +8,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 Split = Literal["selection", "confirm", "pilot", "heldout"]
-VerdictName = Literal["ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR"]
-Status = Literal["KEEP_SAMPLING", "ACCEPT", "REJECT", "NOISE", "FUTILE", "ERROR"]
+VerdictName = Literal["ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR", "SCREENED"]
+Status = Literal["KEEP_SAMPLING", "ACCEPT", "REJECT", "NOISE", "FUTILE", "ERROR", "SCREENED"]
 Route = Literal["EXACT", "BET-FIXED", "T"]
 Outcome = Literal["binary", "bounded", "unbounded"]
 StopReason = Literal[
@@ -24,12 +24,13 @@ StopReason = Literal[
     "host_budget",
     "contract_error",
     "eval_error",
+    "prescreen",
 ]
 ReliabilitySource = Literal["prior", "plan", "self"]
 Mode = Literal["sequential", "fixed", "betting", "auto"]
 V01_MODES: tuple[str, ...] = ("sequential", "fixed", "betting")
 
-VERDICTS: tuple[str, ...] = ("ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR")
+VERDICTS: tuple[str, ...] = ("ACCEPT", "REJECT", "NOISE", "UNDISCRIMINATED", "FUTILE", "ERROR", "SCREENED")
 STOP_REASONS: tuple[str, ...] = (
     "lcb_above_min_gain",
     "ucb_below_min_gain",
@@ -42,6 +43,7 @@ STOP_REASONS: tuple[str, ...] = (
     "host_budget",
     "contract_error",
     "eval_error",
+    "prescreen",
 )
 
 
@@ -103,11 +105,14 @@ class Verdict:
     # probe that ran but could not discriminate
     counterfactual: dict[str, str] | None = None
     cases_used: int | None = None  # distinct confirm cases read
+    prescreen: dict[str, Any] | None = None  # Stage-0 result; omitted from JSON when None
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-safe: a non-finite float (the unbounded CI of a no-decision look) becomes None (null).
         A v0.1-mode verdict keeps its v0.1.0 key set exactly (DESIGN-V02 claim A3)."""
         d = asdict(self)
+        if self.prescreen is None:
+            d.pop("prescreen")
         if self.mode in V01_MODES:
             for k in V02_FIELDS:
                 d.pop(k)
@@ -118,6 +123,8 @@ class Verdict:
 
     def summary(self) -> str:
         """One human line for stderr; stdout carries the JSON."""
+        if self.verdict == "SCREENED":
+            return f"SCREENED: Stage 0 dropped the child before any confirm row, n 0 [{self.mode}, alpha {self.alpha:g}]"
         return (
             f"{self.verdict}: gain {self.paired_gain:+.4g} +- {self.se:.2g}, CI [{self.ci_low:+.4g}, {self.ci_high:+.4g}], "
             f"reliability {self.reliability:.2f} ({self.reliability_source}), shrunk gain {self.shrunk_gain:+.4g}, "

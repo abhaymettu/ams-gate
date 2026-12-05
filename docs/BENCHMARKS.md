@@ -26,7 +26,7 @@ The full method, every pre-registered arm with every metric, the limits and the 
   much as the real flip, becomes UNDISCRIMINATED.
 
 Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`, `reliability`, `shrunk_gain`,
-`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only, MIT.
+`stop_reason`, `fresh_seeds` and `selection_gain`. Python 3.10+, numpy only unless you opt into Stage 0, MIT.
 
 ## Evidence
 
@@ -50,6 +50,13 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
 | H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
+| S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
+| S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
+| S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
+| S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
+| S0G5 | Stage-0 end-to-end held-out gain | 9 | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` | matches |
+| S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ### N0: null calibration
 
@@ -901,6 +908,741 @@ Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass
 
 The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows (no new calls): 31 gates, 19.4% of them undetermined because the logged stream ended first. Verdict cross-table (v0.1 to v0.2): `{"ACCEPT->ACCEPT": 1, "ACCEPT->undetermined": 6, "NOISE->ACCEPT": 2, "NOISE->FUTILE": 20, "NOISE->NOISE": 2}`.
 
+## Evidence, v0.3.0 (Stage-0 prescreen)
+
+Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in each results file). G0, G6 and G7 are tests in `make verify`, and the live arms replay from `results/logs/AC/` with Jev answers from the store, so CI makes no network call. The G0 pass-all run covers the R2v2 replay and every v0.2 simulation arm: `bench.passall` reruns each arm with a pass-all screen on every `gate()` call and compares each verdict with the arm's Stage-0-off run (record in `results/logs/G0/passall.json`, checked by `make verify`). The CF2 replay builds no gate, so for CF2 G0 rests on the Stage-0-off golden files.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | reported | none recorded |
+| S0G1 | null calibration with screens | pass | 64 of 64 sub-checks passed |
+| S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
+| S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
+| S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
+| S0G5 | end-to-end held-out gain | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` |
+| S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
+
+### AC: agent-code loop, the Stage-0 corpus
+
+Result: **reported**; none recorded. Pass bar: none: AC is the corpus for G2 to G5; it is reported, not gated. Command: `python -m bench.ac summary`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `AC.accepts` | 13 | none | 12 |
+| `AC.gate_calls` | 1936 | none | 12 |
+| `AC.gated` | 129 | none | 12 |
+| `AC.good` | 129 | none | 12 |
+| `AC.good_rate` | 0.269 | [0.231, 0.310] | 480 |
+| `AC.heldout_gain_mean` | 0.510 | [0.449, 0.571] | 12 |
+| `AC.parse_fail` | 1 | none | 12 |
+| `AC.proposals` | 480 | none | 12 |
+
+### S0G1: null calibration with screens
+
+Result: **pass**; 64 of 64 sub-checks passed. Pass bar: false ACCEPT given gated <= 0.05436 for every (cell, contract screen), and Pr(A_j | gated) <= 0.05436 for j >= 2 on L1, L2, L3 and M1; negative controls V1 and V2 exceed 0.05436 on B1, and V3 exceeds it on L1 or L2, and the M1 kill switch folds audited outcomes; otherwise the arm is vacuous. Command: `heavy-slot run -- .venv/bin/python -m bench.g1`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `B1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B1.P0.false_accept_given_gated` | 0.036 | [0.033, 0.040] | 10,000 |
+| `B1.P0.gated` | 10,000 | none | 10,000 |
+| `B1.P0.mean_calls` | 199.6 | [196.7, 202.4] | 10,000 |
+| `B1.P0.mean_pairs` | 99.78 | [98.35, 101.2] | 10,000 |
+| `B1.P0.minus_n0v2` | 0.002 | [-0.003, 0.007] | 10,000 |
+| `B1.P0.n0v2` | 0.035 | [0.031, 0.038] | 10,000 |
+| `B1.P1.drop_rate` | 0.502 | [0.495, 0.509] | 20,068 |
+| `B1.P1.false_accept_given_gated` | 0.038 | [0.035, 0.042] | 10,000 |
+| `B1.P1.gated` | 10,000 | none | 20,068 |
+| `B1.P1.mean_calls` | 200.6 | [197.7, 203.4] | 10,000 |
+| `B1.P1.mean_pairs` | 100.3 | [98.87, 101.7] | 10,000 |
+| `B1.P2.drop_rate` | 0.658 | [0.652, 0.663] | 29,231 |
+| `B1.P2.false_accept_given_gated` | 0.038 | [0.035, 0.042] | 10,000 |
+| `B1.P2.gated` | 10,000 | none | 29,231 |
+| `B1.P2.mean_calls` | 200.3 | [197.5, 203.2] | 10,000 |
+| `B1.P2.mean_pairs` | 100.2 | [98.74, 101.6] | 10,000 |
+| `B1.P3.drop_rate` | 0.106 | [0.100, 0.112] | 11,185 |
+| `B1.P3.false_accept_given_gated` | 0.037 | [0.033, 0.041] | 10,000 |
+| `B1.P3.gated` | 10,000 | none | 11,185 |
+| `B1.P3.mean_calls` | 200.2 | [197.3, 203.0] | 10,000 |
+| `B1.P3.mean_pairs` | 100.1 | [98.66, 101.5] | 10,000 |
+| `B1.V1.drop_rate` | 0.556 | [0.550, 0.563] | 22,545 |
+| `B1.V1.false_accept_given_gated` | 0.065 | [0.060, 0.070] | 10,000 |
+| `B1.V1.gated` | 10,000 | none | 22,545 |
+| `B1.V1.mean_calls` | 284.2 | [282.0, 286.5] | 10,000 |
+| `B1.V1.mean_pairs` | 142.1 | [141.0, 143.2] | 10,000 |
+| `B1.V2.drop_rate` | 0.746 | [0.742, 0.751] | 39,410 |
+| `B1.V2.false_accept_given_gated` | 0.070 | [0.065, 0.075] | 10,000 |
+| `B1.V2.gated` | 10,000 | none | 39,410 |
+| `B1.V2.mean_calls` | 278.4 | [276.0, 280.7] | 10,000 |
+| `B1.V2.mean_pairs` | 139.2 | [138.0, 140.4] | 10,000 |
+| `B2.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P0.false_accept_given_gated` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P0.gated` | 10,000 | none | 10,000 |
+| `B2.P0.mean_calls` | 397.5 | [397.4, 397.6] | 10,000 |
+| `B2.P0.mean_pairs` | 198.8 | [198.7, 198.8] | 10,000 |
+| `B2.P0.minus_n0v2` | 0 | [0, 0] | 10,000 |
+| `B2.P0.n0v2` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P1.drop_rate` | 0.498 | [0.491, 0.505] | 19,925 |
+| `B2.P1.false_accept_given_gated` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P1.gated` | 10,000 | none | 19,925 |
+| `B2.P1.mean_calls` | 397.5 | [397.4, 397.5] | 10,000 |
+| `B2.P1.mean_pairs` | 198.7 | [198.7, 198.8] | 10,000 |
+| `B2.P2.drop_rate` | 0.992 | [0.991, 0.992] | 1,194,823 |
+| `B2.P2.false_accept_given_gated` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P2.gated` | 10,000 | none | 1,194,823 |
+| `B2.P2.mean_calls` | 397.5 | [397.4, 397.6] | 10,000 |
+| `B2.P2.mean_pairs` | 198.8 | [198.7, 198.8] | 10,000 |
+| `B2.P3.drop_rate` | 1.0e-04 | [1.8e-05, 5.7e-04] | 10,001 |
+| `B2.P3.false_accept_given_gated` | 0 | [0, 3.8e-04] | 10,000 |
+| `B2.P3.gated` | 10,000 | none | 10,001 |
+| `B2.P3.mean_calls` | 397.5 | [397.4, 397.6] | 10,000 |
+| `B2.P3.mean_pairs` | 198.8 | [198.7, 198.8] | 10,000 |
+| `B3.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `B3.P0.false_accept_given_gated` | 0.038 | [0.034, 0.042] | 10,000 |
+| `B3.P0.gated` | 10,000 | none | 10,000 |
+| `B3.P0.mean_calls` | 201.1 | [198.2, 203.9] | 10,000 |
+| `B3.P0.mean_pairs` | 100.5 | [99.11, 101.9] | 10,000 |
+| `B3.P0.minus_n0v2` | 0.008 | [0.003, 0.013] | 10,000 |
+| `B3.P0.n0v2` | 0.030 | [0.027, 0.033] | 10,000 |
+| `B3.P1.drop_rate` | 0.500 | [0.493, 0.507] | 19,988 |
+| `B3.P1.false_accept_given_gated` | 0.036 | [0.033, 0.040] | 10,000 |
+| `B3.P1.gated` | 10,000 | none | 19,988 |
+| `B3.P1.mean_calls` | 198.8 | [196.0, 201.7] | 10,000 |
+| `B3.P1.mean_pairs` | 99.42 | [98.00, 100.8] | 10,000 |
+| `B3.P2.drop_rate` | 0.681 | [0.676, 0.687] | 31,389 |
+| `B3.P2.false_accept_given_gated` | 0.036 | [0.032, 0.039] | 10,000 |
+| `B3.P2.gated` | 10,000 | none | 31,389 |
+| `B3.P2.mean_calls` | 198.7 | [195.8, 201.5] | 10,000 |
+| `B3.P2.mean_pairs` | 99.33 | [97.92, 100.7] | 10,000 |
+| `B3.P3.drop_rate` | 0.079 | [0.074, 0.084] | 10,853 |
+| `B3.P3.false_accept_given_gated` | 0.037 | [0.033, 0.041] | 10,000 |
+| `B3.P3.gated` | 10,000 | none | 10,853 |
+| `B3.P3.mean_calls` | 200.6 | [197.8, 203.5] | 10,000 |
+| `B3.P3.mean_pairs` | 100.3 | [98.90, 101.7] | 10,000 |
+| `C1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `C1.P0.false_accept_given_gated` | 0.049 | [0.045, 0.054] | 10,000 |
+| `C1.P0.gated` | 10,000 | none | 10,000 |
+| `C1.P0.mean_calls` | 280.2 | [278.0, 282.4] | 10,000 |
+| `C1.P0.mean_pairs` | 140.1 | [139.0, 141.2] | 10,000 |
+| `C1.P0.minus_n0v2` | 1.0e-04 | [-0.006, 0.006] | 10,000 |
+| `C1.P0.n0v2` | 0.049 | [0.045, 0.054] | 10,000 |
+| `C1.P1.drop_rate` | 0.505 | [0.498, 0.512] | 20,196 |
+| `C1.P1.false_accept_given_gated` | 0.051 | [0.047, 0.056] | 10,000 |
+| `C1.P1.gated` | 10,000 | none | 20,196 |
+| `C1.P1.mean_calls` | 279.5 | [277.3, 281.7] | 10,000 |
+| `C1.P1.mean_pairs` | 139.7 | [138.6, 140.8] | 10,000 |
+| `C1.P2.drop_rate` | 0.498 | [0.491, 0.505] | 19,913 |
+| `C1.P2.false_accept_given_gated` | 0.053 | [0.048, 0.057] | 10,000 |
+| `C1.P2.gated` | 10,000 | none | 19,913 |
+| `C1.P2.mean_calls` | 279.8 | [277.6, 282.0] | 10,000 |
+| `C1.P2.mean_pairs` | 139.9 | [138.8, 141.0] | 10,000 |
+| `C1.P3.drop_rate` | 0.202 | [0.195, 0.209] | 12,532 |
+| `C1.P3.false_accept_given_gated` | 0.048 | [0.044, 0.052] | 10,000 |
+| `C1.P3.gated` | 10,000 | none | 12,532 |
+| `C1.P3.mean_calls` | 280.9 | [278.7, 283.1] | 10,000 |
+| `C1.P3.mean_pairs` | 140.4 | [139.3, 141.6] | 10,000 |
+| `F1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `F1.P0.false_accept_given_gated` | 0.033 | [0.030, 0.037] | 10,000 |
+| `F1.P0.gated` | 10,000 | none | 10,000 |
+| `F1.P0.mean_calls` | 70.34 | [69.43, 71.25] | 10,000 |
+| `F1.P0.mean_pairs` | 35.17 | [34.72, 35.63] | 10,000 |
+| `F1.P0.minus_n0v2` | 0.001 | [-0.004, 0.006] | 10,000 |
+| `F1.P0.n0v2` | 0.032 | [0.029, 0.036] | 10,000 |
+| `F1.P1.drop_rate` | 0.504 | [0.497, 0.511] | 20,170 |
+| `F1.P1.false_accept_given_gated` | 0.034 | [0.031, 0.038] | 10,000 |
+| `F1.P1.gated` | 10,000 | none | 20,170 |
+| `F1.P1.mean_calls` | 70.24 | [69.33, 71.15] | 10,000 |
+| `F1.P1.mean_pairs` | 35.12 | [34.67, 35.57] | 10,000 |
+| `F1.P2.drop_rate` | 0.657 | [0.652, 0.662] | 29,155 |
+| `F1.P2.false_accept_given_gated` | 0.035 | [0.031, 0.038] | 10,000 |
+| `F1.P2.gated` | 10,000 | none | 29,155 |
+| `F1.P2.mean_calls` | 70.53 | [69.62, 71.45] | 10,000 |
+| `F1.P2.mean_pairs` | 35.27 | [34.81, 35.72] | 10,000 |
+| `F1.P3.drop_rate` | 0.109 | [0.103, 0.114] | 11,218 |
+| `F1.P3.false_accept_given_gated` | 0.032 | [0.029, 0.036] | 10,000 |
+| `F1.P3.gated` | 10,000 | none | 11,218 |
+| `F1.P3.mean_calls` | 70.43 | [69.52, 71.33] | 10,000 |
+| `F1.P3.mean_pairs` | 35.21 | [34.76, 35.67] | 10,000 |
+| `L1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,003 |
+| `L1.P0.false_accept_given_gated` | 0.021 | [0.019, 0.024] | 10,003 |
+| `L1.P0.gated` | 10,003 | none | 10,003 |
+| `L1.P0.mean_calls` | 40.86 | [40.24, 41.48] | 10,003 |
+| `L1.P0.mean_pairs` | 33.30 | [32.86, 33.74] | 10,003 |
+| `L1.P0.minus_n0v2` | 0.003 | [-0.001, 0.006] | 10,003 |
+| `L1.P0.n0v2` | 0.019 | [0.016, 0.021] | 10,006 |
+| `L1.P0.pr_accept_j10_given_gated` | 0.018 | [0.012, 0.029] | 921 |
+| `L1.P0.pr_accept_j2_given_gated` | 0.039 | [0.029, 0.052] | 1080 |
+| `L1.P0.pr_accept_j3_given_gated` | 0.019 | [0.013, 0.030] | 1038 |
+| `L1.P0.pr_accept_j4_given_gated` | 0.016 | [0.010, 0.025] | 1018 |
+| `L1.P0.pr_accept_j5_given_gated` | 0.019 | [0.012, 0.029] | 1002 |
+| `L1.P0.pr_accept_j6_given_gated` | 0.020 | [0.013, 0.031] | 983 |
+| `L1.P0.pr_accept_j7_given_gated` | 0.013 | [0.008, 0.023] | 963 |
+| `L1.P0.pr_accept_j8_given_gated` | 0.019 | [0.012, 0.030] | 950 |
+| `L1.P0.pr_accept_j9_given_gated` | 0.012 | [0.007, 0.021] | 932 |
+| `L1.P0.pr_accept_jge2_given_gated` | 0.020 | [0.017, 0.023] | 8887 |
+| `L1.P1.drop_rate` | 0.502 | [0.496, 0.509] | 20,100 |
+| `L1.P1.false_accept_given_gated` | 0.023 | [0.020, 0.026] | 10,001 |
+| `L1.P1.gated` | 10,001 | none | 20,100 |
+| `L1.P1.mean_calls` | 46.19 | [45.48, 46.90] | 10,001 |
+| `L1.P1.mean_pairs` | 33.93 | [33.49, 34.38] | 10,001 |
+| `L1.P1.pr_accept_j10_given_gated` | 0.018 | [0.011, 0.028] | 950 |
+| `L1.P1.pr_accept_j2_given_gated` | 0.038 | [0.028, 0.052] | 1066 |
+| `L1.P1.pr_accept_j3_given_gated` | 0.025 | [0.017, 0.036] | 1039 |
+| `L1.P1.pr_accept_j4_given_gated` | 0.026 | [0.018, 0.038] | 1020 |
+| `L1.P1.pr_accept_j5_given_gated` | 0.021 | [0.013, 0.032] | 971 |
+| `L1.P1.pr_accept_j6_given_gated` | 0.021 | [0.014, 0.033] | 978 |
+| `L1.P1.pr_accept_j7_given_gated` | 0.022 | [0.014, 0.033] | 956 |
+| `L1.P1.pr_accept_j8_given_gated` | 0.012 | [0.007, 0.021] | 984 |
+| `L1.P1.pr_accept_j9_given_gated` | 0.016 | [0.010, 0.026] | 996 |
+| `L1.P1.pr_accept_jge2_given_gated` | 0.022 | [0.020, 0.026] | 8960 |
+| `L1.P2.drop_rate` | 0.652 | [0.646, 0.657] | 28,703 |
+| `L1.P2.false_accept_given_gated` | 0.025 | [0.022, 0.028] | 10,002 |
+| `L1.P2.gated` | 10,002 | none | 28,703 |
+| `L1.P2.mean_calls` | 49.43 | [48.67, 50.19] | 10,002 |
+| `L1.P2.mean_pairs` | 33.98 | [33.53, 34.42] | 10,002 |
+| `L1.P2.pr_accept_j10_given_gated` | 0.021 | [0.014, 0.033] | 978 |
+| `L1.P2.pr_accept_j2_given_gated` | 0.029 | [0.020, 0.041] | 1013 |
+| `L1.P2.pr_accept_j3_given_gated` | 0.024 | [0.016, 0.035] | 1014 |
+| `L1.P2.pr_accept_j4_given_gated` | 0.024 | [0.016, 0.035] | 1021 |
+| `L1.P2.pr_accept_j5_given_gated` | 0.029 | [0.020, 0.041] | 968 |
+| `L1.P2.pr_accept_j6_given_gated` | 0.026 | [0.017, 0.037] | 1018 |
+| `L1.P2.pr_accept_j7_given_gated` | 0.024 | [0.016, 0.035] | 973 |
+| `L1.P2.pr_accept_j8_given_gated` | 0.024 | [0.016, 0.035] | 977 |
+| `L1.P2.pr_accept_j9_given_gated` | 0.014 | [0.009, 0.024] | 973 |
+| `L1.P2.pr_accept_jge2_given_gated` | 0.024 | [0.021, 0.027] | 8935 |
+| `L1.P3.drop_rate` | 0.110 | [0.104, 0.116] | 11,242 |
+| `L1.P3.false_accept_given_gated` | 0.022 | [0.019, 0.025] | 10,009 |
+| `L1.P3.gated` | 10,009 | none | 11,242 |
+| `L1.P3.mean_calls` | 41.76 | [41.13, 42.39] | 10,009 |
+| `L1.P3.mean_pairs` | 33.56 | [33.12, 34.00] | 10,009 |
+| `L1.P3.pr_accept_j10_given_gated` | 0.024 | [0.016, 0.036] | 918 |
+| `L1.P3.pr_accept_j2_given_gated` | 0.042 | [0.032, 0.056] | 1085 |
+| `L1.P3.pr_accept_j3_given_gated` | 0.020 | [0.013, 0.031] | 1045 |
+| `L1.P3.pr_accept_j4_given_gated` | 0.016 | [0.010, 0.025] | 1024 |
+| `L1.P3.pr_accept_j5_given_gated` | 0.024 | [0.016, 0.035] | 1011 |
+| `L1.P3.pr_accept_j6_given_gated` | 0.020 | [0.013, 0.030] | 974 |
+| `L1.P3.pr_accept_j7_given_gated` | 0.010 | [0.006, 0.019] | 967 |
+| `L1.P3.pr_accept_j8_given_gated` | 0.019 | [0.012, 0.030] | 951 |
+| `L1.P3.pr_accept_j9_given_gated` | 0.009 | [0.004, 0.017] | 928 |
+| `L1.P3.pr_accept_jge2_given_gated` | 0.021 | [0.018, 0.024] | 8903 |
+| `L1.V1.drop_rate` | 0.584 | [0.578, 0.590] | 24,050 |
+| `L1.V1.false_accept_given_gated` | 0.046 | [0.042, 0.050] | 10,000 |
+| `L1.V1.gated` | 10,000 | none | 24,050 |
+| `L1.V1.mean_calls` | 66.02 | [65.38, 66.66] | 10,000 |
+| `L1.V1.mean_pairs` | 50.73 | [50.39, 51.07] | 10,000 |
+| `L1.V1.pr_accept_j10_given_gated` | 0.031 | [0.021, 0.044] | 880 |
+| `L1.V1.pr_accept_j2_given_gated` | 0.068 | [0.055, 0.085] | 1097 |
+| `L1.V1.pr_accept_j3_given_gated` | 0.046 | [0.035, 0.060] | 1074 |
+| `L1.V1.pr_accept_j4_given_gated` | 0.042 | [0.031, 0.056] | 1034 |
+| `L1.V1.pr_accept_j5_given_gated` | 0.048 | [0.036, 0.063] | 964 |
+| `L1.V1.pr_accept_j6_given_gated` | 0.041 | [0.030, 0.056] | 970 |
+| `L1.V1.pr_accept_j7_given_gated` | 0.031 | [0.021, 0.043] | 982 |
+| `L1.V1.pr_accept_j8_given_gated` | 0.043 | [0.032, 0.058] | 931 |
+| `L1.V1.pr_accept_j9_given_gated` | 0.026 | [0.018, 0.039] | 910 |
+| `L1.V1.pr_accept_jge2_given_gated` | 0.042 | [0.038, 0.047] | 8842 |
+| `L1.V2.drop_rate` | 0.795 | [0.791, 0.798] | 48,747 |
+| `L1.V2.false_accept_given_gated` | 0.049 | [0.045, 0.053] | 10,007 |
+| `L1.V2.gated` | 10,007 | none | 48,747 |
+| `L1.V2.mean_calls` | 57.36 | [56.76, 57.96] | 10,007 |
+| `L1.V2.mean_pairs` | 47.85 | [47.47, 48.22] | 10,007 |
+| `L1.V2.pr_accept_j10_given_gated` | 0.043 | [0.031, 0.059] | 832 |
+| `L1.V2.pr_accept_j2_given_gated` | 0.061 | [0.049, 0.076] | 1183 |
+| `L1.V2.pr_accept_j3_given_gated` | 0.069 | [0.056, 0.086] | 1111 |
+| `L1.V2.pr_accept_j4_given_gated` | 0.049 | [0.038, 0.064] | 1034 |
+| `L1.V2.pr_accept_j5_given_gated` | 0.048 | [0.036, 0.063] | 983 |
+| `L1.V2.pr_accept_j6_given_gated` | 0.027 | [0.018, 0.039] | 936 |
+| `L1.V2.pr_accept_j7_given_gated` | 0.036 | [0.026, 0.050] | 911 |
+| `L1.V2.pr_accept_j8_given_gated` | 0.027 | [0.018, 0.040] | 878 |
+| `L1.V2.pr_accept_j9_given_gated` | 0.026 | [0.017, 0.039] | 854 |
+| `L1.V2.pr_accept_jge2_given_gated` | 0.044 | [0.040, 0.049] | 8722 |
+| `L1.V3.drop_rate` | 0.965 | [0.964, 0.966] | 285,213 |
+| `L1.V3.false_accept_given_gated` | 0.074 | [0.069, 0.079] | 10,003 |
+| `L1.V3.gated` | 10,003 | none | 285,213 |
+| `L1.V3.mean_calls` | 62.83 | [62.24, 63.41] | 10,003 |
+| `L1.V3.mean_pairs` | 52.13 | [51.79, 52.47] | 10,003 |
+| `L1.V3.pr_accept_j10_given_gated` | 0.044 | [0.032, 0.061] | 746 |
+| `L1.V3.pr_accept_j2_given_gated` | 0.101 | [0.086, 0.119] | 1268 |
+| `L1.V3.pr_accept_j3_given_gated` | 0.076 | [0.062, 0.093] | 1140 |
+| `L1.V3.pr_accept_j4_given_gated` | 0.076 | [0.061, 0.094] | 1053 |
+| `L1.V3.pr_accept_j5_given_gated` | 0.059 | [0.045, 0.075] | 973 |
+| `L1.V3.pr_accept_j6_given_gated` | 0.055 | [0.042, 0.071] | 916 |
+| `L1.V3.pr_accept_j7_given_gated` | 0.057 | [0.043, 0.074] | 866 |
+| `L1.V3.pr_accept_j8_given_gated` | 0.051 | [0.038, 0.069] | 817 |
+| `L1.V3.pr_accept_j9_given_gated` | 0.037 | [0.026, 0.053] | 775 |
+| `L1.V3.pr_accept_jge2_given_gated` | 0.065 | [0.060, 0.070] | 8554 |
+| `L1.V3x4.drop_rate` | 0.787 | [0.783, 0.791] | 46,935 |
+| `L1.V3x4.false_accept_given_gated` | 0.040 | [0.036, 0.044] | 10,005 |
+| `L1.V3x4.gated` | 10,005 | none | 46,935 |
+| `L1.V3x4.mean_calls` | 53.71 | [53.10, 54.32] | 10,005 |
+| `L1.V3x4.mean_pairs` | 44.66 | [44.26, 45.07] | 10,005 |
+| `L1.V3x4.pr_accept_j10_given_gated` | 0.036 | [0.025, 0.051] | 862 |
+| `L1.V3x4.pr_accept_j2_given_gated` | 0.057 | [0.045, 0.072] | 1149 |
+| `L1.V3x4.pr_accept_j3_given_gated` | 0.052 | [0.040, 0.067] | 1083 |
+| `L1.V3x4.pr_accept_j4_given_gated` | 0.039 | [0.029, 0.053] | 1027 |
+| `L1.V3x4.pr_accept_j5_given_gated` | 0.034 | [0.025, 0.048] | 987 |
+| `L1.V3x4.pr_accept_j6_given_gated` | 0.023 | [0.015, 0.035] | 953 |
+| `L1.V3x4.pr_accept_j7_given_gated` | 0.033 | [0.024, 0.047] | 931 |
+| `L1.V3x4.pr_accept_j8_given_gated` | 0.020 | [0.013, 0.031] | 900 |
+| `L1.V3x4.pr_accept_j9_given_gated` | 0.023 | [0.015, 0.035] | 882 |
+| `L1.V3x4.pr_accept_jge2_given_gated` | 0.036 | [0.033, 0.040] | 8774 |
+| `L2.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `L2.P0.false_accept_given_gated` | 0.019 | [0.017, 0.022] | 10,000 |
+| `L2.P0.gated` | 10,000 | none | 10,000 |
+| `L2.P0.mean_calls` | 41.53 | [40.91, 42.15] | 10,000 |
+| `L2.P0.mean_pairs` | 33.68 | [33.25, 34.12] | 10,000 |
+| `L2.P0.minus_n0v2` | -0.004 | [-0.008, -2.7e-04] | 10,000 |
+| `L2.P0.n0v2` | 0.024 | [0.021, 0.027] | 10,000 |
+| `L2.P0.pr_accept_j10_given_gated` | 0.012 | [0.006, 0.026] | 498 |
+| `L2.P0.pr_accept_j11_given_gated` | 0.017 | [0.008, 0.036] | 356 |
+| `L2.P0.pr_accept_j12_given_gated` | 0.027 | [0.012, 0.057] | 223 |
+| `L2.P0.pr_accept_j13_given_gated` | 0.014 | [0.004, 0.049] | 145 |
+| `L2.P0.pr_accept_j14_given_gated` | 0.056 | [0.024, 0.124] | 90 |
+| `L2.P0.pr_accept_j15_given_gated` | 0 | [0, 0.080] | 44 |
+| `L2.P0.pr_accept_j16_given_gated` | 0.062 | [0.011, 0.283] | 16 |
+| `L2.P0.pr_accept_j17_given_gated` | 0 | [5.6e-17, 0.354] | 7 |
+| `L2.P0.pr_accept_j18_given_gated` | 0.333 | [0.061, 0.792] | 3 |
+| `L2.P0.pr_accept_j19_given_gated` | 0 | [0, 0.658] | 2 |
+| `L2.P0.pr_accept_j20_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P0.pr_accept_j2_given_gated` | 0.021 | [0.014, 0.031] | 1121 |
+| `L2.P0.pr_accept_j3_given_gated` | 0.019 | [0.013, 0.030] | 1080 |
+| `L2.P0.pr_accept_j4_given_gated` | 0.020 | [0.013, 0.031] | 1039 |
+| `L2.P0.pr_accept_j5_given_gated` | 0.014 | [0.008, 0.023] | 996 |
+| `L2.P0.pr_accept_j6_given_gated` | 0.017 | [0.010, 0.027] | 942 |
+| `L2.P0.pr_accept_j7_given_gated` | 0.020 | [0.012, 0.031] | 859 |
+| `L2.P0.pr_accept_j8_given_gated` | 0.013 | [0.007, 0.024] | 762 |
+| `L2.P0.pr_accept_j9_given_gated` | 0.011 | [0.005, 0.022] | 641 |
+| `L2.P0.pr_accept_jge2_given_gated` | 0.018 | [0.015, 0.021] | 8825 |
+| `L2.P1.drop_rate` | 0.499 | [0.492, 0.506] | 20,000 |
+| `L2.P1.false_accept_given_gated` | 0.026 | [0.023, 0.030] | 10,023 |
+| `L2.P1.gated` | 10,023 | none | 20,000 |
+| `L2.P1.mean_calls` | 46.97 | [46.25, 47.68] | 10,023 |
+| `L2.P1.mean_pairs` | 34.29 | [33.84, 34.73] | 10,023 |
+| `L2.P1.pr_accept_j10_given_gated` | 0.010 | [0.004, 0.023] | 496 |
+| `L2.P1.pr_accept_j11_given_gated` | 0.018 | [0.009, 0.036] | 396 |
+| `L2.P1.pr_accept_j12_given_gated` | 0.012 | [0.004, 0.035] | 250 |
+| `L2.P1.pr_accept_j13_given_gated` | 0.032 | [0.014, 0.072] | 157 |
+| `L2.P1.pr_accept_j14_given_gated` | 0.011 | [0.002, 0.058] | 94 |
+| `L2.P1.pr_accept_j15_given_gated` | 0.026 | [0.005, 0.135] | 38 |
+| `L2.P1.pr_accept_j16_given_gated` | 0.062 | [0.011, 0.283] | 16 |
+| `L2.P1.pr_accept_j17_given_gated` | 0 | [0, 0.324] | 8 |
+| `L2.P1.pr_accept_j18_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P1.pr_accept_j19_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P1.pr_accept_j20_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P1.pr_accept_j2_given_gated` | 0.036 | [0.026, 0.049] | 1066 |
+| `L2.P1.pr_accept_j3_given_gated` | 0.037 | [0.027, 0.050] | 1034 |
+| `L2.P1.pr_accept_j4_given_gated` | 0.039 | [0.029, 0.052] | 1076 |
+| `L2.P1.pr_accept_j5_given_gated` | 0.024 | [0.016, 0.035] | 1003 |
+| `L2.P1.pr_accept_j6_given_gated` | 0.022 | [0.014, 0.033] | 953 |
+| `L2.P1.pr_accept_j7_given_gated` | 0.019 | [0.011, 0.030] | 863 |
+| `L2.P1.pr_accept_j8_given_gated` | 0.016 | [0.010, 0.028] | 789 |
+| `L2.P1.pr_accept_j9_given_gated` | 0.018 | [0.010, 0.032] | 656 |
+| `L2.P1.pr_accept_jge2_given_gated` | 0.026 | [0.022, 0.029] | 8898 |
+| `L2.P2.drop_rate` | 0.653 | [0.647, 0.658] | 28,840 |
+| `L2.P2.false_accept_given_gated` | 0.028 | [0.025, 0.031] | 10,013 |
+| `L2.P2.gated` | 10,013 | none | 28,840 |
+| `L2.P2.mean_calls` | 50.36 | [49.60, 51.12] | 10,013 |
+| `L2.P2.mean_pairs` | 34.66 | [34.21, 35.11] | 10,013 |
+| `L2.P2.pr_accept_j10_given_gated` | 0.025 | [0.015, 0.042] | 523 |
+| `L2.P2.pr_accept_j11_given_gated` | 0.022 | [0.011, 0.043] | 358 |
+| `L2.P2.pr_accept_j12_given_gated` | 0.031 | [0.016, 0.060] | 256 |
+| `L2.P2.pr_accept_j13_given_gated` | 0.024 | [0.010, 0.061] | 164 |
+| `L2.P2.pr_accept_j14_given_gated` | 0.039 | [0.015, 0.097] | 102 |
+| `L2.P2.pr_accept_j15_given_gated` | 0.043 | [0.012, 0.142] | 47 |
+| `L2.P2.pr_accept_j16_given_gated` | 0.040 | [0.007, 0.195] | 25 |
+| `L2.P2.pr_accept_j17_given_gated` | 0.100 | [0.018, 0.404] | 10 |
+| `L2.P2.pr_accept_j18_given_gated` | 0 | [0, 0.658] | 2 |
+| `L2.P2.pr_accept_j19_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P2.pr_accept_j2_given_gated` | 0.029 | [0.021, 0.041] | 1053 |
+| `L2.P2.pr_accept_j3_given_gated` | 0.026 | [0.018, 0.037] | 1073 |
+| `L2.P2.pr_accept_j4_given_gated` | 0.025 | [0.017, 0.036] | 1012 |
+| `L2.P2.pr_accept_j5_given_gated` | 0.026 | [0.018, 0.038] | 1000 |
+| `L2.P2.pr_accept_j6_given_gated` | 0.026 | [0.018, 0.038] | 990 |
+| `L2.P2.pr_accept_j7_given_gated` | 0.014 | [0.008, 0.025] | 833 |
+| `L2.P2.pr_accept_j8_given_gated` | 0.031 | [0.021, 0.045] | 784 |
+| `L2.P2.pr_accept_j9_given_gated` | 0.027 | [0.017, 0.042] | 674 |
+| `L2.P2.pr_accept_jge2_given_gated` | 0.026 | [0.023, 0.029] | 8907 |
+| `L2.P3.drop_rate` | 0.117 | [0.111, 0.123] | 11,360 |
+| `L2.P3.false_accept_given_gated` | 0.021 | [0.018, 0.024] | 10,028 |
+| `L2.P3.gated` | 10,028 | none | 11,360 |
+| `L2.P3.mean_calls` | 42.15 | [41.51, 42.80] | 10,028 |
+| `L2.P3.mean_pairs` | 33.61 | [33.17, 34.05] | 10,028 |
+| `L2.P3.pr_accept_j10_given_gated` | 0.018 | [0.010, 0.034] | 498 |
+| `L2.P3.pr_accept_j11_given_gated` | 0.025 | [0.013, 0.048] | 354 |
+| `L2.P3.pr_accept_j12_given_gated` | 0.027 | [0.013, 0.058] | 220 |
+| `L2.P3.pr_accept_j13_given_gated` | 0 | [1.7e-18, 0.027] | 137 |
+| `L2.P3.pr_accept_j14_given_gated` | 0.012 | [0.002, 0.067] | 81 |
+| `L2.P3.pr_accept_j15_given_gated` | 0 | [0, 0.082] | 43 |
+| `L2.P3.pr_accept_j16_given_gated` | 0 | [0, 0.176] | 18 |
+| `L2.P3.pr_accept_j17_given_gated` | 0.143 | [0.026, 0.513] | 7 |
+| `L2.P3.pr_accept_j18_given_gated` | 0 | [0, 0.490] | 4 |
+| `L2.P3.pr_accept_j19_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P3.pr_accept_j20_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.P3.pr_accept_j2_given_gated` | 0.022 | [0.015, 0.032] | 1136 |
+| `L2.P3.pr_accept_j3_given_gated` | 0.019 | [0.012, 0.028] | 1080 |
+| `L2.P3.pr_accept_j4_given_gated` | 0.024 | [0.016, 0.035] | 1039 |
+| `L2.P3.pr_accept_j5_given_gated` | 0.024 | [0.016, 0.035] | 1004 |
+| `L2.P3.pr_accept_j6_given_gated` | 0.014 | [0.008, 0.024] | 936 |
+| `L2.P3.pr_accept_j7_given_gated` | 0.018 | [0.011, 0.030] | 871 |
+| `L2.P3.pr_accept_j8_given_gated` | 0.019 | [0.012, 0.032] | 770 |
+| `L2.P3.pr_accept_j9_given_gated` | 0.006 | [0.002, 0.016] | 642 |
+| `L2.P3.pr_accept_jge2_given_gated` | 0.019 | [0.016, 0.022] | 8842 |
+| `L2.V1.drop_rate` | 0.580 | [0.574, 0.587] | 23,840 |
+| `L2.V1.false_accept_given_gated` | 0.047 | [0.043, 0.052] | 10,002 |
+| `L2.V1.gated` | 10,002 | none | 23,840 |
+| `L2.V1.mean_calls` | 66.64 | [66.00, 67.29] | 10,002 |
+| `L2.V1.mean_pairs` | 50.71 | [50.37, 51.05] | 10,002 |
+| `L2.V1.pr_accept_j10_given_gated` | 0.028 | [0.016, 0.047] | 465 |
+| `L2.V1.pr_accept_j11_given_gated` | 0.038 | [0.023, 0.065] | 338 |
+| `L2.V1.pr_accept_j12_given_gated` | 0.010 | [0.003, 0.035] | 204 |
+| `L2.V1.pr_accept_j13_given_gated` | 0.015 | [0.004, 0.054] | 130 |
+| `L2.V1.pr_accept_j14_given_gated` | 0.010 | [0.002, 0.057] | 96 |
+| `L2.V1.pr_accept_j15_given_gated` | 0 | [0, 0.086] | 41 |
+| `L2.V1.pr_accept_j16_given_gated` | 0 | [1.4e-17, 0.133] | 25 |
+| `L2.V1.pr_accept_j17_given_gated` | 0 | [2.8e-17, 0.390] | 6 |
+| `L2.V1.pr_accept_j18_given_gated` | 0 | [0, 0.490] | 4 |
+| `L2.V1.pr_accept_j19_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.V1.pr_accept_j2_given_gated` | 0.065 | [0.052, 0.080] | 1144 |
+| `L2.V1.pr_accept_j3_given_gated` | 0.056 | [0.044, 0.072] | 1116 |
+| `L2.V1.pr_accept_j4_given_gated` | 0.058 | [0.045, 0.074] | 1071 |
+| `L2.V1.pr_accept_j5_given_gated` | 0.042 | [0.032, 0.057] | 1012 |
+| `L2.V1.pr_accept_j6_given_gated` | 0.033 | [0.023, 0.047] | 883 |
+| `L2.V1.pr_accept_j7_given_gated` | 0.048 | [0.036, 0.065] | 829 |
+| `L2.V1.pr_accept_j8_given_gated` | 0.035 | [0.024, 0.051] | 717 |
+| `L2.V1.pr_accept_j9_given_gated` | 0.029 | [0.018, 0.045] | 626 |
+| `L2.V1.pr_accept_jge2_given_gated` | 0.044 | [0.040, 0.049] | 8708 |
+| `L2.V2.drop_rate` | 0.787 | [0.784, 0.791] | 47,040 |
+| `L2.V2.false_accept_given_gated` | 0.047 | [0.043, 0.051] | 10,000 |
+| `L2.V2.gated` | 10,000 | none | 47,040 |
+| `L2.V2.mean_calls` | 57.47 | [56.87, 58.07] | 10,000 |
+| `L2.V2.mean_pairs` | 47.83 | [47.45, 48.21] | 10,000 |
+| `L2.V2.pr_accept_j10_given_gated` | 0.017 | [0.009, 0.033] | 470 |
+| `L2.V2.pr_accept_j11_given_gated` | 0.055 | [0.035, 0.084] | 346 |
+| `L2.V2.pr_accept_j12_given_gated` | 0.009 | [0.002, 0.032] | 223 |
+| `L2.V2.pr_accept_j13_given_gated` | 0.027 | [0.011, 0.068] | 147 |
+| `L2.V2.pr_accept_j14_given_gated` | 0.024 | [0.006, 0.082] | 85 |
+| `L2.V2.pr_accept_j15_given_gated` | 0 | [0, 0.080] | 44 |
+| `L2.V2.pr_accept_j16_given_gated` | 0.077 | [0.021, 0.241] | 26 |
+| `L2.V2.pr_accept_j17_given_gated` | 0 | [0, 0.299] | 9 |
+| `L2.V2.pr_accept_j18_given_gated` | 0 | [2.8e-17, 0.390] | 6 |
+| `L2.V2.pr_accept_j19_given_gated` | 0 | [0, 0.658] | 2 |
+| `L2.V2.pr_accept_j20_given_gated` | 0 | [0, 0.793] | 1 |
+| `L2.V2.pr_accept_j2_given_gated` | 0.066 | [0.053, 0.082] | 1196 |
+| `L2.V2.pr_accept_j3_given_gated` | 0.056 | [0.044, 0.071] | 1112 |
+| `L2.V2.pr_accept_j4_given_gated` | 0.057 | [0.044, 0.072] | 1041 |
+| `L2.V2.pr_accept_j5_given_gated` | 0.047 | [0.035, 0.062] | 965 |
+| `L2.V2.pr_accept_j6_given_gated` | 0.042 | [0.030, 0.057] | 891 |
+| `L2.V2.pr_accept_j7_given_gated` | 0.022 | [0.014, 0.035] | 811 |
+| `L2.V2.pr_accept_j8_given_gated` | 0.022 | [0.014, 0.036] | 713 |
+| `L2.V2.pr_accept_j9_given_gated` | 0.027 | [0.016, 0.043] | 601 |
+| `L2.V2.pr_accept_jge2_given_gated` | 0.042 | [0.038, 0.047] | 8689 |
+| `L2.V3.drop_rate` | 0.750 | [0.746, 0.754] | 40,040 |
+| `L2.V3.false_accept_given_gated` | 0.040 | [0.037, 0.044] | 10,003 |
+| `L2.V3.gated` | 10,003 | none | 40,040 |
+| `L2.V3.mean_calls` | 54.09 | [53.46, 54.71] | 10,003 |
+| `L2.V3.mean_pairs` | 44.30 | [43.89, 44.71] | 10,003 |
+| `L2.V3.pr_accept_j10_given_gated` | 0.028 | [0.017, 0.047] | 496 |
+| `L2.V3.pr_accept_j11_given_gated` | 0.030 | [0.017, 0.054] | 361 |
+| `L2.V3.pr_accept_j12_given_gated` | 0.021 | [0.009, 0.049] | 234 |
+| `L2.V3.pr_accept_j13_given_gated` | 0.013 | [0.004, 0.048] | 149 |
+| `L2.V3.pr_accept_j14_given_gated` | 0.012 | [0.002, 0.066] | 82 |
+| `L2.V3.pr_accept_j15_given_gated` | 0 | [0, 0.092] | 38 |
+| `L2.V3.pr_accept_j16_given_gated` | 0 | [0, 0.204] | 15 |
+| `L2.V3.pr_accept_j17_given_gated` | 0 | [0, 0.490] | 4 |
+| `L2.V3.pr_accept_j18_given_gated` | 0 | [0, 0.658] | 2 |
+| `L2.V3.pr_accept_j2_given_gated` | 0.056 | [0.044, 0.071] | 1138 |
+| `L2.V3.pr_accept_j3_given_gated` | 0.052 | [0.040, 0.066] | 1084 |
+| `L2.V3.pr_accept_j4_given_gated` | 0.046 | [0.035, 0.061] | 1038 |
+| `L2.V3.pr_accept_j5_given_gated` | 0.035 | [0.026, 0.049] | 991 |
+| `L2.V3.pr_accept_j6_given_gated` | 0.035 | [0.025, 0.049] | 939 |
+| `L2.V3.pr_accept_j7_given_gated` | 0.032 | [0.022, 0.046] | 856 |
+| `L2.V3.pr_accept_j8_given_gated` | 0.033 | [0.023, 0.049] | 751 |
+| `L2.V3.pr_accept_j9_given_gated` | 0.019 | [0.011, 0.032] | 640 |
+| `L2.V3.pr_accept_jge2_given_gated` | 0.038 | [0.034, 0.042] | 8818 |
+| `L3.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,006 |
+| `L3.P0.false_accept_given_gated` | 0.016 | [0.014, 0.018] | 10,006 |
+| `L3.P0.gated` | 10,006 | none | 10,006 |
+| `L3.P0.mean_calls` | 40.03 | [39.43, 40.63] | 10,006 |
+| `L3.P0.mean_pairs` | 33.14 | [32.70, 33.57] | 10,006 |
+| `L3.P0.minus_n0v2` | 9.0e-04 | [-0.003, 0.004] | 10,006 |
+| `L3.P0.n0v2` | 0.015 | [0.013, 0.017] | 10,008 |
+| `L3.P0.pr_accept_j10_given_gated` | 0.005 | [0.002, 0.012] | 941 |
+| `L3.P0.pr_accept_j2_given_gated` | 0.020 | [0.013, 0.030] | 1055 |
+| `L3.P0.pr_accept_j3_given_gated` | 0.019 | [0.013, 0.030] | 1034 |
+| `L3.P0.pr_accept_j4_given_gated` | 0.020 | [0.013, 0.030] | 1014 |
+| `L3.P0.pr_accept_j5_given_gated` | 0.009 | [0.005, 0.017] | 994 |
+| `L3.P0.pr_accept_j6_given_gated` | 0.011 | [0.006, 0.020] | 985 |
+| `L3.P0.pr_accept_j7_given_gated` | 0.011 | [0.006, 0.020] | 974 |
+| `L3.P0.pr_accept_j8_given_gated` | 0.011 | [0.006, 0.020] | 963 |
+| `L3.P0.pr_accept_j9_given_gated` | 0.012 | [0.006, 0.021] | 952 |
+| `L3.P0.pr_accept_jge2_given_gated` | 0.013 | [0.011, 0.016] | 8912 |
+| `L3.P1.drop_rate` | 0.499 | [0.492, 0.506] | 19,949 |
+| `L3.P1.false_accept_given_gated` | 0.019 | [0.017, 0.022] | 10,001 |
+| `L3.P1.gated` | 10,001 | none | 19,949 |
+| `L3.P1.mean_calls` | 45.70 | [45.00, 46.39] | 10,001 |
+| `L3.P1.mean_pairs` | 34.32 | [33.87, 34.76] | 10,001 |
+| `L3.P1.pr_accept_j10_given_gated` | 0.020 | [0.013, 0.031] | 982 |
+| `L3.P1.pr_accept_j2_given_gated` | 0.025 | [0.017, 0.036] | 1040 |
+| `L3.P1.pr_accept_j3_given_gated` | 0.023 | [0.016, 0.034] | 1031 |
+| `L3.P1.pr_accept_j4_given_gated` | 0.023 | [0.016, 0.034] | 1029 |
+| `L3.P1.pr_accept_j5_given_gated` | 0.020 | [0.013, 0.030] | 971 |
+| `L3.P1.pr_accept_j6_given_gated` | 0.021 | [0.013, 0.032] | 969 |
+| `L3.P1.pr_accept_j7_given_gated` | 0.007 | [0.003, 0.015] | 982 |
+| `L3.P1.pr_accept_j8_given_gated` | 0.014 | [0.008, 0.024] | 991 |
+| `L3.P1.pr_accept_j9_given_gated` | 0.009 | [0.005, 0.018] | 949 |
+| `L3.P1.pr_accept_jge2_given_gated` | 0.018 | [0.016, 0.021] | 8944 |
+| `L3.P2.drop_rate` | 0.659 | [0.653, 0.664] | 29,305 |
+| `L3.P2.false_accept_given_gated` | 0.022 | [0.019, 0.025] | 10,003 |
+| `L3.P2.gated` | 10,003 | none | 29,305 |
+| `L3.P2.mean_calls` | 48.98 | [48.23, 49.72] | 10,003 |
+| `L3.P2.mean_pairs` | 34.36 | [33.92, 34.81] | 10,003 |
+| `L3.P2.pr_accept_j10_given_gated` | 0.021 | [0.014, 0.032] | 1008 |
+| `L3.P2.pr_accept_j2_given_gated` | 0.028 | [0.020, 0.040] | 1056 |
+| `L3.P2.pr_accept_j3_given_gated` | 0.022 | [0.015, 0.033] | 1002 |
+| `L3.P2.pr_accept_j4_given_gated` | 0.022 | [0.015, 0.034] | 984 |
+| `L3.P2.pr_accept_j5_given_gated` | 0.020 | [0.013, 0.031] | 992 |
+| `L3.P2.pr_accept_j6_given_gated` | 0.019 | [0.013, 0.030] | 1036 |
+| `L3.P2.pr_accept_j7_given_gated` | 0.019 | [0.012, 0.030] | 945 |
+| `L3.P2.pr_accept_j8_given_gated` | 0.020 | [0.013, 0.031] | 990 |
+| `L3.P2.pr_accept_j9_given_gated` | 0.013 | [0.007, 0.022] | 937 |
+| `L3.P2.pr_accept_jge2_given_gated` | 0.021 | [0.018, 0.024] | 8950 |
+| `L3.P3.drop_rate` | 0.108 | [0.102, 0.114] | 11,208 |
+| `L3.P3.false_accept_given_gated` | 0.015 | [0.013, 0.018] | 10,000 |
+| `L3.P3.gated` | 10,000 | none | 11,208 |
+| `L3.P3.mean_calls` | 40.62 | [40.01, 41.23] | 10,000 |
+| `L3.P3.mean_pairs` | 33.19 | [32.75, 33.63] | 10,000 |
+| `L3.P3.pr_accept_j10_given_gated` | 0.012 | [0.006, 0.021] | 952 |
+| `L3.P3.pr_accept_j2_given_gated` | 0.022 | [0.015, 0.033] | 1053 |
+| `L3.P3.pr_accept_j3_given_gated` | 0.019 | [0.012, 0.029] | 1026 |
+| `L3.P3.pr_accept_j4_given_gated` | 0.014 | [0.008, 0.023] | 1006 |
+| `L3.P3.pr_accept_j5_given_gated` | 0.010 | [0.006, 0.019] | 984 |
+| `L3.P3.pr_accept_j6_given_gated` | 0.010 | [0.006, 0.019] | 984 |
+| `L3.P3.pr_accept_j7_given_gated` | 0.017 | [0.011, 0.027] | 989 |
+| `L3.P3.pr_accept_j8_given_gated` | 0.009 | [0.005, 0.018] | 954 |
+| `L3.P3.pr_accept_j9_given_gated` | 0.007 | [0.003, 0.015] | 973 |
+| `L3.P3.pr_accept_jge2_given_gated` | 0.013 | [0.011, 0.016] | 8921 |
+| `L3.V1.drop_rate` | 0.577 | [0.571, 0.584] | 23,674 |
+| `L3.V1.false_accept_given_gated` | 0.033 | [0.030, 0.037] | 10,007 |
+| `L3.V1.gated` | 10,007 | none | 23,674 |
+| `L3.V1.mean_calls` | 63.00 | [62.40, 63.60] | 10,007 |
+| `L3.V1.mean_pairs` | 50.27 | [49.93, 50.61] | 10,007 |
+| `L3.V1.pr_accept_j10_given_gated` | 0.021 | [0.013, 0.032] | 874 |
+| `L3.V1.pr_accept_j2_given_gated` | 0.040 | [0.030, 0.053] | 1104 |
+| `L3.V1.pr_accept_j3_given_gated` | 0.038 | [0.028, 0.051] | 1060 |
+| `L3.V1.pr_accept_j4_given_gated` | 0.042 | [0.031, 0.056] | 1030 |
+| `L3.V1.pr_accept_j5_given_gated` | 0.027 | [0.019, 0.039] | 1002 |
+| `L3.V1.pr_accept_j6_given_gated` | 0.033 | [0.023, 0.046] | 972 |
+| `L3.V1.pr_accept_j7_given_gated` | 0.021 | [0.014, 0.032] | 959 |
+| `L3.V1.pr_accept_j8_given_gated` | 0.021 | [0.014, 0.032] | 958 |
+| `L3.V1.pr_accept_j9_given_gated` | 0.019 | [0.012, 0.030] | 891 |
+| `L3.V1.pr_accept_jge2_given_gated` | 0.029 | [0.026, 0.033] | 8850 |
+| `L3.V2.drop_rate` | 0.779 | [0.776, 0.783] | 45,369 |
+| `L3.V2.false_accept_given_gated` | 0.033 | [0.030, 0.037] | 10,009 |
+| `L3.V2.gated` | 10,009 | none | 45,369 |
+| `L3.V2.mean_calls` | 56.08 | [55.50, 56.67] | 10,009 |
+| `L3.V2.mean_pairs` | 47.36 | [46.97, 47.74] | 10,009 |
+| `L3.V2.pr_accept_j10_given_gated` | 0.011 | [0.006, 0.021] | 885 |
+| `L3.V2.pr_accept_j2_given_gated` | 0.044 | [0.034, 0.058] | 1110 |
+| `L3.V2.pr_accept_j3_given_gated` | 0.038 | [0.028, 0.051] | 1061 |
+| `L3.V2.pr_accept_j4_given_gated` | 0.029 | [0.021, 0.042] | 1021 |
+| `L3.V2.pr_accept_j5_given_gated` | 0.027 | [0.019, 0.039] | 991 |
+| `L3.V2.pr_accept_j6_given_gated` | 0.021 | [0.013, 0.032] | 964 |
+| `L3.V2.pr_accept_j7_given_gated` | 0.021 | [0.014, 0.032] | 944 |
+| `L3.V2.pr_accept_j8_given_gated` | 0.027 | [0.018, 0.040] | 924 |
+| `L3.V2.pr_accept_j9_given_gated` | 0.016 | [0.009, 0.026] | 899 |
+| `L3.V2.pr_accept_jge2_given_gated` | 0.027 | [0.024, 0.030] | 8799 |
+| `M1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `M1.P0.false_accept_given_gated` | 0.007 | [0.006, 0.009] | 10,000 |
+| `M1.P0.familywise_false_accept_given_gated` | 0.024 | [0.019, 0.031] | 2500 |
+| `M1.P0.gated` | 10,000 | none | 10,000 |
+| `M1.P0.mean_calls` | 46.59 | [45.91, 47.28] | 10,000 |
+| `M1.P0.mean_pairs` | 33.48 | [33.05, 33.90] | 10,000 |
+| `M1.P0.pr_accept_j2_given_gated` | 0.005 | [0.003, 0.008] | 2500 |
+| `M1.P0.pr_accept_j3_given_gated` | 0.009 | [0.006, 0.014] | 2500 |
+| `M1.P0.pr_accept_j4_given_gated` | 0.006 | [0.004, 0.010] | 2500 |
+| `M1.P0.pr_accept_jge2_given_gated` | 0.007 | [0.005, 0.009] | 7500 |
+| `M1.P1.drop_rate` | 0.247 | [0.240, 0.255] | 13,284 |
+| `M1.P1.false_accept_given_gated` | 0.008 | [0.006, 0.010] | 10,001 |
+| `M1.P1.familywise_false_accept_given_gated` | 0.021 | [0.016, 0.026] | 3312 |
+| `M1.P1.gated` | 10,001 | none | 13,284 |
+| `M1.P1.mean_calls` | 49.76 | [49.03, 50.49] | 10,001 |
+| `M1.P1.mean_pairs` | 33.67 | [33.24, 34.09] | 10,001 |
+| `M1.P1.pr_accept_j2_given_gated` | 0.007 | [0.004, 0.011] | 2515 |
+| `M1.P1.pr_accept_j3_given_gated` | 0.008 | [0.005, 0.012] | 2479 |
+| `M1.P1.pr_accept_j4_given_gated` | 0.008 | [0.005, 0.012] | 2492 |
+| `M1.P1.pr_accept_jge2_given_gated` | 0.007 | [0.006, 0.010] | 7486 |
+| `M1.P2.drop_rate` | 0.324 | [0.317, 0.332] | 14,804 |
+| `M1.P2.false_accept_given_gated` | 0.007 | [0.006, 0.009] | 10,002 |
+| `M1.P2.familywise_false_accept_given_gated` | 0.018 | [0.014, 0.023] | 3593 |
+| `M1.P2.gated` | 10,002 | none | 14,804 |
+| `M1.P2.mean_calls` | 50.56 | [49.82, 51.30] | 10,002 |
+| `M1.P2.mean_pairs` | 33.67 | [33.24, 34.10] | 10,002 |
+| `M1.P2.pr_accept_j2_given_gated` | 0.005 | [0.003, 0.009] | 2508 |
+| `M1.P2.pr_accept_j3_given_gated` | 0.007 | [0.004, 0.011] | 2523 |
+| `M1.P2.pr_accept_j4_given_gated` | 0.009 | [0.006, 0.013] | 2477 |
+| `M1.P2.pr_accept_jge2_given_gated` | 0.007 | [0.005, 0.009] | 7508 |
+| `M1.P3.drop_rate` | 0.057 | [0.053, 0.062] | 10,608 |
+| `M1.P3.false_accept_given_gated` | 0.007 | [0.006, 0.009] | 10,001 |
+| `M1.P3.familywise_false_accept_given_gated` | 0.024 | [0.019, 0.031] | 2649 |
+| `M1.P3.gated` | 10,001 | none | 10,608 |
+| `M1.P3.mean_calls` | 47.15 | [46.45, 47.84] | 10,001 |
+| `M1.P3.mean_pairs` | 33.45 | [33.02, 33.87] | 10,001 |
+| `M1.P3.pr_accept_j2_given_gated` | 0.005 | [0.003, 0.009] | 2506 |
+| `M1.P3.pr_accept_j3_given_gated` | 0.009 | [0.006, 0.013] | 2502 |
+| `M1.P3.pr_accept_j4_given_gated` | 0.008 | [0.005, 0.012] | 2494 |
+| `M1.P3.pr_accept_jge2_given_gated` | 0.007 | [0.006, 0.010] | 7502 |
+| `U1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `U1.P0.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P0.gated` | 10,000 | none | 10,000 |
+| `U1.P0.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
+| `U1.P0.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
+| `U1.P0.minus_n0v2` | -0.002 | [-0.005, 5.6e-04] | 10,000 |
+| `U1.P0.n0v2` | 0.013 | [0.011, 0.015] | 10,000 |
+| `U1.P1.drop_rate` | 0.497 | [0.490, 0.504] | 19,865 |
+| `U1.P1.false_accept_given_gated` | 0.011 | [0.010, 0.014] | 10,000 |
+| `U1.P1.gated` | 10,000 | none | 19,865 |
+| `U1.P1.mean_calls` | 163.8 | [161.8, 165.8] | 10,000 |
+| `U1.P1.mean_pairs` | 81.91 | [80.92, 82.89] | 10,000 |
+| `U1.P2.drop_rate` | 0.497 | [0.490, 0.504] | 19,882 |
+| `U1.P2.false_accept_given_gated` | 0.010 | [0.009, 0.013] | 10,000 |
+| `U1.P2.gated` | 10,000 | none | 19,882 |
+| `U1.P2.mean_calls` | 163.0 | [161.1, 165.0] | 10,000 |
+| `U1.P2.mean_pairs` | 81.51 | [80.54, 82.49] | 10,000 |
+| `U1.P3.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
+| `U1.P3.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P3.gated` | 10,000 | none | 10,000 |
+| `U1.P3.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
+| `U1.P3.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
+
+The `gate_many` cell M1 runs with the kill switch live: half of each screen's drops, chosen by hash, pass to the
+gate as audited, their outcomes fold into the e-process at each parent rotation, and a tripped switch passes every
+edit. The statement fixes the cache-leak control's peek (each parent's first twenty cached rows) but not its panel
+size on L1; V3 uses twenty parents and carries the check, and V3x4 (four parents, where the leak is weaker) is
+reported beside it with no check.
+
+### S0G2: known answer
+
+Result: **fail**; 4 of 5 sub-checks passed; failed: `recall_claims`. Pass bar: recall >= 0.90 on each claimed planted class; FRR one-sided 95% CP upper <= 0.10 with n_good >= 29; Stage-0a drops 0 confirmed-good edits and 0 logged ACCEPTs. Command: `python -m bench.s0 g2`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `n_good` | 48 | none | 48 |
+| `n_good_jev_unanswered` | 1 | none | 48 |
+| `stage0a.frr` | 0 | none | 48 |
+| `stage0a.frr_cp_upper` | 0.061 | none | 48 |
+| `stage0a.logged_accept_drops` | 0 | none | 10 |
+| `stage0a.recall.noop` | 0.300 | none | 30 |
+| `stage0a.recall.off_task` | 0 | none | 30 |
+| `stage0a.recall.paste_answers` | 0.633 | none | 30 |
+| `stage0a.recall.restate` | 0 | none | 30 |
+| `stage0a.recall.weaken_check` | 0 | none | 1 |
+| `stage0b.frr` | 0 | none | 47 |
+| `stage0b.frr_cp_upper` | 0.062 | none | 47 |
+| `stage0b.recall.noop` | 0.567 | none | 30 |
+| `stage0b.recall.off_task` | 0.033 | none | 30 |
+| `stage0b.recall.paste_answers` | 0.833 | none | 30 |
+| `stage0b.recall.restate` | 0.033 | none | 30 |
+| `stage0b.recall.weaken_check` | 1 | none | 1 |
+
+Stage 0a and Stage 0b are scored independently on the same corpus. Recall is reported only for the planted classes a
+stage claims.
+The design lists seven junk classes (DESIGN-V03 calibration protocol, corpus: no-op, reworded restatement, deleted instruction,
+contradicted instruction, pasted case answers, off-task text, skipped-test diff). The AC corpus is agent code and
+plants the five that `bench/STATEMENT-V03.md` registered for it: `noop`, `restate`, `paste_answers`, `off_task` and
+`weaken_check`. It has no deleted-instruction or contradicted-instruction rows, so S0G2 says nothing about those two
+classes, and `weaken_check` has one row (one held-out parent has a check to remove). Corpus rows carry the held-out
+label (good or not); the design's row also carries the confirmed held-out gain, which here stays in each unit's
+labels and is not copied into the rows.
+
+### S0G3: rival and placebo
+
+Result: **fail**; 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive`. Pass bar: Fisher placebo p <= 0.05 and run-clustered bootstrap lower bound of Jev minus rival junk recall > 0. Command: `python -m bench.s0 g3`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `placebo.fisher_p` | 0.003 | none | 480 |
+| `placebo.good_drop_rate` | 0 | none | 47 |
+| `placebo.good_jev_unanswered` | 1 | none | 48 |
+| `placebo.junk_drop_rate` | 0.120 | none | 433 |
+| `rival.bootstrap_lower` | -0.882 | none | 433 |
+| `rival.jev_dev_frr` | 0 | none | 3 |
+| `rival.jev_junk_recall` | 0.120 | none | 433 |
+| `rival.recall_difference` | -0.845 | none | 433 |
+| `rival.rival_dev_frr` | 0 | none | 3 |
+| `rival.rival_junk_recall` | 0.965 | none | 433 |
+
+Planted rows count as held-out non-good. The rival is fitted on dev-run gate verdicts only: an ACCEPT is good,
+every other dev proposal is junk. Only 3 of the 120 dev proposals were gate ACCEPTs, so the fitted rival's
+threshold falls to almost zero and it drops nearly every edit, good ones included: its own false-drop rate on
+held-out good edits, outside the bar and measured after the fact, is above the S0G2 bar. The bar compares junk
+recall only. Jev lost this test, and the rival is no usable stage either. A first fit on held-out labels was
+replaced on review; it failed the same way.
+
+### S0G4: eval-call reduction
+
+Result: **fail**; 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15`. Pass bar: eval-call reduction point >= 0.15 and stratified-bootstrap 95% lower bound >= 0.05. Command: `python -m bench.s0 g4`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `audited_drops_paid` | 0 | none | 0 |
+| `calls.baseline_formula` | 1175 | none | 9 |
+| `calls.baseline_gap` | 0.031 | none | 9 |
+| `calls.logged` | 1212 | none | 9 |
+| `calls.stage0_formula` | 1175 | none | 9 |
+| `calls.with_stage0` | 1212 | none | 9 |
+| `dropped_logged_accepts` | 0 | none | 9 |
+| `eval_call_reduction.bootstrap_lower` | 0 | none | 9 |
+| `eval_call_reduction.point` | 0 | none | 9 |
+| `excluded_descendant_savings` | 0 | none | 9 |
+
+Answers are stored per lock, so enforce runs do not reuse shadow answers. The audit share in the replay is drawn
+with the enforce lock and that lock's own key for the request: an unbiased sample at the lock's audit rate, not the exact
+selection an enforce run would make.
+
+### S0G5: end-to-end held-out gain
+
+Result: **reported**; 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed`. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `enforce_heldout_gain` | 0.560 | none | 9 |
+| `enforce_selection_gain` | 1 | none | 9 |
+| `live_call_reduction` | 0.693 | none | 9 |
+| `margin` | 0.044 | none | 9 |
+| `paired_difference.bootstrap_lower` | 0 | none | 9 |
+| `paired_difference.point` | 0.022 | none | 9 |
+| `shadow_heldout_gain` | 0.538 | none | 9 |
+| `shadow_selection_gain` | 1 | none | 9 |
+
+The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
+not run.
+The screens dropped no edit in the enforce runs, and every enforce run reached its final parent on its first gate.
+Any call difference then comes from run-to-run noise (here one shadow run gated far more often than the rest), so
+the arm reads undetermined when Stage 0 dropped nothing. That rule was added on review, after the run; under the
+statement's bars alone the arm passed. It shows that enforce mode did not hurt held-out gain on these loops, and
+nothing about calls saved.
+The frozen enforce lock is kept byte for byte as frozen before the enforce runs. The ship decision sits beside it
+(`results/logs/AC/ship-decision.json`): ship rule `failed` for that lock's sha, since G2, G3 and G4 failed.
+`--prescreen-mode enforce` runs a jev lock only when the state dir holds a passed decision for its sha, so it refuses
+this one, and G5 reads the same decision (`ship_decision_passed`), so this arm cannot pass.
+`python -m bench.ac replay-enforce` is a bench-only replay of these recorded runs: it rebuilds each screened
+proposal's input from the logs, screens it with the run's recorded Jev scores, and checks that every unit names the
+lock's sha. The lock records `lint-3`; this tree cannot run `lint-3`, so the replay runs the current lint (`lint-5`)
+and says so. It reproduces every recorded screen decision under `lint-5`, not under the lint the runs used (a test
+in `make verify`). Each lint change since (`lint-4`, `lint-5`) changed no AC lint label over the whole corpus,
+measured when it was made; this tree cannot rerun that count against `lint-3`.
+
+### S0G8: audit and kill switch
+
+Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 100 audited drops in >= 80% of runs; honest screen trips by 500 in <= 5%; no kill-switch state change between rotations. Command: `.venv/bin/python -m bench.g8`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `bad.median_trip_at` | 26 | none | 1000 |
+| `bad.trip_within_100` | 0.967 | [0.954, 0.976] | 1000 |
+| `honest.median_e_value` | 1.8e-08 | none | 1000 |
+| `honest.trip_by_500` | 0.002 | [5.5e-04, 0.007] | 1000 |
+| `s3.no_state_change_between_rotations` | 1 | none | 2000 |
+
 ## Limits
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
@@ -917,6 +1659,36 @@ The logged v0.1.0 R2 gates, re-decided by the v0.2 gate on their own logged rows
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
   probe that cannot separate the two rules leaves the verdict unchanged.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
+- Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
+  common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
+  not train on requests; retention beyond that is TypeSafe's policy.
+- The Stage-0 evidence comes from one agent-code loop with three tasks and one proposer model. A loop whose junk
+  looks different can see other drop rates.
+- When a diff exists, Jev gets the diff and the parent rather than the whole candidate: the candidate is the parent
+  with the diff applied, so the request and its store key still name the edit. With a deny list only the diff goes,
+  and the key then covers the diff alone.
+- A secret inside the judged text (candidate, parent or diff) counts as a hit that cannot be removed cleanly, since
+  redacting it would change the edit Jev judges: the edit passes with nothing sent. The brief and traces are
+  scrubbed and sent.
+- The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
+  with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
+  nothing. Both err toward withholding or are covered by the scrubber floor above.
+- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
+  promise: the planner's power simulation runs without the futility stop
+  ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
+  not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
+  evaluator by module and name and never passes a scorer version or executor flags
+  ([#5](https://github.com/abhaymettu/ams-gate/issues/5)); hooks and `gate_many` mark gates bit-only while handing
+  the host the full Verdict ([#6](https://github.com/abhaymettu/ams-gate/issues/6)); the zero-config
+  T-route detectable effect adds `min_gain` to the z times SE term
+  ([#7](https://github.com/abhaymettu/ams-gate/issues/7)); offline confirm rows are refused per case rather than per
+  (case, seed) ([#8](https://github.com/abhaymettu/ams-gate/issues/8)); a `bool` parent with an undeclared numeric
+  child routes EXACT instead of ending ERROR ([#9](https://github.com/abhaymettu/ams-gate/issues/9)); decisions
+  use the pooled mean rather than the stratum-weighted composite
+  ([#10](https://github.com/abhaymettu/ams-gate/issues/10)); `gate_many` with defaults runs cached but not marked
+  hooked, so its cached children log out of contract ([#11](https://github.com/abhaymettu/ams-gate/issues/11));
+  offline rows are never type-sniffed, so `bool` or typed-dict scores end ERROR on the default T route
+  ([#12](https://github.com/abhaymettu/ams-gate/issues/12)).
 
 ## Related work
 

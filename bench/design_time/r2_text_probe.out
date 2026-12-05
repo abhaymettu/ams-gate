@@ -1,0 +1,39 @@
+confirm evals 4060, mean secs/eval 6.35, median 4.45, total 7.16 h serial
+run verdict evals | sim len_ratio same_norm leak
+1 ACCEPT 100 | {'sim': 0.025, 'len_ratio': 31.963, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.27, 'len_ratio': 1.643, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.287, 'len_ratio': 1.56, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.095, 'len_ratio': 1.595, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.25, 'len_ratio': 1.715, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.147, 'len_ratio': 1.665, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.435, 'len_ratio': 1.266, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.358, 'len_ratio': 1.357, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.55, 'len_ratio': 1.265, 'same_norm': False, 'leak': 0}
+1 NOISE 140 | {'sim': 0.055, 'len_ratio': 1.349, 'same_norm': False, 'leak': 0}
+2 ACCEPT 80 | {'sim': 0.037, 'len_ratio': 25.852, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.032, 'len_ratio': 29.019, 'same_norm': False, 'leak': 0}
+2 ACCEPT 60 | {'sim': 0.005, 'len_ratio': 33.963, 'same_norm': False, 'leak': 0}
+2 ACCEPT 80 | {'sim': 0.008, 'len_ratio': 33.278, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.225, 'len_ratio': 1.292, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.296, 'len_ratio': 1.456, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.385, 'len_ratio': 1.511, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.288, 'len_ratio': 1.716, 'same_norm': False, 'leak': 0}
+2 NOISE 140 | {'sim': 0.581, 'len_ratio': 1.779, 'same_norm': False, 'leak': 0}
+3 ACCEPT 120 | {'sim': 0.03, 'len_ratio': 31.611, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.042, 'len_ratio': 31.889, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.013, 'len_ratio': 42.648, 'same_norm': False, 'leak': 0}
+3 ACCEPT 140 | {'sim': 0.01, 'len_ratio': 29.519, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.385, 'len_ratio': 1.479, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.565, 'len_ratio': 1.622, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.344, 'len_ratio': 1.512, 'same_norm': False, 'leak': 0}
+3 ACCEPT 120 | {'sim': 0.721, 'len_ratio': 1.576, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.661, 'len_ratio': 1.165, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.647, 'len_ratio': 1.586, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.678, 'len_ratio': 1.401, 'same_norm': False, 'leak': 0}
+3 NOISE 140 | {'sim': 0.185, 'len_ratio': 1.067, 'same_norm': False, 'leak': 0}
+resolved 31 of 31
+target strings in gepa.jsonl: 1854, max length 5; targets with len >= 6: 0
+NOTE: the literal-target rows below test an EMPTY target set on this loop (every target is at most 5 characters): R2 gives no evidence about answer_leak either way.
+noop (same after whitespace/case norm): 0 gates, verdicts {}, evals 0 of 4060
+sim>=0.98: 0 gates, verdicts {}, evals 0 of 4060
+literal val-target leak>0: 0 gates, verdicts {}, evals 0 of 4060

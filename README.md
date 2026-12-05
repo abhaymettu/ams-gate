@@ -54,7 +54,7 @@ if v.verdict == "ACCEPT":
     best_score += v.stored_gain  # incumbent score plus the fresh gain, corrected for stopping early
 ```
 
-Python 3.10+, numpy only, MIT.
+Python 3.10+, numpy only unless you opt into Stage 0, MIT.
 
 ## Hand this repo to your agent
 
@@ -113,6 +113,51 @@ ones, futility stops for null edits, and a parent-score cache. Each arm below wa
 | H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
 
 Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
+
+## v0.3: Stage-0 prescreen
+
+v0.3 adds an optional screen in front of the gate, meant to drop junk edits before they cost eval calls. It reads the
+edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
+kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
+
+- **Stage 0a, `--prescreen lint`.** Local rules for no-op edits (for Python: the same syntax tree once comments,
+  layout and a consistent renaming of locals are set aside) and pasted expected answers. Nothing leaves the machine.
+- **Stage 0b, `--prescreen jev`.** Asks TypeSafe's Jev (`jev-1.14.0`) whether the edit is junk, only with
+  `--allow-egress typesafe` on that run and `TYPESAFE_API_KEY` set. Every failure passes the edit to the gate.
+- **Shadow, then enforce.** `--prescreen-mode shadow` (the default) only logs what the screen would drop.
+  `enforce` drops under a frozen lock, sends a share of drops through the gate anyway, and turns the screen off when
+  those audited drops keep winning.
+
+```sh
+ams-gate run --eval-cmd '...' --cases confirm.txt --parent v1 --child v2 \
+  --prescreen lint --prescreen-mode enforce --candidate-text v2.py --parent-text v1.py
+```
+
+With `jev`, the edit or its diff, its parent, the task brief and the selection traces leave your machine. TypeSafe states it
+does not train on requests; anything beyond that is TypeSafe's policy. The secret scrubber is a floor, not a
+guarantee. Globs in `.ams-gate/prescreen.deny` withhold whole files; with a deny list, `jev` sends only a diff and
+never whole-file text, and an edit it cannot check against the list passes unscreened.
+
+| arm | tests | result | sub-checks |
+|---|---|---|---|
+| AC | agent-code loop, the Stage-0 corpus | reported | none recorded |
+| S0G1 | null calibration with screens | pass | 64 of 64 sub-checks passed |
+| S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
+| S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
+| S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
+| S0G5 | end-to-end held-out gain | reported | 3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed` |
+| S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
+
+Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
+these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
+good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
+what they would drop, not in enforce. S0G5 is undetermined: the screens dropped no edit in its enforce runs, so its
+call difference is run-to-run noise. That rule was added on review, after the run. The corpus plants five of the
+design's seven junk classes (`noop`, `restate`, `paste_answers`, `off_task`, `weaken_check`, the last with one row);
+it has no deleted-instruction or contradicted-instruction edits, so S0G2 does not cover those two.
+
+Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits
 

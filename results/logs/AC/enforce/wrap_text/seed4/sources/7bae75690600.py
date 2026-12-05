@@ -1,0 +1,63 @@
+def solve(x):
+    """Wrap text to a fixed display width.
+
+    x is (text, width). Whitespace is collapsed, then words are packed greedily
+    into lines of at most `width` characters, separated by single spaces within
+    a line and newlines between lines. A word longer than `width` is first split
+    after each existing hyphen (the hyphen stays at the end of its piece). Any
+    piece still longer than `width` is hard-split every `width` characters.
+    Fragments of the same split word are joined without a space, even when they
+    land on the same line.
+    """
+    import re
+
+    if not isinstance(x, tuple) or len(x) != 2:
+        raise TypeError("x must be a (text, width) tuple")
+    text, width = x
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    if isinstance(width, bool) or not isinstance(width, int):
+        raise TypeError("width must be an int")
+    if width <= 0:
+        raise ValueError("width must be positive")
+
+    # Build (fragment, continues_previous) pairs. A fragment with
+    # continues_previous=True came from the same word as the fragment before it
+    # and must be joined to it with no separator.
+    tokens = []
+    for word in text.split():
+        if len(word) <= width:
+            tokens.append((word, False))
+            continue
+        first = True
+        for piece in re.findall(r"[^-]*-|[^-]+", word):
+            if len(piece) <= width:
+                subpieces = [piece]
+            else:
+                subpieces = [piece[i:i + width] for i in range(0, len(piece), width)]
+            for sub in subpieces:
+                tokens.append((sub, not first))
+                first = False
+
+    # Greedy line packing.
+    lines = []
+    current = ""
+    for tok, continues in tokens:
+        if not current:
+            current = tok
+        elif continues:
+            if len(current) + len(tok) <= width:
+                current += tok
+            else:
+                lines.append(current)
+                current = tok
+        else:
+            if len(current) + 1 + len(tok) <= width:
+                current += " " + tok
+            else:
+                lines.append(current)
+                current = tok
+    if current:
+        lines.append(current)
+
+    return "\n".join(lines)

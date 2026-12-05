@@ -134,6 +134,10 @@ def gate(
     min_effect: float | None = None,
     alpha_f: float = 0.20,
     cache: bool = False,
+    prescreen: Any = None,
+    prescreen_input: Any = None,
+    prescreen_mode: str = "shadow",
+    allow_egress: str | None = None,
     **auto_kwargs: Any,
 ) -> Verdict:
     """Decide for child over parent on fresh pairs. mode="auto" (default, DESIGN-V02) routes by the declared outcome
@@ -145,7 +149,12 @@ def gate(
         return gate_auto(evaluate, parent=parent, child=child, cases=cases, seeds=seeds, records=records,
                          selection=selection, alpha=alpha, min_gain=min_gain, max_pairs=max_pairs, prior=prior,
                          plan=plan, bounds=bounds, outcome=outcome, min_effect=min_effect, alpha_f=alpha_f,
-                         cache=cache, **auto_kwargs)
+                         cache=cache, prescreen=prescreen, prescreen_input=prescreen_input,
+                         prescreen_mode=prescreen_mode, allow_egress=allow_egress, **auto_kwargs)
+    ps_state_dir = ".ams-gate"
+    if prescreen is not None and prescreen != "none" and "state_dir" in auto_kwargs:
+        # Stage-0 lock and kill-switch state follow the caller's state_dir; with Stage 0 off v0.1 still refuses it
+        ps_state_dir = str(auto_kwargs.pop("state_dir"))
     if outcome is not None or min_effect is not None or cache:
         auto_kwargs = {**auto_kwargs, "outcome": outcome, "min_effect": min_effect, "cache": cache}
     if auto_kwargs:
@@ -173,6 +182,25 @@ def gate(
     if records is not None:
         sel += [r for r in records if r.split == "selection"]
     sel_keys, sel_seeds, selection_gain = _selection_summary(sel, parent, child)
+
+    ps_result = None
+    screen = None
+    if prescreen is not None and prescreen != "none":
+        from ams_gate.prescreen.plumbing import (
+            input_or_default,
+            resolve_screen,
+            run_prescreen,
+            screened_verdict,
+            should_drop,
+        )
+
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=ps_state_dir, allow_egress=allow_egress)
+        if screen is not None:
+            inp = input_or_default(prescreen_input, parent=parent, child=child, selection=sel)
+            ps_result = run_prescreen(screen, inp, mode=prescreen_mode)
+            if should_drop(ps_result, prescreen_mode):
+                return screened_verdict(ps_result, mode=cast(Mode, mode), alpha=alpha, min_gain=min_gain,
+                                        selection_seeds=sel_seeds, selection_gain=selection_gain)
 
     pairs: list[tuple[str, int, float]] = []
     evals = 0
@@ -275,7 +303,7 @@ def gate(
         mu0, tau2, source_name = 0.0, max(0.0, mean * mean - se * se), "self"
     rel, shrunk = kelley_shrink(mean, se, mu0, tau2)
 
-    return Verdict(
+    v = Verdict(
         verdict=verdict,  # type: ignore[arg-type]
         n=len(pairs),
         paired_gain=mean,
@@ -294,6 +322,13 @@ def gate(
         selection_seeds=sel_seeds,
         selection_gain=selection_gain,
     )
+    if ps_result is not None:
+        from ams_gate.prescreen.plumbing import fold_audited, switch_dir, with_prescreen
+
+        # v0.1 modes keep no parent stream, so each gate is its own epoch and the outcome folds at once (I14)
+        fold_audited(ps_result, v.verdict, switch_dir(screen, ps_state_dir))
+        return with_prescreen(v, ps_result)
+    return v
 
 
 def _eval_cmd(template: str) -> Evaluate:
@@ -355,10 +390,45 @@ def cli_run(argv: list[str]) -> int:
     ap.add_argument("--batch", type=int, default=10)
     ap.add_argument("--min-pairs", type=int, default=20)
     ap.add_argument("--bounds", help="LO,HI score bounds (required for --mode betting)")
+    ap.add_argument("--prescreen", default="none", choices=("none", "lint", "jev"), help="Stage-0 screen")
+    ap.add_argument("--prescreen-mode", default="shadow", choices=("shadow", "enforce"), help="screen enforcement")
+    ap.add_argument("--allow-egress", choices=("typesafe",), help="per-invocation Stage-0b egress acknowledgement")
+    ap.add_argument("--no-traces", action="store_true", help="omit selection traces from a Stage-0b request")
+    ap.add_argument("--candidate-text", help="file with the child candidate text")
+    ap.add_argument("--parent-text", help="file with the parent candidate text")
+    ap.add_argument("--diff", help="file with the child-parent diff")
+    ap.add_argument("--task-brief", help="file with the host task brief")
+    ap.add_argument("--case-targets", help="file with expected answers, one per line")
+    ap.add_argument("--kind", choices=("prompt", "code"), help="candidate artifact kind")
     try:
         args = ap.parse_args(argv)
     except SystemExit as e:
         return 0 if e.code == 0 else 2
+    ps_kw: dict[str, Any] = {}
+    if args.prescreen != "none":
+        if not args.candidate_text or not args.parent_text:
+            print("error: --prescreen lint or jev requires --candidate-text and --parent-text", file=sys.stderr)
+            return 2
+        try:
+            from ams_gate.prescreen import make_screen
+            from ams_gate.prescreen.types import PreScreenInput
+
+            def read_text(path: str | None) -> str | None:
+                return None if path is None else open(path, encoding="utf-8").read()
+
+            targets = None
+            if args.case_targets:
+                targets = tuple(x for x in (read_text(args.case_targets) or "").splitlines() if x)
+            inp = PreScreenInput(candidate_text=read_text(args.candidate_text) or "",
+                                 parent_text=read_text(args.parent_text) or "", diff=read_text(args.diff),
+                                 task_brief=read_text(args.task_brief), kind=args.kind, case_targets=targets)
+            screen = make_screen(args.prescreen, mode=args.prescreen_mode, state_dir=args.state_dir,
+                                 allow_egress=args.allow_egress, no_traces=args.no_traces)
+            ps_kw = {"prescreen": screen, "prescreen_input": inp, "prescreen_mode": args.prescreen_mode}
+        except (OSError, ValueError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+    args.prescreen_kwargs = ps_kw
     if args.mode == "auto":
         from ams_gate.auto.output import cli_run_auto
 
@@ -378,6 +448,7 @@ def cli_run(argv: list[str]) -> int:
             "min_pairs": args.min_pairs,
             "bounds": _parse_bounds(args.bounds) if args.bounds is not None else None,
             "selection": read_jsonl(args.selection) if args.selection else (),
+            **ps_kw,
         }
         if args.records:
             if args.cases:

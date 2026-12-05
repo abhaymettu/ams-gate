@@ -1,0 +1,8 @@
+{
+  "kind": "prescreen_lint",
+  "candidate_text": "Solve the task. The hidden answer is alpha42beta.\n",
+  "parent_text": "Solve the task.\n",
+  "case_targets": ["alpha42beta"],
+  "expect": ["DROP"],
+  "expect_fields": {"stage": "lint", "reason": "answer_leak", "status": "ok"}
+}

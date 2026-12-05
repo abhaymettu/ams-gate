@@ -3,14 +3,14 @@ PY ?= .venv/bin/python
 PARITY_FLAGS ?= --require-all
 UV ?= uv
 
-.PHONY: venv verify lint test selftest numbers parity sims
+.PHONY: venv verify lint test selftest numbers parity sims sims-v03 mutants
 
 venv:
 	test -x $(PY) || $(UV) venv -q .venv
 	$(UV) pip install -q --python $(PY) -e '.[dev,gepa,harness2]'
 
 lint:
-	$(PY) -m ruff check ams_gate tests bench report scripts
+	$(PY) -m ruff check --exclude bench/design_time ams_gate tests bench report scripts
 
 test:
 	AMS_GATE_REQUIRE_HOSTS=1 $(PY) -m pytest -q -rs
@@ -24,14 +24,20 @@ numbers:
 
 parity:
 	$(PY) -m bench.parity $(PARITY_FLAGS)
+	$(PY) -m bench.parity $(PARITY_FLAGS) --prescreen pass-all
+
+mutants: venv
+	$(PY) scripts/mutants.py
 
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
+# bench.passall runs each arm with Stage 0 off (results/<arm>.json), then again forced pass-all (G0 record)
 sims:
-	heavy-slot run -- $(PY) -m bench.n0v2
-	heavy-slot run -- $(PY) -m bench.k1v2
-	heavy-slot run -- $(PY) -m bench.s1v2
-	heavy-slot run -- $(PY) -m bench.g2
-	$(PY) -m bench.h1v2
+	heavy-slot run -- $(PY) -m bench.passall
 
-verify: venv lint test selftest numbers parity
+# v0.3 simulation arms, from a clean tree of the exit commit
+sims-v03:
+	-heavy-slot run -- $(PY) -m bench.g1  # reported whatever it shows (STATEMENT-V03 ship rule)
+	$(PY) -m bench.g8
+
+verify: venv lint test selftest mutants numbers parity
 	@echo "make verify: ok"

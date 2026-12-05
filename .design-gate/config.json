@@ -3,7 +3,8 @@
   "DESIGN.md",
   "DESIGN-V02.md",
   "KERNEL/CONTRACTS.md",
-  "KERNEL/INVARIANTS.md"
+  "KERNEL/INVARIANTS.md",
+  "DESIGN-V03.md"
  ],
  "run": "make verify",
  "confidential": false,

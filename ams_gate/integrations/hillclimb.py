@@ -77,6 +77,15 @@ def confirm_win(evaluate: Callable[[Any, str, int], float], cases: Sequence[str]
         sel += _loop_selection(selected_on, selection_score)
     if "seeds" not in gate_kwargs:
         gate_kwargs["seeds"] = _reserve_seeds(len(cases), sel, gate_kwargs)
+    ps_parent = None if parent is _UNSET else parent
+    ps_child = None if child is _UNSET else child
+    if callable(gate_kwargs.get("prescreen_input")):
+        from ams_gate.prescreen.types import PreScreenInput
+
+        inp = gate_kwargs["prescreen_input"](ps_parent, ps_child)
+        if not isinstance(inp, PreScreenInput):
+            raise TypeError("prescreen_input(parent, child) must return a PreScreenInput")
+        gate_kwargs["prescreen_input"] = inp
     if parent is _UNSET and child is _UNSET:
         # labels only: the incumbent has an identity only when the loop names it (parent_id=); without one a cache
         # would mix different incumbents' scores under one stream, so it stays off (DESIGN-V02 6)

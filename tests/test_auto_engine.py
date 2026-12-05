@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import itertools
 import json
 import math
 import subprocess
@@ -174,6 +175,7 @@ def test_c104_plan_writes_outcome_once(tmp_path: Path) -> None:
 
 # Claims: C105
 def test_c105_k1_exact_rows_distinct_cases_permuted_selection_excluded() -> None:
+    """C105, C244: EXACT rows are distinct cases, and the plan caps n at the eligible pool."""
     sel = [EvalRecord(c, CASES[5], 99, "selection", 1.0) for c in ("parent", "child")]
     seen: list[str] = []
 
@@ -774,3 +776,23 @@ def test_c122_cache_requested_on_t_route_wastes_no_calls(tmp_path: Path) -> None
     v = gate(normal_eval(0.0), cases=CASES[:120], cache=True, parent_id="P", cache_root=str(tmp_path),
              outcome="unbounded", stream_seed=3)
     assert v.route == "T" and v.cached_parent_calls == 0 and v.calls == 2 * v.n
+
+
+def test_c243_auto_scheduler_is_case_major_over_seeds() -> None:
+    """C243: in mode="auto" every seed of one case is scored before the next case begins."""
+    calls: list[tuple[str, int]] = []
+
+    def ev(c: str, k: str, s: int) -> float:
+        if c == "child":
+            calls.append((k, s))
+        return (int(k[1:]) * 3 + s + (c == "child")) % 7 / 7.0
+
+    plan = planner.AutoPlan("T", 60, 3, 0.2, "user", "user")
+    v = gate(ev, cases=CASES[:40], seeds=[1, 2, 3], outcome="unbounded", plan=plan)
+    assert v.route == "T"
+    assert calls, "the gate scored no rows"
+    order = [k for k, _s in calls]
+    blocks = [order[0]] + [b for a, b in itertools.pairwise(order) if a != b]
+    assert len(blocks) == len(set(blocks)), "a case was revisited after another case started"
+    for case in set(order):
+        assert sorted(s for k, s in calls if k == case) == [1, 2, 3]
