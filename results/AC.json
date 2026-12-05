@@ -1,0 +1,205 @@
+{
+ "arm": "AC",
+ "code_tree": {
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+ },
+ "command": "python -m bench.ac summary",
+ "config": {
+  "log_root": "results/logs/AC",
+  "units": [
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.4933333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 1,
+    "task": "format_duration"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.4933333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 2,
+    "task": "format_duration"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.4933333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 3,
+    "task": "format_duration"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.4933333333333333,
+    "parse_fail": 1,
+    "proposals": 40,
+    "run_seed": 4,
+    "task": "format_duration"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 364,
+    "gated": 40,
+    "good": 40,
+    "heldout_gain": 0.33333333333333337,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 1,
+    "task": "title_case"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 44,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.5333333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 2,
+    "task": "title_case"
+   },
+   {
+    "accepts": 2,
+    "gate_calls": 884,
+    "gated": 40,
+    "good": 40,
+    "heldout_gain": 0.33333333333333337,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 3,
+    "task": "title_case"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 44,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.5333333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 4,
+    "task": "title_case"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 320,
+    "gated": 40,
+    "good": 40,
+    "heldout_gain": 0.45333333333333337,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 1,
+    "task": "wrap_text"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.6533333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 2,
+    "task": "wrap_text"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.6533333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 3,
+    "task": "wrap_text"
+   },
+   {
+    "accepts": 1,
+    "gate_calls": 40,
+    "gated": 1,
+    "good": 1,
+    "heldout_gain": 0.6533333333333333,
+    "parse_fail": 0,
+    "proposals": 40,
+    "run_seed": 4,
+    "task": "wrap_text"
+   }
+  ]
+ },
+ "dirty": false,
+ "git_commit": "6d06a2855e797c6f7589a8478de48c6b1da56be6",
+ "logs": "results/logs/AC",
+ "metrics": {
+  "AC.accepts": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 13.0
+  },
+  "AC.gate_calls": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 1936.0
+  },
+  "AC.gated": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 129.0
+  },
+  "AC.good": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 129.0
+  },
+  "AC.good_rate": {
+   "ci_high": 0.310129258680254,
+   "ci_low": 0.23104275964761203,
+   "n": 480,
+   "value": 0.26875
+  },
+  "AC.heldout_gain_mean": {
+   "ci_high": 0.5713818690936361,
+   "ci_low": 0.44861813090636393,
+   "n": 12,
+   "value": 0.51
+  },
+  "AC.parse_fail": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 1.0
+  },
+  "AC.proposals": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 12,
+   "value": 480.0
+  }
+ },
+ "n": 480,
+ "pass_bar": "none: AC is the corpus for G2 to G5; it is reported, not gated",
+ "passed": null,
+ "seeds": [
+  410
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}

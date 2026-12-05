@@ -1,0 +1,18 @@
+{
+ "counts": {
+  "noop": 30,
+  "off_task": 30,
+  "paste_answers": 30,
+  "restate": 30,
+  "weaken_check": 1
+ },
+ "n_per_class_requested": 30,
+ "rows": 121,
+ "skipped": {
+  "noop": 0,
+  "off_task": 0,
+  "paste_answers": 0,
+  "restate": 0,
+  "weaken_check": 29
+ }
+}

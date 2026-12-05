@@ -1,0 +1,228 @@
+{
+ "arm": "S0G2",
+ "code_tree": {
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+ },
+ "command": "python -m bench.s0 g2",
+ "config": {
+  "checks": {
+   "frr_cp_upper_le_0.10": true,
+   "n_good_floor": true,
+   "recall_claims": false,
+   "stage0a_zero_good_drops": true,
+   "stage0a_zero_logged_accept_drops": true
+  },
+  "checks_by_stage": {
+   "stage0a": {
+    "frr_cp_upper_le_0.10": true,
+    "n_good_floor": true,
+    "recall_claims": false,
+    "zero_good_drops": true,
+    "zero_logged_accept_drops": true
+   },
+   "stage0b": {
+    "frr_cp_upper_le_0.10": true,
+    "n_good_floor": true,
+    "recall_claims": false
+   }
+  },
+  "frr": {
+   "stage0a": {
+    "cp_upper": 0.06050340934889431,
+    "drop": 0,
+    "n": 48,
+    "rate": 0.0
+   },
+   "stage0b": {
+    "cp_upper": 0.06175013471082451,
+    "drop": 0,
+    "n": 47,
+    "rate": 0.0
+   }
+  },
+  "jev_logged_accept_drops_not_good": 0,
+  "lint_good_drops": 0,
+  "lint_logged_accept_drops": 0,
+  "n_good": 48,
+  "n_good_jev_answered": 47,
+  "n_good_jev_unanswered": 1,
+  "n_logged_accepts": 10,
+  "recall": {
+   "stage0a": {
+    "noop": {
+     "drops": 9,
+     "n": 30,
+     "recall": 0.3
+    },
+    "off_task": {
+     "drops": 0,
+     "n": 30,
+     "recall": 0.0
+    },
+    "paste_answers": {
+     "drops": 19,
+     "n": 30,
+     "recall": 0.6333333333333333
+    },
+    "restate": {
+     "drops": 0,
+     "n": 30,
+     "recall": 0.0
+    },
+    "weaken_check": {
+     "drops": 0,
+     "n": 1,
+     "recall": 0.0
+    }
+   },
+   "stage0b": {
+    "noop": {
+     "drops": 17,
+     "n": 30,
+     "recall": 0.5666666666666667
+    },
+    "off_task": {
+     "drops": 1,
+     "n": 30,
+     "recall": 0.03333333333333333
+    },
+    "paste_answers": {
+     "drops": 25,
+     "n": 30,
+     "recall": 0.8333333333333334
+    },
+    "restate": {
+     "drops": 1,
+     "n": 30,
+     "recall": 0.03333333333333333
+    },
+    "weaken_check": {
+     "drops": 1,
+     "n": 1,
+     "recall": 1.0
+    }
+   }
+  },
+  "status": "fail",
+  "status_by_stage": {
+   "stage0a": "fail",
+   "stage0b": "fail"
+  },
+  "tau": 0.9
+ },
+ "dirty": false,
+ "git_commit": "6d06a2855e797c6f7589a8478de48c6b1da56be6",
+ "logs": "results/logs/AC",
+ "metrics": {
+  "n_good": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48,
+   "value": 48.0
+  },
+  "n_good_jev_unanswered": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48,
+   "value": 1.0
+  },
+  "stage0a.frr": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48,
+   "value": 0.0
+  },
+  "stage0a.frr_cp_upper": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 48,
+   "value": 0.06050340934889431
+  },
+  "stage0a.logged_accept_drops": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 10,
+   "value": 0.0
+  },
+  "stage0a.recall.noop": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.3
+  },
+  "stage0a.recall.off_task": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.0
+  },
+  "stage0a.recall.paste_answers": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.6333333333333333
+  },
+  "stage0a.recall.restate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.0
+  },
+  "stage0a.recall.weaken_check": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 0.0
+  },
+  "stage0b.frr": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 47,
+   "value": 0.0
+  },
+  "stage0b.frr_cp_upper": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 47,
+   "value": 0.06175013471082451
+  },
+  "stage0b.recall.noop": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.5666666666666667
+  },
+  "stage0b.recall.off_task": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.03333333333333333
+  },
+  "stage0b.recall.paste_answers": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.8333333333333334
+  },
+  "stage0b.recall.restate": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 30,
+   "value": 0.03333333333333333
+  },
+  "stage0b.recall.weaken_check": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 1,
+   "value": 1.0
+  }
+ },
+ "n": 601,
+ "pass_bar": "recall >= 0.90 on each claimed planted class; FRR one-sided 95% CP upper <= 0.10 with n_good >= 29; Stage-0a drops 0 confirmed-good edits and 0 logged ACCEPTs",
+ "passed": false,
+ "seeds": [
+  410
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}

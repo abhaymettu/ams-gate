@@ -1,0 +1,107 @@
+{
+ "arm": "S0G4",
+ "code_tree": {
+  "ams_gate": "daaddb7a5c3898c8a5e350a0ce7dd5d03963ae33",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+ },
+ "command": "python -m bench.s0 g4",
+ "config": {
+  "audited_drops_paid": 0,
+  "calls": {
+   "baseline_formula": 1175,
+   "baseline_gap": 0.03052805280528053,
+   "logged": 1212,
+   "stage0_formula": 1175,
+   "with_stage0": 1212
+  },
+  "checks": {
+   "bootstrap_lower_ge_0.05": false,
+   "point_ge_0.15": false
+  },
+  "dropped_accepts": [],
+  "drops": 0,
+  "excluded_descendant_savings": 0,
+  "reduction": {
+   "bootstrap_lower": 0.0,
+   "bootstrap_resamples": 10000,
+   "point": 0.0
+  },
+  "rho": 0.1,
+  "runs": 9,
+  "status": "fail",
+  "tau": 0.9
+ },
+ "dirty": false,
+ "git_commit": "6d06a2855e797c6f7589a8478de48c6b1da56be6",
+ "logs": "results/logs/AC",
+ "metrics": {
+  "audited_drops_paid": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 0,
+   "value": 0.0
+  },
+  "calls.baseline_formula": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1175.0
+  },
+  "calls.baseline_gap": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.03052805280528053
+  },
+  "calls.logged": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1212.0
+  },
+  "calls.stage0_formula": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1175.0
+  },
+  "calls.with_stage0": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1212.0
+  },
+  "dropped_logged_accepts": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.0
+  },
+  "eval_call_reduction.bootstrap_lower": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.0
+  },
+  "eval_call_reduction.point": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.0
+  },
+  "excluded_descendant_savings": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.0
+  }
+ },
+ "n": 601,
+ "pass_bar": "eval-call reduction point >= 0.15 and stratified-bootstrap 95% lower bound >= 0.05",
+ "passed": false,
+ "seeds": [
+  410,
+  7
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}
