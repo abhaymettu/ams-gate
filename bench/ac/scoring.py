@@ -470,9 +470,10 @@ def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any
     for d, unit in completed_units(root):
         if int(unit["run_seed"]) in (2, 3, 4):
             shadow.append((d, unit, label_unit(d, sandbox=sandbox)))
-    from bench.ac.evidence import frozen_lock_sha
+    from ams_gate.prescreen.lock import lock_sha256, ship_decision
 
-    want_sha = frozen_lock_sha(lock)
+    want_sha = lock_sha256(lock)
+    ship_rule = ship_decision(root, want_sha)  # ship-decision.json beside the lock; None when none names this lock
     enforce = []
     for d, unit in _enforce_units(root):
         got_sha = (unit.get("prescreen") or {}).get("lock_sha256")
@@ -515,11 +516,11 @@ def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any
     drops = sum(_stage0_drops(ed) for ed, _lab in emap.values())
     # G5 measures Stage 0 end to end: with no Stage-0 drop in the enforce runs, any call difference is run noise
     checks = {"paired_lower_ge_minus_margin": lower >= -margin, "live_call_reduction_ge_0.10": call_reduction >= 0.10,
-              "enforce_unlocked": True, "screen_dropped_an_edit": drops > 0}
+              "enforce_unlocked": True, "screen_dropped_an_edit": drops > 0, "ship_decision_passed": ship_rule == "passed"}
     status = ("undetermined: the screen dropped no edit in the enforce runs" if not drops
               else "pass" if all(checks.values()) else "fail")
     return {"status": status, "checks": checks, "pairs": len(pairs), "stage0_drops": drops,
-            "pair_rows": pairs, "n_good": n_good,
+            "pair_rows": pairs, "n_good": n_good, "ship_rule": ship_rule,
             "paired_difference": {"point": point, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)},
             "margin": margin, "live_call_reduction": float(call_reduction),
             "shadow_calls": int(shadow_calls), "enforce_calls": int(enforce_calls),

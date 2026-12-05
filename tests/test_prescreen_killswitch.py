@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from jev_test_support import fixed_input
+from jev_test_support import fixed_input, shipped_screen
 
 from ams_gate.contracts import EvalRecord
 from ams_gate.prescreen import PreScreenInput, make_screen
@@ -11,7 +11,7 @@ from ams_gate.prescreen import on_rotation as exported_on_rotation
 from ams_gate.prescreen.killswitch import ensure_state, load_state, on_rotation, record_outcome, save_state
 from ams_gate.prescreen.lock import MODEL_ID
 
-EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
+EVIDENCE = {"n_good": 29}
 
 
 def high_transport(url, body, key, timeout_s):
@@ -28,8 +28,8 @@ def high_transport(url, body, key, timeout_s):
 
 def audit_results(tmp_path, monkeypatch, count=100):
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=high_transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, _transport=high_transport)
     assert screen is not None
     out = []
     for i in range(count):
@@ -51,8 +51,8 @@ def test_audit_selection_is_deterministic_and_independent_of_rows(tmp_path, monk
 
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
     state2 = tmp_path / "rows"
-    screen = make_screen("jev", mode="enforce", state_dir=state2, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=high_transport)
+    screen = shipped_screen(state_dir=state2, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, _transport=high_transport)
     assert screen is not None
     rows = tuple(EvalRecord("child", f"case{i}", 0, "selection", 1.0) for i in range(3))
     base = fixed_input()
@@ -85,8 +85,8 @@ def test_tripped_switch_passes_disabled_shadow_revert(tmp_path, monkeypatch):
     state["tripped"] = True
     save_state(tmp_path, state)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=high_transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, _transport=high_transport)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status) == ("PASS", "disabled:shadow_revert")
@@ -96,8 +96,7 @@ def test_enforce_jev_requires_shadow_evidence_floor(tmp_path):
     """C203: enforce is not selectable below n_good = 29."""
     with pytest.raises(ValueError, match="n_good >= 29"):
         make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence={"n_good": 29, "ship_rule": "passed"})
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe", shadow_evidence={"n_good": 29})
     assert screen is not None
 
 

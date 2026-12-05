@@ -382,13 +382,16 @@ def test_screened_summary_line_names_the_screen_not_a_nan_gain(tmp_path) -> None
 def test_enforce_mode_reloads_the_frozen_enforce_lock(tmp_path) -> None:
     """C203: `--prescreen jev --prescreen-mode enforce` with no lock fields picks up the enforce lock already frozen
     in the state dir (n_good >= 29) instead of refusing for a default lock with no shadow evidence."""
+    import shutil
+
+    from jev_test_support import ship_passed
 
     from ams_gate.prescreen import make_screen
+    from ams_gate.prescreen.lock import frozen_enforce_fields
     from bench.ac.loop import LOG_ROOT
 
-    doc = json.loads((LOG_ROOT / "prescreen.enforce.lock.json").read_text(encoding="utf-8"))
-    doc["shadow_evidence"]["ship_rule"] = "passed"
-    (tmp_path / "prescreen.enforce.lock.json").write_text(json.dumps(doc), encoding="utf-8")
+    shutil.copy(LOG_ROOT / "prescreen.enforce.lock.json", tmp_path / "prescreen.enforce.lock.json")
+    ship_passed(tmp_path, **frozen_enforce_fields(tmp_path))
     screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
     assert screen is not None
     with pytest.raises(ValueError):
@@ -396,18 +399,35 @@ def test_enforce_mode_reloads_the_frozen_enforce_lock(tmp_path) -> None:
 
 
 def test_jev_enforce_refuses_a_lock_without_a_passed_ship_rule(tmp_path) -> None:
-    """C203 and the STATEMENT-V03 ship rule: a jev enforce lock is accepted only when its shadow evidence records the
-    ship rule as passed; the AC freeze writes it as pending, so the committed enforce lock is refused."""
+    """C203 and the STATEMENT-V03 ship rule: jev enforce runs only when ship-decision.json in the state dir records
+    ship rule passed for this lock's sha; the committed AC decision is failed, and a decision for another lock or a
+    ship rule written into the lock itself counts for nothing."""
+    import json
     import shutil
 
+    from jev_test_support import ship_passed
+
     from ams_gate.prescreen import make_screen
+    from ams_gate.prescreen.lock import SHIP_DECISION_FILE, lock_document, lock_sha256
     from bench.ac.loop import LOG_ROOT
 
     shutil.copy(LOG_ROOT / "prescreen.enforce.lock.json", tmp_path / "prescreen.enforce.lock.json")
-    with pytest.raises(ValueError, match="ship rule"):
+    shutil.copy(LOG_ROOT / SHIP_DECISION_FILE, tmp_path / SHIP_DECISION_FILE)
+    with pytest.raises(ValueError, match="ship rule passed"):
         make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
-    with pytest.raises(ValueError, match="ship rule"):
+    with pytest.raises(ValueError, match="ship rule passed"):
         make_screen("jev", mode="enforce", state_dir=tmp_path / "b", allow_egress="typesafe",
+                    shadow_evidence={"n_good": 40, "ship_rule": "passed"})
+    ship_passed(tmp_path / "c", shadow_evidence={"n_good": 41})  # passed, but for another lock
+    with pytest.raises(ValueError, match="ship rule passed"):
+        make_screen("jev", mode="enforce", state_dir=tmp_path / "c", allow_egress="typesafe",
                     shadow_evidence={"n_good": 40})
-    assert make_screen("jev", mode="enforce", state_dir=tmp_path / "c", allow_egress="typesafe",
-                       shadow_evidence={"n_good": 40, "ship_rule": "passed"}) is not None
+    sha = lock_sha256(lock_document("jev", "enforce", shadow_evidence={"n_good": 40}))
+    (tmp_path / "d").mkdir()
+    (tmp_path / "d" / SHIP_DECISION_FILE).write_text(json.dumps({"lock_sha256": sha, "ship_rule": "failed"}))
+    with pytest.raises(ValueError, match="ship rule passed"):
+        make_screen("jev", mode="enforce", state_dir=tmp_path / "d", allow_egress="typesafe",
+                    shadow_evidence={"n_good": 40})
+    ship_passed(tmp_path / "e", shadow_evidence={"n_good": 40})
+    assert make_screen("jev", mode="enforce", state_dir=tmp_path / "e", allow_egress="typesafe",
+                       shadow_evidence={"n_good": 40}) is not None

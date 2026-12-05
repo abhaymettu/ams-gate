@@ -7,16 +7,16 @@ import socket
 import time
 
 import pytest
-from jev_test_support import CaptureServer, fixed_input, response_bytes
+from jev_test_support import CaptureServer, fixed_input, response_bytes, shipped_screen
 
 from ams_gate import gate
-from ams_gate.prescreen import PreScreenInput, PreScreenResult, make_screen
+from ams_gate.prescreen import PreScreenInput, PreScreenResult
 from ams_gate.prescreen.jev import prepare_request
 from ams_gate.prescreen.lock import lock_document
 from ams_gate.prescreen.store import request_key
 
 CASES = [f"c{i}" for i in range(10)]
-EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
+EVIDENCE = {"n_good": 29}
 
 
 def ev(candidate: str, case: str, seed: int) -> float:
@@ -67,8 +67,8 @@ def fixed_request(tmp_path):
 def run_server_case(monkeypatch, tmp_path, responses, want, delay=0.0, timeout_s=0.25, inp=None):
     with CaptureServer(responses, delay_s=delay) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, timeout_s=timeout_s, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, timeout_s=timeout_s, _base_url=server.url)
         assert screen is not None
         r = screen(inp or fixed_input())
     assert (r.action, r.status) == ("PASS", want)
@@ -100,20 +100,20 @@ def test_timeout_redirect_network_dns_and_tls_errors_pass(monkeypatch, tmp_path)
     port = probe.getsockname()[1]
     probe.close()
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "c", allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, timeout_s=0.1, _base_url=f"http://127.0.0.1:{port}/v1/systemone")
+    screen = shipped_screen(state_dir=tmp_path / "c", allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, timeout_s=0.1, _base_url=f"http://127.0.0.1:{port}/v1/systemone")
     assert screen is not None
     assert screen(fixed_input()).status == "error:network"
 
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "d", allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, timeout_s=0.2, _base_url="http://nonexistent.invalid/v1/systemone")
+    screen = shipped_screen(state_dir=tmp_path / "d", allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, timeout_s=0.2, _base_url="http://nonexistent.invalid/v1/systemone")
     assert screen is not None
     assert screen(fixed_input()).status == "error:network"
 
     with CaptureServer([(200, b"{}")]) as server:
         url = server.url.replace("http://", "https://", 1)
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "t", allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, timeout_s=0.2, _base_url=url)
+        screen = shipped_screen(state_dir=tmp_path / "t", allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, timeout_s=0.2, _base_url=url)
         assert screen is not None
         assert screen(fixed_input()).status == "error:network"
 
@@ -129,8 +129,8 @@ def test_wall_clock_timeout_rejects_a_late_valid_drop(monkeypatch, tmp_path):
         return 200, {}, response_bytes(json.loads(body.decode("utf-8")), 0.95)
 
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, timeout_s=0.05, _transport=transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, timeout_s=0.05, _transport=transport)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status) == ("PASS", "error:timeout")
@@ -151,8 +151,8 @@ def test_wall_clock_timeout_includes_the_retry(monkeypatch, tmp_path):
         return 200, {}, response_bytes(json.loads(body.decode("utf-8")), 0.95)
 
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, timeout_s=0.12, _transport=transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, timeout_s=0.12, _transport=transport)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status) == ("PASS", "error:timeout")
@@ -182,8 +182,8 @@ def test_oversize_corrupt_store_no_key_and_no_egress(monkeypatch, tmp_path):
     big = fixed_input().__dict__ | {"candidate_text": "x" * 48001}
     inp = PreScreenInput(**big)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "o", allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE)
+    screen = shipped_screen(state_dir=tmp_path / "o", allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE)
     assert screen is not None
     r = screen(inp)
     assert (r.action, r.status) == ("PASS", "oversize")
@@ -198,21 +198,21 @@ def test_oversize_corrupt_store_no_key_and_no_egress(monkeypatch, tmp_path):
     corrupt.write_text("{corrupt", encoding="utf-8")
     payload = response_bytes(request, 0.01)
     with CaptureServer([(200, payload)]) as server:
-        screen = make_screen("jev", mode="enforce", state_dir=state, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=state, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         r = screen(fixed_input())
     assert r.status == "ok" and not r.cached and len(server.bodies) == 1
 
     monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "k", allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE)
+    screen = shipped_screen(state_dir=tmp_path / "k", allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status) == ("PASS", "unavailable:no_key")
     check_differential(r)
 
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "e", shadow_evidence=EVIDENCE)
+    screen = shipped_screen(state_dir=tmp_path / "e", shadow_evidence=EVIDENCE)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status) == ("PASS", "unavailable:egress_not_acknowledged")
@@ -223,8 +223,8 @@ def test_circuit_opens_after_three_consecutive_errors(monkeypatch, tmp_path):
     """C194, C229: the circuit opens after 3 consecutive errors and passes with disabled:circuit."""
     with CaptureServer([(500, b"error")]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         got = [screen(fixed_input()).status for _ in range(4)]
     assert got[:3] == ["error:http_500"] * 3
@@ -237,8 +237,8 @@ def test_429_then_200_inside_budget_honors_drop(monkeypatch, tmp_path):
     payload = response_bytes(request, 0.95)
     with CaptureServer([(429, b"busy"), (200, payload)]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         r = screen(fixed_input())
     assert (r.action, r.status) == ("DROP", "ok")

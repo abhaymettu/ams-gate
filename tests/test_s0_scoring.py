@@ -13,7 +13,7 @@ from test_ac import FakeProposer
 
 from ams_gate.prescreen import input_digest
 from ams_gate.prescreen.jev import audit_selected, prepare_request
-from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
+from ams_gate.prescreen.lock import SHIP_DECISION_FILE, canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.store import atomic_write_json, request_key
 from bench import s0
 from bench.ac import loop
@@ -230,7 +230,7 @@ def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) ->
     """Pick a deterministic synthetic tau whose planted-like drop is in neither stage's audit sample."""
     base = next(r for r in rows if r["source"] == "loop" and r["run_seed"] == 2 and r["iteration"] == 2)
     for tau in (0.90, 0.91, 0.92, 0.93, 0.94, 0.95):
-        doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29, "ship_rule": "passed"})
+        doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29})
         sha = lock_sha256(doc)
         request, _tr, blocked = prepare_request(prescreen_input(base), doc, root)
         assert blocked is None and request is not None
@@ -239,6 +239,7 @@ def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) ->
         if not jev_audited and not lint_audited:
             lock_path = tmp_path / "prescreen.enforce.lock.json"
             atomic_write_json(lock_path, doc)
+            atomic_write_json(tmp_path / SHIP_DECISION_FILE, {"lock_sha256": sha, "ship_rule": "passed"})
             return lock_path, fixture_transport(rows, doc, root, tmp_path / "enforce-fixtures")
     raise AssertionError("no synthetic unaudited lock found")
 
@@ -254,6 +255,11 @@ def test_enforce_runner_logs_screened_rows_for_planted_like_junk(synthetic_corpu
         run_enforce_unit("format_duration", 2, lock_path=lock_path, log_root=tmp_path / "no-margin")
     if not (synthetic_corpus / "margin.json").is_file():
         atomic_write_json(synthetic_corpus / "margin.json", {"margin": 0.01})
+    bare = tmp_path / "no-decision"
+    bare.mkdir()
+    (bare / lock_path.name).write_bytes(lock_path.read_bytes())
+    with pytest.raises(ValueError, match="ship rule passed"):  # STATEMENT-V03 ship rule: no passed decision, no run
+        run_enforce_unit("format_duration", 2, lock_path=bare / lock_path.name, log_root=synthetic_corpus)
     old = loop.PROPOSALS
     loop.PROPOSALS = 4
     try:
@@ -459,6 +465,8 @@ def test_g5_is_undetermined_when_the_screen_dropped_nothing() -> None:
     got = compute_g5(LOG_ROOT, boot=50)
     assert got["stage0_drops"] == 0
     assert got["status"].startswith("undetermined") and got["checks"]["screen_dropped_an_edit"] is False
+    # G5 reads the ship decision beside the lock: the committed AC decision is failed, so the arm cannot pass
+    assert got["ship_rule"] == "failed" and got["checks"]["ship_decision_passed"] is False
 
 
 def test_g5_counts_enforced_and_audited_stage0_drops(tmp_path: Path) -> None:

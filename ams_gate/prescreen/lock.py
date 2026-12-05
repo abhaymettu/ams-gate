@@ -16,6 +16,7 @@ from ams_gate.prescreen.scrub import SCRUBBER_VERSION
 
 LOCK_VERSION = "prescreen-lock-1"
 LOCK_FILE = "prescreen.lock.json"
+SHIP_DECISION_FILE = "ship-decision.json"
 MODEL_ID = "jev-1.14.0"
 JEV_FIELDS = ("model_id", "questions", "tau", "max_chars", "timeout_s", "rho", "eps_drop", "scrubber_version",
               "spend_cap_usd", "shadow_evidence")
@@ -164,6 +165,20 @@ def write_lock(state_dir: str | Path, name: str, mode: str, **jev_kwargs: Any) -
     if not path.is_file():
         _atomic_write(path, canonical_json(doc) + "\n")
     return sha, path, doc
+
+
+def ship_decision(state_dir: str | Path, sha: str) -> str | None:
+    """The ship rule ("passed" or "failed") that state_dir/ship-decision.json records for lock `sha`, else None.
+
+    The decision sits beside the lock, never in it: runs record the lock's sha, so a lock is frozen byte for byte and
+    a verdict scored after those runs cannot be written into it."""
+    try:
+        doc = json.loads((Path(state_dir) / SHIP_DECISION_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(doc, dict) or doc.get("lock_sha256") != sha or doc.get("ship_rule") not in ("passed", "failed"):
+        return None
+    return str(doc["ship_rule"])
 
 
 def frozen_enforce_fields(state_dir: str | Path) -> dict[str, Any]:

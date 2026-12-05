@@ -10,8 +10,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from ams_gate.prescreen import make_screen
 from ams_gate.prescreen.jev import MODEL_ID
-from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
+from ams_gate.prescreen.lock import JEV_FIELDS, SHIP_DECISION_FILE, canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.types import PreScreenInput
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "jev"
@@ -115,6 +116,21 @@ def dynamic_server(score: float = 0.01) -> CaptureServer:
     # The small indirection below keeps the handler simple: a polling response is installed by the test before use.
     server.respond = respond  # type: ignore[attr-defined]
     return server
+
+
+def ship_passed(state_dir: str | Path, **fields: Any) -> str:
+    """Record ship rule passed for the jev enforce lock these fields build, in state_dir; returns the lock sha."""
+    sha = lock_sha256(lock_document("jev", "enforce", **{k: v for k, v in fields.items() if k in JEV_FIELDS}))
+    Path(state_dir).mkdir(parents=True, exist_ok=True)
+    (Path(state_dir) / SHIP_DECISION_FILE).write_text(json.dumps({"lock_sha256": sha, "ship_rule": "passed"}),
+                                                      encoding="utf-8")
+    return sha
+
+
+def shipped_screen(*, state_dir: str | Path, **kw: Any) -> Any:
+    """A jev enforce screen whose lock has a passed ship decision (for tests where the ship rule is not under test)."""
+    ship_passed(state_dir, **kw)
+    return make_screen("jev", mode="enforce", state_dir=state_dir, **kw)
 
 
 def fixture_lock_sha(mode: str = "enforce") -> str:

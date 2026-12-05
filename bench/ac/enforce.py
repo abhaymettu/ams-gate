@@ -7,8 +7,17 @@ from pathlib import Path
 from typing import Any
 
 from ams_gate.prescreen import make_screen
-from ams_gate.prescreen.lock import JEV_FIELDS, canonical_json, lock_document, lock_sha256, validate_lock
-from bench.ac.evidence import MARGIN_FILE, frozen_lock_sha, load_json
+from ams_gate.prescreen.lint import LINT_VERSION
+from ams_gate.prescreen.lock import (
+    JEV_FIELDS,
+    SHIP_DECISION_FILE,
+    canonical_json,
+    lock_document,
+    lock_sha256,
+    ship_decision,
+    validate_lock,
+)
+from bench.ac.evidence import MARGIN_FILE, load_json
 from bench.ac.labels import label_unit
 from bench.ac.loop import LOG_ROOT, enforce_unit_dir, run_unit
 from bench.ac.sandbox import Sandbox
@@ -26,8 +35,13 @@ def lock_kwargs(doc: dict[str, Any]) -> dict[str, Any]:
     return {key: copy.deepcopy(doc[key]) for key in JEV_FIELDS}
 
 
-def screen_factory(lock_doc: dict[str, Any], *, transport: Any = None) -> tuple[Any, str]:
-    """Make the per-unit screen factory, checking that reconstruction names the same frozen lock."""
+def screen_factory(lock_doc: dict[str, Any], *, transport: Any = None,
+                   decision_dir: str | Path | None = None) -> tuple[Any, str]:
+    """Make the per-unit screen factory, checking that reconstruction names the same frozen lock. Each unit's state dir
+    gets a copy of the ship decision in decision_dir, so the screen's own ship check reads it."""
+    if lock_doc.get("lint_version") != LINT_VERSION:  # the lint is code, not a lock field: no other version runs here
+        raise ValueError(f"enforce lock records {lock_doc.get('lint_version')}; this tree runs {LINT_VERSION}, so it "
+                         "cannot reconstruct that lock")
     kwargs = lock_kwargs(lock_doc)
     reconstructed = lock_document("jev", "enforce", **kwargs)
     expected = lock_sha256(lock_doc)
@@ -35,6 +49,9 @@ def screen_factory(lock_doc: dict[str, Any], *, transport: Any = None) -> tuple[
         raise ValueError("enforce lock cannot be reconstructed by this prescreen lock version")
 
     def factory(state_dir: str | Path) -> Any:
+        if decision_dir is not None:
+            Path(state_dir).mkdir(parents=True, exist_ok=True)
+            (Path(state_dir) / SHIP_DECISION_FILE).write_bytes((Path(decision_dir) / SHIP_DECISION_FILE).read_bytes())
         return make_screen("jev", mode="enforce", state_dir=state_dir, allow_egress="typesafe",
                            _transport=transport, **copy.deepcopy(kwargs))
 
@@ -49,7 +66,10 @@ def run_enforce_unit(task_name: str, run_seed: int, *, lock_path: str | Path, pr
     if not (root / MARGIN_FILE).is_file():  # the statement freezes the G5 margin before the first enforce run
         raise FileNotFoundError("margin.json must exist before an enforce run; run python -m bench.ac margin")
     lock_doc = read_enforce_lock(lock_path)
-    factory, sha = screen_factory(lock_doc, transport=transport)
+    decision_dir = Path(lock_path).parent
+    if ship_decision(decision_dir, lock_sha256(lock_doc)) != "passed":  # STATEMENT-V03 ship rule
+        raise ValueError(f"an enforce run needs {SHIP_DECISION_FILE} beside the lock recording ship rule passed")
+    factory, sha = screen_factory(lock_doc, transport=transport, decision_dir=decision_dir)
     sandbox = Sandbox() if sandbox is None else sandbox
     doc = run_unit(task_name, run_seed, proposer=proposer, log_root=root, sandbox=sandbox, enforce=True,
                    prescreen_factory=factory, prescreen_mode="enforce",
@@ -79,26 +99,28 @@ def _recorded_transport(scores: dict[str, float]) -> Any:
 
 
 def replay_recorded(log_root: str | Path = LOG_ROOT) -> dict[str, Any]:
-    """Bench-only replay of the recorded enforce runs under a FAILED-SHIP lock.
+    """Bench-only replay of the recorded enforce runs under the frozen lock whose ship decision FAILED.
 
-    The frozen AC enforce lock records ship rule "failed" (G2 and G3 failed), so the user-facing enforce path refuses
-    it. This replay rebuilds every gated proposal's Stage-0 input from its logged rows, screens it on this tree under
-    the frozen lock with `_replay_failed_ship_lock`, answers Jev with the scores the run recorded, and compares the
-    result with the recorded prescreen block. It checks that every unit names the lock as frozen (frozen_lock_sha)."""
+    The frozen AC enforce lock is kept byte for byte; ship-decision.json beside it records ship rule "failed" for its
+    sha (G2, G3 and G4 failed), so the user-facing enforce path refuses it. This replay rebuilds every screened
+    proposal's Stage-0 input from its logged rows, screens it on this tree with `_replay_failed_ship_lock`, answers
+    Jev with the scores the run recorded, and compares the result with the recorded prescreen block. Every unit must
+    name the lock file's own sha. The lock records the lint the runs used; this tree runs only its current lint, and
+    the result names both (lint_reconstructed is False when they differ)."""
     import json
     import os
     import tempfile
 
-    from ams_gate.prescreen import LINT_VERSION
     from bench.ac.corpus import loop_row
     from bench.ac.evidence import prescreen_input
     from bench.ac.tasks import TASKS
 
     root = Path(log_root)
     lock = read_enforce_lock(root / "prescreen.enforce.lock.json")
-    if (lock.get("shadow_evidence") or {}).get("ship_rule") != "failed":
-        raise ValueError("replay_recorded replays a lock whose ship rule failed; this lock's is not failed")
-    want = frozen_lock_sha(lock)
+    want = lock_sha256(lock)
+    if ship_decision(root, want) != "failed":
+        raise ValueError("replay_recorded replays a lock whose ship decision failed; ship-decision.json does not "
+                         f"record ship rule failed for lock {want}")
     rows_out: list[dict[str, Any]] = []
     old_key = os.environ.get("TYPESAFE_API_KEY")
     os.environ["TYPESAFE_API_KEY"] = "replay-no-network"
@@ -133,4 +155,5 @@ def replay_recorded(log_root: str | Path = LOG_ROOT) -> dict[str, Any]:
             os.environ["TYPESAFE_API_KEY"] = old_key
     return {"replay_of_failed_ship_lock": True, "ship_rule": "failed", "lock_sha256": want,
             "lint_version_recorded": lock.get("lint_version"), "lint_version_replayed": LINT_VERSION,
+            "lint_reconstructed": lock.get("lint_version") == LINT_VERSION,
             "screened_rows": len(rows_out), "reproduced": sum(not r["differs"] for r in rows_out), "rows": rows_out}

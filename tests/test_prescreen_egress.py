@@ -7,7 +7,7 @@ import socket
 from pathlib import Path
 
 import pytest
-from jev_test_support import CaptureServer, fixed_input, fixture_lock_sha, response_bytes
+from jev_test_support import CaptureServer, fixed_input, fixture_lock_sha, response_bytes, shipped_screen
 
 from ams_gate.prescreen import PreScreenInput, make_screen
 from ams_gate.prescreen.jev import prepare_request
@@ -16,7 +16,7 @@ from ams_gate.prescreen.scrub import scrub_text
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden" / "jev_request_v030.json"
-EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
+EVIDENCE = {"n_good": 29}
 
 
 def fixed_request(tmp_path):
@@ -75,8 +75,8 @@ def test_canary_in_rows_cache_env_eval_and_outside_path_never_captured(monkeypat
     payload = response_bytes(request, 0.01)
     with CaptureServer([(200, payload)]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=state, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=state, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         screen(inp)
     assert server.bodies and canary.encode() not in server.bodies[0]
@@ -127,8 +127,8 @@ def test_every_scrubber_pattern_is_redacted_in_traces_and_never_captured(monkeyp
     payload = response_bytes(request, 0.01)
     with CaptureServer([(200, payload)]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         r = screen(inp)
     assert r.status == "ok"
@@ -146,8 +146,8 @@ def test_secret_in_judged_text_passes_with_nothing_sent(monkeypatch, tmp_path, f
     inp = PreScreenInput(**kw)
     with CaptureServer([(200, b"{}")]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         r = screen(inp)
     assert (r.action, r.status, r.reason) == ("PASS", "oversize", "scrub")
@@ -195,8 +195,8 @@ def test_fixture_transport_exercises_full_drop_path_offline(monkeypatch, tmp_pat
     sha = fixture_lock_sha("enforce")
     transport = FixtureTransport(sha)
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, _transport=transport)
     assert screen is not None
     r = screen(fixed_input())
     assert (r.action, r.status, r.max_score) == ("DROP", "ok", 0.95)
@@ -217,8 +217,8 @@ def test_threshold_is_exact_and_trace_truncation(monkeypatch, tmp_path):
         with CaptureServer([(200, response_bytes(request, score))]) as server:
             monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
             state = tmp_path / f"s{score}"
-            screen = make_screen("jev", mode="enforce", state_dir=state, allow_egress="typesafe",
-                                 shadow_evidence=EVIDENCE, _base_url=server.url)
+            screen = shipped_screen(state_dir=state, allow_egress="typesafe",
+                                    shadow_evidence=EVIDENCE, _base_url=server.url)
             assert screen is not None
             assert screen(fixed_input()).action == want
 
@@ -227,8 +227,8 @@ def test_threshold_is_exact_and_trace_truncation(monkeypatch, tmp_path):
                          traces=("x" * 2001,))
     with CaptureServer([(200, response_bytes(request, 0.01))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "tr", allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path / "tr", allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         r = screen(inp)
     assert r.trace_truncated is True
@@ -248,16 +248,16 @@ def test_stage_zero_b_runs_only_after_a_passing_lint_and_with_the_opt_in(monkeyp
     """C168, C172: Stage-0a runs first; a lint DROP sends nothing, and Stage-0b needs the egress opt-in."""
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
     calls = []
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path / "a", allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=counting_transport(calls))
+    screen = shipped_screen(state_dir=tmp_path / "a", allow_egress="typesafe", rho=0.0,  # no audit: lint drops stay
+                            shadow_evidence=EVIDENCE, _transport=counting_transport(calls))
     assert screen is not None
     base = fixed_input()
     noop = screen(PreScreenInput(base.parent_text, base.parent_text, kind="code", traces=base.traces))
     assert (noop.action, noop.stage, noop.reason) == ("DROP", "lint", "noop") and calls == []
     passed = screen(base)
     assert (passed.stage, passed.status) == ("jev", "ok") and len(calls) == 1
-    no_opt_in = make_screen("jev", mode="enforce", state_dir=tmp_path / "b", shadow_evidence=EVIDENCE,
-                            _transport=counting_transport(calls))
+    no_opt_in = shipped_screen(state_dir=tmp_path / "b", shadow_evidence=EVIDENCE,
+                               _transport=counting_transport(calls))
     assert no_opt_in is not None and no_opt_in(base).status == "unavailable:egress_not_acknowledged"
     assert len(calls) == 1
 

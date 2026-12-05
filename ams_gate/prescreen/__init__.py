@@ -9,7 +9,7 @@ from typing import Any
 
 from ams_gate.prescreen.killswitch import on_rotation
 from ams_gate.prescreen.lint import LINT_VERSION, lint
-from ams_gate.prescreen.lock import lock_document, write_lock
+from ams_gate.prescreen.lock import SHIP_DECISION_FILE, lock_document, lock_sha256, ship_decision, write_lock
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult, Screen
 
 __all__ = ["LINT_VERSION", "PreScreenInput", "PreScreenResult", "Screen", "input_digest", "lint", "make_screen",
@@ -86,8 +86,9 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
 
     Stage-0b egress is acknowledged per invocation with ``allow_egress="typesafe"`` only. Private test transports and
     loopback base URLs are keyword-only implementation details; neither is written to the lock.
-    ``_replay_failed_ship_lock`` is the bench's replay of enforce runs recorded under a lock whose ship rule failed
-    (bench.ac.enforce.replay_recorded); it accepts only such a lock, and no public path sets it.
+    Jev enforce needs ship-decision.json in state_dir recording ship rule passed for this lock's sha.
+    ``_replay_failed_ship_lock`` skips that check for the bench's replay of enforce runs recorded under a lock whose
+    ship decision failed (bench.ac.enforce.replay_recorded checks that decision); no public path sets it.
     """
     if name not in ("none", "lint", "jev"):
         raise ValueError(f"prescreen must be one of none, lint, jev, got {name!r}")
@@ -111,12 +112,13 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
     doc = lock_document(name, mode, **jev_kwargs)
     if name == "jev" and mode == "enforce" and int(doc["shadow_evidence"]["n_good"]) < 29:
         raise ValueError("prescreen jev enforce requires lock shadow_evidence.n_good >= 29")
-    ship_rule = doc["shadow_evidence"].get("ship_rule")
-    if _replay_failed_ship_lock and (name, mode, ship_rule) != ("jev", "enforce", "failed"):
-        raise ValueError("a failed-ship replay needs a jev enforce lock whose ship rule is failed")
-    if name == "jev" and mode == "enforce" and ship_rule != "passed" and not _replay_failed_ship_lock:
+    if _replay_failed_ship_lock:
+        if (name, mode) != ("jev", "enforce"):
+            raise ValueError("a failed-ship replay replays a jev enforce lock")
+    elif name == "jev" and mode == "enforce" and ship_decision(state_dir, lock_sha256(doc)) != "passed":
         # STATEMENT-V03 ship rule: Stage 0b enforce only after G2, G3 and G4 pass on the shadow corpus
-        raise ValueError("prescreen jev enforce requires a lock whose shadow_evidence records ship rule passed")
+        raise ValueError(f"prescreen jev enforce requires {SHIP_DECISION_FILE} in the state dir recording ship rule "
+                         f"passed for lock {lock_sha256(doc)}")
     try:
         sha, _path, doc = write_lock(state_dir, name, mode, **jev_kwargs)
         lock_error = False

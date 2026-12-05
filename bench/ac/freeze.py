@@ -59,8 +59,8 @@ def freeze_lock(log_root: str | Path = LOG_ROOT, *, write: bool = True) -> dict[
     heldout = _loop_rows(rows, "heldout")
     dev_counts = _counts(dev, tau)
     heldout_counts = _counts(heldout, tau)
-    # the ship rule is scored after the freeze (S0G2 to S0G4); pending until a passed result is recorded
-    evidence = {"n_good": int(heldout_counts["n_good"]), "dev_counts": dev_counts, "ship_rule": "pending"}
+    # the ship rule is scored after the freeze (S0G2 to S0G4) and recorded beside the lock (ship-decision.json)
+    evidence = {"n_good": int(heldout_counts["n_good"]), "dev_counts": dev_counts}
     doc = lock_document("jev", "enforce", tau=tau, rho=RHO, eps_drop=EPS_DROP, shadow_evidence=evidence)
     sha = lock_sha256(doc)
     if write:

@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 import socket
 
-from jev_test_support import CaptureServer, fixed_input, response_bytes
+from jev_test_support import CaptureServer, fixed_input, response_bytes, shipped_screen
 
 from ams_gate.prescreen import PreScreenInput, make_screen
 from ams_gate.prescreen.jev import prepare_request
 from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.store import PRICE_PER_INPUT_TOKEN, request_key
 
-EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
+EVIDENCE = {"n_good": 29}
 
 
 def fixed_request(tmp_path):
@@ -27,8 +27,8 @@ def test_replay_hits_store_with_zero_network_calls(monkeypatch, tmp_path):
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.95))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         first = screen(fixed_input())
     assert first.action == "DROP" and not first.cached and len(server.bodies) == 1
@@ -51,8 +51,8 @@ def test_parent_and_traces_are_part_of_store_key(monkeypatch, tmp_path):
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.01))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         base = fixed_input()
         screen(base)
@@ -68,8 +68,8 @@ def test_store_holds_no_state_text_and_no_temp_files(monkeypatch, tmp_path):
     request = fixed_request(tmp_path)
     with CaptureServer([(200, response_bytes(request, 0.95))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, _base_url=server.url)
         assert screen is not None
         screen(fixed_input())
     store = tmp_path / "prescreen" / "store"
@@ -89,8 +89,8 @@ def test_spend_cap_stops_later_sends(monkeypatch, tmp_path):
     cap = 120 * PRICE_PER_INPUT_TOKEN
     with CaptureServer([(200, response_bytes(request, 0.95, input_tokens=120))]) as server:
         monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-        screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                             shadow_evidence=EVIDENCE, spend_cap_usd=cap, _base_url=server.url)
+        screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                                shadow_evidence=EVIDENCE, spend_cap_usd=cap, _base_url=server.url)
         assert screen is not None
         assert screen(fixed_input()).status == "ok"
         changed = fixed_input().__dict__ | {"candidate_text": "def solve(value):\n    return other(value)\n",

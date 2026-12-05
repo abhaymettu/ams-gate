@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from jev_test_support import fixed_input
+from jev_test_support import fixed_input, shipped_screen
 
-from ams_gate.prescreen import PreScreenInput, make_screen
+from ams_gate.prescreen import PreScreenInput
 from ams_gate.prescreen.jev import TRACE_CHARS, prepare_request
 from ams_gate.prescreen.lock import lock_document
 from ams_gate.prescreen.scrub import filter_diff, has_hit, scrub_text
 
-EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
+EVIDENCE = {"n_good": 29}
 
 
 def prepare(inp: PreScreenInput, tmp_path):
@@ -131,8 +131,8 @@ def test_deny_list_blocks_unverifiable_candidate_or_parent_and_allows_diff_only(
         return 200, {}, b"{}"
 
     monkeypatch.setenv("TYPESAFE_API_KEY", "ts_test_key")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence=EVIDENCE, _transport=transport)
+    screen = shipped_screen(state_dir=tmp_path, allow_egress="typesafe",
+                            shadow_evidence=EVIDENCE, _transport=transport)
     assert screen is not None
     r = screen(candidate_only)
     assert (r.action, r.status, r.reason) == ("PASS", "oversize", "deny_unverifiable")
