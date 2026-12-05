@@ -6,6 +6,9 @@ import json
 import socket
 import threading
 import time
+import urllib.error
+
+import pytest
 
 from ams_gate.prescreen import make_screen, run_screen
 from ams_gate.prescreen.types import PreScreenInput
@@ -92,3 +95,33 @@ def test_malformed_http_is_a_counted_jev_error_that_opens_the_circuit(tmp_path, 
     assert all(r.action == "PASS" for r in out)
     assert out[0].stage == "jev" and out[0].status == "error:network" and out[0].lock_sha
     assert out[-1].status == "disabled:circuit"
+
+
+def test_error_body_read_obeys_the_wall_clock(monkeypatch):
+    """C186, I13: a non-200 response that drips its body is cut at the call's deadline like a 200 body."""
+    import io
+
+    from ams_gate.prescreen import jev
+
+    class Drip(io.RawIOBase):
+        left = 15  # 3 s of body at one byte per 0.2 s
+
+        def readable(self):
+            return True
+
+        def readinto(self, b):
+            if Drip.left == 0:
+                return 0
+            Drip.left -= 1
+            time.sleep(0.2)
+            b[:1] = b"x"
+            return 1
+
+    def opener_open(self, req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 500, "err", {}, io.BufferedReader(Drip(), buffer_size=1))
+
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open", opener_open)
+    t0 = time.monotonic()
+    with pytest.raises(jev.JevTimeoutError):
+        jev._urllib_transport("https://example.invalid/v1", b"{}", "k", 0.5)
+    assert time.monotonic() - t0 < 1.5

@@ -111,7 +111,7 @@ def _urllib_transport(url: str, body: bytes, key: str, timeout_s: float) -> tupl
     except http.client.HTTPException:  # bad status line, truncated body: a network error the circuit counts
         raise JevNetworkError("type safe request failed") from None
     except urllib.error.HTTPError as e:
-        return int(e.code), e.headers, e.read()
+        return int(e.code), e.headers, _read_until(e, deadline)
     except TimeoutError:
         raise JevTimeoutError("type safe request timed out") from None
     except urllib.error.URLError as e:
@@ -251,6 +251,7 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
         return None, False, "max_chars"
 
     judged = {"candidate": inp.candidate_text, "parent": inp.parent_text, "diff": diff or ""}
+    # any hit in judged text is unclean: redacting it would change the edit Jev judges (brief and traces are scrubbed)
     if any(has_hit(text) for text in judged.values()):
         return None, False, "scrub"
 
@@ -341,7 +342,7 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
 
     try:
         if enforce:
-            ensure_state(state_dir, float(lock_doc["eps_drop"]))
+            ensure_state(state_dir, float(lock_doc["eps_drop"]), lock_sha=lock_sha)
         if is_tripped(state_dir):
             return pas("disabled:shadow_revert")
     except OSError:

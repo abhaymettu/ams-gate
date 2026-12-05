@@ -404,3 +404,4 @@ def test_trace_truncation_flag_follows_the_scrubbed_text(tmp_path, monkeypatch):
     sent = request["state"]["traces"][0]
     assert len(sent) == 2000
     assert truncated is True
+
