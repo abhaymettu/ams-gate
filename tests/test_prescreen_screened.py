@@ -6,6 +6,8 @@ import json
 import subprocess
 import sys
 
+import pytest
+
 from ams_gate import gate, gate_many
 from ams_gate.auto.engine import Core, Gate, GateMeta
 from ams_gate.auto.many import read_ledger, report
@@ -374,3 +376,18 @@ def test_screened_summary_line_names_the_screen_not_a_nan_gain(tmp_path) -> None
              prescreen="lint", prescreen_input=drop_input(), prescreen_mode="enforce")
     line = v.summary()
     assert line.startswith("SCREENED:") and "nan" not in line and "Stage 0" in line
+
+
+def test_enforce_mode_reloads_the_frozen_enforce_lock(tmp_path) -> None:
+    """C203: `--prescreen jev --prescreen-mode enforce` with no lock fields picks up the enforce lock already frozen
+    in the state dir (n_good >= 29) instead of refusing for a default lock with no shadow evidence."""
+    import shutil
+
+    from ams_gate.prescreen import make_screen
+    from bench.ac.loop import LOG_ROOT
+
+    shutil.copy(LOG_ROOT / "prescreen.enforce.lock.json", tmp_path / "prescreen.enforce.lock.json")
+    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
+    assert screen is not None
+    with pytest.raises(ValueError):
+        make_screen("jev", mode="enforce", state_dir=tmp_path / "empty", allow_egress="typesafe")

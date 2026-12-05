@@ -91,6 +91,10 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
         from ams_gate.prescreen.jev import validate_base_url
 
         validate_base_url(base_url)
+    if name == "jev" and mode == "enforce" and not jev_kwargs:
+        from ams_gate.prescreen.lock import frozen_enforce_fields
+
+        jev_kwargs = frozen_enforce_fields(state_dir)  # the enforce lock already frozen here, if any
     doc = lock_document(name, mode, **jev_kwargs)
     if name == "jev" and mode == "enforce" and int(doc["shadow_evidence"]["n_good"]) < 29:
         raise ValueError("prescreen jev enforce requires lock shadow_evidence.n_good >= 29")
@@ -120,7 +124,7 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
             try:
                 from ams_gate.prescreen.killswitch import ensure_state, is_tripped
 
-                ensure_state(state_dir, float(doc["eps_drop"]))
+                ensure_state(state_dir, float(doc["eps_drop"]), lock_sha=sha)
                 if is_tripped(state_dir):
                     return PreScreenResult(action="PASS", stage=stage, reason=None, scores={}, max_score=None,
                                            model_id=None, lock_sha=sha, latency_ms=0.0,

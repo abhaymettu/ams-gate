@@ -164,3 +164,22 @@ def write_lock(state_dir: str | Path, name: str, mode: str, **jev_kwargs: Any) -
     if not path.is_file():
         _atomic_write(path, canonical_json(doc) + "\n")
     return sha, path, doc
+
+
+def frozen_enforce_fields(state_dir: str | Path) -> dict[str, Any]:
+    """The Jev fields of the newest valid jev enforce lock in state_dir (prescreen.enforce.lock.json, then
+    prescreen.lock*.json), or {} when none is frozen there."""
+    root = Path(state_dir)
+    paths = [root / "prescreen.enforce.lock.json"] + sorted(root.glob("prescreen.lock*.json"),
+                                                           key=lambda p: p.stat().st_mtime, reverse=True)
+    for path in paths:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(doc, dict) or doc.get("mode") != "enforce" or "jev" not in doc.get("stages", []):
+                continue
+            validate_lock(doc)
+        except (OSError, ValueError, TypeError):
+            continue
+        return {key: copy.deepcopy(doc[key]) for key in JEV_FIELDS}
+    return {}
+
