@@ -472,3 +472,20 @@ def test_g5_counts_enforced_and_audited_stage0_drops(tmp_path: Path) -> None:
     (led / "verdicts.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     assert _stage0_drops(tmp_path) == 2
     assert _stage0_drops(tmp_path / "missing") == 0
+
+
+def test_g3_rival_never_sees_heldout_labels() -> None:
+    """C226 (STATEMENT-V03 G3): the rival is fit on dev-run gate labels only; flipping every held-out label of the dev
+    rows leaves the fitted rival unchanged."""
+    import copy
+
+    from bench.ac.loop import LOG_ROOT
+    from bench.ac.scoring import fit_rival, load_joined
+
+    rows = load_joined(LOG_ROOT)
+    flipped = copy.deepcopy(rows)
+    for r in flipped:
+        if r.get("split") == "dev":
+            r["heldout_label"] = "good" if r["heldout_label"] != "good" else "non-good"
+    a, b = fit_rival(rows, 0.9), fit_rival(flipped, 0.9)
+    assert a["beta"] == b["beta"] and a["threshold"] == b["threshold"] and a["label_source"] == "dev_gate_verdict"

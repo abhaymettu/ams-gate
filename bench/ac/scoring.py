@@ -152,15 +152,17 @@ def choose_threshold(scores: np.ndarray, target_count: int) -> dict[str, Any]:
 
 
 def fit_rival(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
-    """Fit the pre-registered local rival on dev rows only. y = 1 names non-good."""
+    """Fit the pre-registered local rival on dev rows only, with dev-run gate labels (STATEMENT-V03 G3): y = 0 for a
+    gate ACCEPT, 1 for every other dev proposal. Held-out labels are never read here."""
     dev = [r for r in rows if r.get("source") == "loop" and r.get("split") == "dev"]
     if not dev:
         raise ValueError("rival fit needs dev loop rows")
     x = design_matrix(dev)
-    y = np.array([1.0 if r["heldout_label"] == "non-good" else 0.0 for r in dev], dtype=float)
+    accepted = [(r.get("verdict") or {}).get("verdict") == "ACCEPT" for r in dev]
+    y = np.array([0.0 if a else 1.0 for a in accepted], dtype=float)
     beta = irls_logistic(x, y)
     probs = sigmoid(x @ beta)
-    good = np.array([i for i, r in enumerate(dev) if r["heldout_label"] == "good"], dtype=int)
+    good = np.array([i for i, a in enumerate(accepted) if a], dtype=int)
     good_scores = probs[good] if len(good) else np.array([], dtype=float)
     answered = [i for i in good if jev_answered(dev[int(i)]["shadow"])]
     jev_good_drops = sum(1 for i in answered if jev_drop(dev[int(i)]["shadow"], tau))
@@ -175,6 +177,7 @@ def fit_rival(rows: list[dict[str, Any]], tau: float) -> dict[str, Any]:
         "jev_dev_frr": float(target_frr),
         "rival_dev_frr": float(picked["count"] / len(good)) if len(good) else 0.0,
         "rival_dev_good_drops": int(picked["count"]),
+        "label_source": "dev_gate_verdict",
     }
 
 
