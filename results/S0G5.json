@@ -1,0 +1,193 @@
+{
+ "arm": "S0G5",
+ "code_tree": {
+  "ams_gate": "0e4a6acb146c11fb2ea6f7025d155b8941859726",
+  "bench": "b6c0e7cc91844b6a39cbcf48e6efa04cab9d7296"
+ },
+ "command": "python -m bench.s0 g5",
+ "config": {
+  "checks": {
+   "enforce_unlocked": true,
+   "live_call_reduction_ge_0.10": true,
+   "paired_lower_ge_minus_margin": true
+  },
+  "enforce_calls": 372,
+  "enforce_heldout_gain": 0.56,
+  "enforce_selection_gain": 1.0,
+  "live_call_reduction": 0.693069306930693,
+  "margin": 0.04355555555555554,
+  "n_good": 47,
+  "pair_rows": [
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.4933333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 2,
+    "shadow_calls": 40,
+    "shadow_gain": 0.4933333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "format_duration"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.4933333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 3,
+    "shadow_calls": 40,
+    "shadow_gain": 0.4933333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "format_duration"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.4933333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 4,
+    "shadow_calls": 40,
+    "shadow_gain": 0.4933333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "format_duration"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 44,
+    "enforce_gain": 0.5333333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 2,
+    "shadow_calls": 44,
+    "shadow_gain": 0.5333333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "title_case"
+   },
+   {
+    "diff": 0.19999999999999996,
+    "enforce_calls": 44,
+    "enforce_gain": 0.5333333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 3,
+    "shadow_calls": 884,
+    "shadow_gain": 0.33333333333333337,
+    "shadow_selection_gain": 1.0,
+    "task": "title_case"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 44,
+    "enforce_gain": 0.5333333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 4,
+    "shadow_calls": 44,
+    "shadow_gain": 0.5333333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "title_case"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.6533333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 2,
+    "shadow_calls": 40,
+    "shadow_gain": 0.6533333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "wrap_text"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.6533333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 3,
+    "shadow_calls": 40,
+    "shadow_gain": 0.6533333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "wrap_text"
+   },
+   {
+    "diff": 0.0,
+    "enforce_calls": 40,
+    "enforce_gain": 0.6533333333333333,
+    "enforce_selection_gain": 1.0,
+    "run_seed": 4,
+    "shadow_calls": 40,
+    "shadow_gain": 0.6533333333333333,
+    "shadow_selection_gain": 1.0,
+    "task": "wrap_text"
+   }
+  ],
+  "paired_difference": {
+   "bootstrap_lower": 0.0,
+   "bootstrap_resamples": 10000,
+   "point": 0.022222222222222216
+  },
+  "pairs": 9,
+  "shadow_calls": 1212,
+  "shadow_heldout_gain": 0.5377777777777778,
+  "shadow_selection_gain": 1.0,
+  "status": "pass"
+ },
+ "dirty": false,
+ "git_commit": "e8212bb049a8a6278fdc59fb4e4c68fcd649a0f1",
+ "logs": "results/logs/AC",
+ "metrics": {
+  "enforce_heldout_gain": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.56
+  },
+  "enforce_selection_gain": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1.0
+  },
+  "live_call_reduction": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.693069306930693
+  },
+  "margin": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.04355555555555554
+  },
+  "paired_difference.bootstrap_lower": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.0
+  },
+  "paired_difference.point": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.022222222222222216
+  },
+  "shadow_heldout_gain": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 0.5377777777777778
+  },
+  "shadow_selection_gain": {
+   "ci_high": null,
+   "ci_low": null,
+   "n": 9,
+   "value": 1.0
+  }
+ },
+ "n": 9,
+ "pass_bar": "paired held-out gain lower bound >= -m and live call reduction >= 0.10",
+ "passed": true,
+ "seeds": [
+  410,
+  7
+ ],
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}
