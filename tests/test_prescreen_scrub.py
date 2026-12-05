@@ -138,9 +138,20 @@ def test_deny_list_blocks_unverifiable_candidate_or_parent_and_allows_diff_only(
     assert (r.action, r.status, r.reason) == ("PASS", "oversize", "deny_unverifiable")
     assert calls == []
 
+    # C210/C211/C251: a clean named diff is sent even when the host also gave parent text; the parent is withheld
     with_parent = fixed_input()
+    assert with_parent.parent_text and with_parent.diff
     request, _, blocked = prepare(with_parent, tmp_path)
-    assert request is None and blocked == "deny_unverifiable"
+    assert blocked is None and request is not None
+    assert "diff" in request["state"]
+    assert "parent" not in request["state"] and "candidate" not in request["state"]
+    assert with_parent.parent_text not in str(request)
+    # whole-file text that is withheld is not judged: a secret only in a denied file's parent or candidate text
+    # does not stop the filtered diff from going
+    leaky = PreScreenInput(**{**with_parent.__dict__, "parent_text": "api_key = 'sk-" + "x" * 30 + "'\n",
+                              "candidate_text": "api_key = 'sk-" + "y" * 30 + "'\n"})
+    request, _, blocked = prepare(leaky, tmp_path)
+    assert blocked is None and request is not None and "sk-" not in str(request)
 
     diff_only = PreScreenInput(**{**base.__dict__, "parent_text": ""})
     request, _, blocked = prepare(diff_only, tmp_path)

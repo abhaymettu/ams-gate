@@ -242,15 +242,18 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
     max_chars = int(lock_doc["max_chars"])
     deny_patterns = read_deny_globs(state_dir)
     diff = filter_diff(inp.diff, deny_patterns) if inp.diff is not None else None
-    # with a deny list only a diff whose every file can be named is sent; whole-file text cannot be checked
-    if deny_patterns and (diff is None or bool(inp.parent_text)):
+    # with a deny list only a diff whose every file can be named is sent; whole-file text (parent or candidate)
+    # cannot be checked against the list, so it is withheld, and no nameable diff means nothing is sent
+    if deny_patterns and diff is None:
         return None, False, "deny_unverifiable"
-    if len(inp.candidate_text) > max_chars or len(inp.parent_text) > max_chars or (
+    parent_text = "" if deny_patterns else inp.parent_text
+    candidate_text = "" if deny_patterns else inp.candidate_text  # never sent beside a diff; judged only without a list
+    if len(candidate_text) > max_chars or len(parent_text) > max_chars or (
         diff is not None and len(diff) > max_chars
     ):
         return None, False, "max_chars"
 
-    judged = {"candidate": inp.candidate_text, "parent": inp.parent_text, "diff": diff or ""}
+    judged = {"candidate": candidate_text, "parent": parent_text, "diff": diff or ""}
     # any hit in judged text is unclean: redacting it would change the edit Jev judges (brief and traces are scrubbed)
     if any(has_hit(text) for text in judged.values()):
         return None, False, "scrub"
@@ -267,8 +270,8 @@ def prepare_request(inp: PreScreenInput, lock_doc: dict[str, Any], state_dir: st
         state["diff"] = clean(diff)
     else:
         state["candidate"] = clean(inp.candidate_text)
-    if inp.parent_text:
-        state["parent"] = clean(inp.parent_text)
+    if parent_text:
+        state["parent"] = clean(parent_text)
     trace_truncated = False
     if not no_traces and inp.traces:
         traces = []
