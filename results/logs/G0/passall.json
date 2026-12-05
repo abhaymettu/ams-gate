@@ -1,0 +1,41 @@
+{
+ "arms": {
+  "G2": {
+   "changed": 0,
+   "undetermined": 0,
+   "verdicts": 30000,
+   "verdicts_off": 30000
+  },
+  "H1v2": {
+   "changed": 0,
+   "undetermined": 0,
+   "verdicts": 8,
+   "verdicts_off": 8
+  },
+  "K1v2": {
+   "changed": 0,
+   "undetermined": 0,
+   "verdicts": 2000,
+   "verdicts_off": 2000
+  },
+  "N0v2": {
+   "changed": 0,
+   "undetermined": 0,
+   "verdicts": 50351,
+   "verdicts_off": 50351
+  },
+  "S1v2": {
+   "changed": 0,
+   "undetermined": 0,
+   "verdicts": 460307,
+   "verdicts_off": 460307
+  }
+ },
+ "code_tree": {
+  "ams_gate": "7b7978b384bdc711da39880e4602e0c23952a6c2",
+  "bench": "917a2e5c930951bd218c81ba7471dee30b2c4222"
+ },
+ "dirty": false,
+ "smoke": false,
+ "statement_sha256": "d0bec4bc317f2debd1d8604ed427e59bd52d4137ab6e67bd835e0f455b0536d0"
+}
