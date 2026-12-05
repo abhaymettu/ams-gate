@@ -94,6 +94,7 @@ def test_report_excludes_screened_and_counts_them(tmp_path) -> None:
     assert (r["gates"], r["screened"], r["verdicts"]["SCREENED"]) == (1, 1, 1)
     assert r["false_keep_bound"] == entries[1]["verdict"]["alpha"]
     assert r["prescreen_pass_accept_rate"] == 1.0
+    assert r["pre_screen_accept_rate"] == 0.5  # ACCEPTs over every proposed edit, measured before any is screened
 
 
 def test_gate_many_screens_all_children_before_rows() -> None:

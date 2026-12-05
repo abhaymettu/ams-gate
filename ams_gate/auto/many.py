@@ -82,6 +82,9 @@ def report(state_dir: str) -> dict[str, Any]:
         passed = [e for e in active if ((e.get("verdict") or {}).get("prescreen") or {}).get("action") == "PASS"]
         pass_accepts = sum((e.get("verdict") or {}).get("verdict") == "ACCEPT" for e in passed)
         out["screened"] = n_screened
+        # DESIGN-V03 8: the pre-screen rate (ACCEPTs over every proposed edit) beside the passes' rate, because the
+        # screen enriches what reaches the gate
+        out["pre_screen_accept_rate"] = accepts / len(entries)
         out["accept_rate"] = accepts / len(active) if active else None
         out["prescreen_pass_accept_rate"] = pass_accepts / len(passed) if passed else None
     return out
