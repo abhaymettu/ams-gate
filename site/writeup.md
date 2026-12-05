@@ -67,11 +67,11 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
 | H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
-| AC | agent-code loop, the Stage-0 corpus | | not yet run | | |
-| S0G1 | Stage-0 null calibration with screens | | not yet run | | |
-| S0G2 | Stage-0 known answer | | not yet run | | |
-| S0G3 | Stage-0 rival and placebo | | not yet run | | |
-| S0G4 | Stage-0 eval-call reduction | | not yet run | | |
+| AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
+| S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
+| S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
+| S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
+| S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
 | S0G5 | Stage-0 end-to-end held-out gain | | not yet run | | |
 | S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 

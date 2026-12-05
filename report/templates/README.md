@@ -110,7 +110,7 @@ Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.m
 
 ## v0.3: Stage-0 prescreen
 
-v0.3 adds an optional screen in front of the gate that drops junk edits before they cost eval calls. It reads the
+v0.3 adds an optional screen in front of the gate, meant to drop junk edits before they cost eval calls. It reads the
 edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
 kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
 
@@ -142,8 +142,11 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 | S0G5 | end-to-end held-out gain | {{S0G5@status}} | {{S0G5@checks}} |
 | S0G8 | audit and kill switch | {{S0G8@status}} | {{S0G8@checks}} |
 
-An arm marked not yet run has no data in this release; until S0G2 to S0G4 report, keep either screen in shadow
-mode. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
+Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
+these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
+good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
+what they would drop, not in enforce. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every
+metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits

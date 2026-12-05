@@ -116,7 +116,7 @@ Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.m
 
 ## v0.3: Stage-0 prescreen
 
-v0.3 adds an optional screen in front of the gate that drops junk edits before they cost eval calls. It reads the
+v0.3 adds an optional screen in front of the gate, meant to drop junk edits before they cost eval calls. It reads the
 edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
 kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
 
@@ -140,16 +140,19 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 
 | arm | tests | result | sub-checks |
 |---|---|---|---|
-| AC | agent-code loop, the Stage-0 corpus | (not yet run) | (not yet run) |
-| S0G1 | null calibration with screens | (not yet run) | (not yet run) |
-| S0G2 | known answer | (not yet run) | (not yet run) |
-| S0G3 | rival and placebo | (not yet run) | (not yet run) |
-| S0G4 | eval-call reduction | (not yet run) | (not yet run) |
+| AC | agent-code loop, the Stage-0 corpus | reported | none recorded |
+| S0G1 | null calibration with screens | pass | 64 of 64 sub-checks passed |
+| S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
+| S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
+| S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
 | S0G5 | end-to-end held-out gain | (not yet run) | (not yet run) |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
-An arm marked not yet run has no data in this release; until S0G2 to S0G4 report, keep either screen in shadow
-mode. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
+Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
+these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
+good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
+what they would drop, not in enforce. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every
+metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits

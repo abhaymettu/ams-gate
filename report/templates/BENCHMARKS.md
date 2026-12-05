@@ -270,6 +270,10 @@ Result: **{{S0G3@status}}**; {{S0G3@checks}}. Pass bar: {{S0G3@pass_bar}}. Comma
 {{table:S0G3}}
 
 Planted rows count as held-out non-good. The rival is fitted on held-out labels of every dev proposal.
+The bar compares junk recall only. On the dev runs selection gain alone separates good from junk, so the fitted
+rival's threshold falls to almost zero and it drops nearly every held-out edit, good ones included: its own
+false-drop rate on held-out good edits, outside the bar and measured after the fact, is above the S0G2 bar. Jev
+lost this test, and the rival is no usable stage either.
 {{/arm}}
 
 ### S0G4: eval-call reduction
