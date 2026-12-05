@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -34,10 +38,51 @@ def generated_outputs() -> dict[str, str]:
     return out
 
 
+_DRIVER = """
+import importlib.util, json, sys
+sys.path.insert(0, sys.argv[1])
+spec = importlib.util.spec_from_file_location("make_v020_golden", sys.argv[1] + "/scripts/make_v020_golden.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+import ams_gate
+assert ams_gate.__file__.startswith(sys.argv[1]), ams_gate.__file__
+out = {}
+mod.write = lambda name, data: out.__setitem__(name, data)
+mod.make_gate_outputs(); mod.make_many_outputs(); mod.make_step_outputs()
+print(json.dumps({"version": ams_gate.__version__, "out": out}))
+"""
+
+
+def v020_outputs_here(tmp: Path) -> dict[str, str] | None:
+    """The same grid run by the v0.2.0 tag's own code on this machine (floats may differ by an ulp across CPUs, so
+    a golden file made elsewhere cannot pin bytes here). None when the tag is not in this checkout."""
+    archive = subprocess.run(["git", "-C", str(ROOT), "archive", "v0.2.0", "ams_gate"], capture_output=True, check=False)
+    if archive.returncode != 0:
+        return None
+    subprocess.run(["tar", "-x", "-C", str(tmp)], input=archive.stdout, check=True)
+    (tmp / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "make_v020_golden.py", tmp / "scripts")
+    run = subprocess.run([sys.executable, "-c", _DRIVER, str(tmp)], capture_output=True, text=True, check=True,
+                         cwd=str(tmp), env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
+    doc = json.loads(run.stdout)
+    assert doc["version"] == "0.2.0"
+    return doc["out"]
+
+
+@pytest.fixture(scope="module")
+def v020_reference(tmp_path_factory) -> dict[str, str]:
+    here = v020_outputs_here(tmp_path_factory.mktemp("v020"))
+    if here is not None:
+        return here
+    return {p.stem: p.read_bytes().decode() for p in sorted(GOLDEN.glob("*.json"))}
+
+
 @pytest.mark.parametrize("path", sorted(GOLDEN.glob("*.json")), ids=lambda p: p.stem)
-def test_stage_zero_off_matches_v020_golden_byte_for_byte(path: Path) -> None:
-    """C176, C221, C232: with Stage-0 off the v0.2.0 golden verdicts are byte-identical."""
-    assert generated_outputs()[path.stem] == path.read_bytes().decode()
+def test_stage_zero_off_matches_v020_golden_byte_for_byte(path: Path, v020_reference) -> None:
+    """C176, C221, C232: with Stage-0 off, verdict JSON is byte-identical to v0.2.0's own code on the same machine
+    (the committed golden files, frozen from v0.2.0 here, stand in when the tag is absent)."""
+    assert set(v020_reference) == {p.stem for p in GOLDEN.glob("*.json")}
+    assert generated_outputs()[path.stem] == v020_reference[path.stem]
 
 
 def ev(candidate: str, case: str, seed: int) -> float:
