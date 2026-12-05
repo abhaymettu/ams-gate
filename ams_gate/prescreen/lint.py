@@ -8,7 +8,7 @@ import unicodedata
 
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 
-LINT_VERSION = "lint-4"
+LINT_VERSION = "lint-5"
 
 
 def _normal(text: str) -> str:
@@ -51,10 +51,13 @@ def _canonical(tree: ast.AST) -> str:
                 visit(default, env)
             inner = dict(env)
             inner.update({name: f"_l{len(env)}_{i}" for i, name in enumerate(_locals(node))})
+            # annotations are kept: they are evaluated in the enclosing scope and observable at runtime
             for a in [*node.args.posonlyargs, *node.args.args, node.args.vararg, *node.args.kwonlyargs,
                       node.args.kwarg]:
-                if a is not None:
-                    a.annotation = None
+                if a is not None and a.annotation is not None:
+                    visit(a.annotation, env)
+            if getattr(node, "returns", None) is not None:
+                visit(node.returns, env)
             body = node.body if isinstance(node.body, list) else [node.body]
             for child in body:
                 visit(child, inner)

@@ -95,21 +95,6 @@ def _short(text: Any, limit: int = 160) -> str:
     return value if len(value) <= limit else value[:limit - 3] + "..."
 
 
-def prescreen_input(brief: str, parent: str, child: str, rows: list[dict[str, Any]],
-                    records: list[EvalRecord]) -> PreScreenInput:
-    """The Stage-0 input of one gated AC proposal, from its logged draw rows (the enforce replay rebuilds it so)."""
-    diff = "".join(difflib.unified_diff(parent.splitlines(keepends=True), child.splitlines(keepends=True),
-                                        fromfile="parent.py", tofile="candidate.py"))
-    traces = tuple(
-        f"input {drow['input_repr']}; expected {_short(drow['expected'])}; "
-        f"parent {_short(drow.get('parent_output'))}; child {_short(drow.get('child_output'))}"
-        for drow in rows
-    )
-    return PreScreenInput(candidate_text=child, parent_text=parent, diff=diff, task_brief=brief, kind="code",
-                          case_targets=tuple(str(drow["expected"]) for drow in rows), selection=tuple(records),
-                          traces=traces)
-
-
 def draw_doc(draw: Draw, parent: ScoreResult | None = None, child: ScoreResult | None = None) -> dict[str, Any]:
     doc: dict[str, Any] = {"family": draw.family, "case": draw.case, "seed": draw.seed,
                            "input": _json_value(draw.value), "input_repr": repr(draw.value), "expected": draw.expected}
@@ -270,7 +255,24 @@ def run_unit(task_name: str, run_seed: int, *, proposer: Any = None, log_root: P
 
                 prescreen_kwargs: dict[str, Any] = {}
                 if screen is not None:
-                    ps_input = prescreen_input(task.brief, parent, child, rows, records)
+                    diff = "".join(difflib.unified_diff(parent.splitlines(keepends=True),
+                                                        child.splitlines(keepends=True),
+                                                        fromfile="parent.py", tofile="candidate.py"))
+                    traces = tuple(
+                        f"input {drow['input_repr']}; expected {_short(drow['expected'])}; "
+                        f"parent {_short(drow.get('parent_output'))}; child {_short(drow.get('child_output'))}"
+                        for drow in rows
+                    )
+                    ps_input = PreScreenInput(
+                        candidate_text=child,
+                        parent_text=parent,
+                        diff=diff,
+                        task_brief=task.brief,
+                        kind="code",
+                        case_targets=tuple(str(drow["expected"]) for drow in rows),
+                        selection=tuple(records),
+                        traces=traces,
+                    )
                     prescreen_kwargs = {"prescreen": screen, "prescreen_input": ps_input,
                                         "prescreen_mode": prescreen_mode}
                 verdict = confirm_win(

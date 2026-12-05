@@ -112,11 +112,12 @@ Stage 2  counterfactual flip probe on ACCEPT         ACCEPT | UNDISCRIMINATED
 3.1 Stage-0a, deterministic, run first whenever `--prescreen` is not `none`:
 
 - `noop`: child text equals parent text after Unicode NFKC, whitespace collapse and case fold; or the diff is empty
-  after the same normalization. For `kind = "code"` (lint-4) the comparison is the Python AST, which drops comments
+  after the same normalization. For `kind = "code"` (lint-5) the comparison is the Python AST, which drops comments
   and layout but keeps string literals exactly, case and nesting (a case change of a free name or a re-indented
   statement changes behaviour), with each function's local names renamed to their first-occurrence index, so a
   consistent rename of locals is a noop and a rename that captures another name is not. Parameters keep their names
-  (a parameter's name is part of the call contract, so renaming one is a real edit; lint-3 renamed them). Text that does not parse as
+  (a parameter's name is part of the call contract, so renaming one is a real edit; lint-3 renamed them), and
+  parameter and return annotations are kept (they are evaluated and observable; lint-4 erased parameter annotations). Text that does not parse as
   Python, or holds no statement, compares by its exact lines with trailing space and blank lines removed.
 - `answer_leak`: the child contains a string from `case_targets` that the parent does not, where the string has at
   least 8 characters, at least one non-digit character, and matches on token boundaries (not inside a longer word or

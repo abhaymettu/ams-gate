@@ -89,9 +89,9 @@ def replay_recorded(log_root: str | Path = LOG_ROOT) -> dict[str, Any]:
     import os
     import tempfile
 
-    from ams_gate.contracts import EvalRecord
     from ams_gate.prescreen import LINT_VERSION
-    from bench.ac.loop import prescreen_input
+    from bench.ac.corpus import loop_row
+    from bench.ac.evidence import prescreen_input
     from bench.ac.tasks import TASKS
 
     root = Path(log_root)
@@ -114,9 +114,8 @@ def replay_recorded(log_root: str | Path = LOG_ROOT) -> dict[str, Any]:
                 rec = (row.get("verdict") or {}).get("prescreen")
                 if not rec:
                     continue
-                records = [EvalRecord(r["candidate"], r["case"], int(r["seed"]), r["split"], float(r["score"]))
-                           for r in row["selection"]]
-                inp = prescreen_input(task.brief, row["parent_source"], row["child_source"], row["draws"], records)
+                # the corpus builder makes the exact input the run's loop built; the label is not part of it
+                inp = prescreen_input(loop_row(task.name, unit, row, {"good": False}))
                 with tempfile.TemporaryDirectory() as state:
                     screen = make_screen("jev", mode="enforce", state_dir=state, allow_egress="typesafe",
                                          _replay_failed_ship_lock=True,

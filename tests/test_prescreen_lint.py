@@ -77,7 +77,7 @@ def test_lint_and_none_make_zero_network_calls(monkeypatch: pytest.MonkeyPatch, 
     assert make_screen("none", state_dir=tmp_path) is None
     screen = make_screen("lint", mode="enforce", state_dir=tmp_path)
     assert screen is not None
-    assert LINT_VERSION == "lint-4"
+    assert LINT_VERSION == "lint-5"
     screen(PreScreenInput(candidate_text="child", parent_text="parent"))
     assert calls == []
 
@@ -165,3 +165,17 @@ def test_code_parameter_rename_is_not_a_noop() -> None:
     assert act("def f(*, b=1):\n    b = b + 1\n    return b\n", "def f(*, a=1):\n    a = a + 1\n    return a\n") == "PASS"
     assert act("g = lambda t: t\n", "g = lambda s: s\n") == "PASS"
     assert act("def f(x):\n    m = x\n    return m\n", "def f(x):\n    n = x\n    return n\n") == "DROP"
+
+
+def test_code_annotation_edit_is_not_a_noop() -> None:
+    """plain-2: annotations are evaluated and observable (__annotations__, typing.get_type_hints), so an
+    annotation-only edit is a real edit; a consistent local rename beside unchanged annotations stays a noop."""
+
+    def act(c, p):
+        return lint(PreScreenInput(candidate_text=c, parent_text=p, kind="code")).action
+
+    assert act("def f(x: str):\n    return x\n", "def f(x: int):\n    return x\n") == "PASS"
+    assert act("def f(*, k: str = 'a'):\n    return k\n", "def f(*, k: int = 'a'):\n    return k\n") == "PASS"
+    assert act("def f(x) -> str:\n    return x\n", "def f(x) -> int:\n    return x\n") == "PASS"
+    assert act("def f(x: int) -> int:\n    m = x\n    return m\n",
+               "def f(x: int) -> int:\n    n = x\n    return n\n") == "DROP"

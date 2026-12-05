@@ -12,6 +12,7 @@ from jev_test_support import FixtureTransport, response_for
 from test_ac import FakeProposer
 
 from ams_gate.prescreen.jev import audit_selected, prepare_request
+from ams_gate.prescreen import input_digest
 from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.store import atomic_write_json, request_key
 from bench import s0
@@ -226,14 +227,16 @@ def test_margin_refuses_overwrite(tmp_path: Path) -> None:
 
 
 def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) -> tuple[Path, FixtureTransport]:
-    """Pick a deterministic synthetic tau whose planted-like drop is not in the audit sample."""
+    """Pick a deterministic synthetic tau whose planted-like drop is in neither stage's audit sample."""
     base = next(r for r in rows if r["source"] == "loop" and r["run_seed"] == 2 and r["iteration"] == 2)
     for tau in (0.90, 0.91, 0.92, 0.93, 0.94, 0.95):
         doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29, "ship_rule": "passed"})
         sha = lock_sha256(doc)
         request, _tr, blocked = prepare_request(prescreen_input(base), doc, root)
         assert blocked is None and request is not None
-        if not audit_selected(sha, request_key(sha, canonical_json(request)), 0.10):
+        jev_audited = audit_selected(sha, request_key(sha, canonical_json(request)), 0.10)
+        lint_audited = audit_selected(sha, input_digest(prescreen_input(base)), 0.10)  # a Stage-0a drop is audited too
+        if not jev_audited and not lint_audited:
             lock_path = tmp_path / "prescreen.enforce.lock.json"
             atomic_write_json(lock_path, doc)
             return lock_path, fixture_transport(rows, doc, root, tmp_path / "enforce-fixtures")
