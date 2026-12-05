@@ -147,6 +147,15 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_replay_enforce(args: argparse.Namespace) -> int:
+    """Bench-only: replay the recorded enforce runs under the frozen lock whose ship rule FAILED (never a ship path)."""
+    from bench.ac.enforce import replay_recorded
+
+    got = replay_recorded(args.log_root or LOG_ROOT)
+    print(json.dumps({k: v for k, v in got.items() if k != "rows"}, sort_keys=True))
+    return 0 if got["reproduced"] == got["screened_rows"] else 1
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m bench.ac")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -174,6 +183,7 @@ def parser() -> argparse.ArgumentParser:
     add("margin", margin_main)
     add("status", cmd_status)
     add("summary", cmd_summary)
+    add("replay-enforce", cmd_replay_enforce)
     return p
 
 

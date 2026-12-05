@@ -470,9 +470,9 @@ def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any
     for d, unit in completed_units(root):
         if int(unit["run_seed"]) in (2, 3, 4):
             shadow.append((d, unit, label_unit(d, sandbox=sandbox)))
-    from ams_gate.prescreen.lock import lock_sha256
+    from bench.ac.evidence import frozen_lock_sha
 
-    want_sha = lock_sha256(lock)
+    want_sha = frozen_lock_sha(lock)
     enforce = []
     for d, unit in _enforce_units(root):
         got_sha = (unit.get("prescreen") or {}).get("lock_sha256")

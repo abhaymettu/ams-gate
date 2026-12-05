@@ -80,11 +80,14 @@ def _run_circuit(state_dir: str | Path, sha: str | None) -> dict[str, Any]:
 
 
 def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".ams-gate",
-                allow_egress: str | None = None, no_traces: bool = False, **jev_kwargs: Any) -> Screen | None:
+                allow_egress: str | None = None, no_traces: bool = False, _replay_failed_ship_lock: bool = False,
+                **jev_kwargs: Any) -> Screen | None:
     """Build a frozen built-in screen. `none` means no screen at all, so the v0.2 path stays byte-identical.
 
     Stage-0b egress is acknowledged per invocation with ``allow_egress="typesafe"`` only. Private test transports and
     loopback base URLs are keyword-only implementation details; neither is written to the lock.
+    ``_replay_failed_ship_lock`` is the bench's replay of enforce runs recorded under a lock whose ship rule failed
+    (bench.ac.enforce.replay_recorded); it accepts only such a lock, and no public path sets it.
     """
     if name not in ("none", "lint", "jev"):
         raise ValueError(f"prescreen must be one of none, lint, jev, got {name!r}")
@@ -108,7 +111,10 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
     doc = lock_document(name, mode, **jev_kwargs)
     if name == "jev" and mode == "enforce" and int(doc["shadow_evidence"]["n_good"]) < 29:
         raise ValueError("prescreen jev enforce requires lock shadow_evidence.n_good >= 29")
-    if name == "jev" and mode == "enforce" and doc["shadow_evidence"].get("ship_rule") != "passed":
+    ship_rule = doc["shadow_evidence"].get("ship_rule")
+    if _replay_failed_ship_lock and (name, mode, ship_rule) != ("jev", "enforce", "failed"):
+        raise ValueError("a failed-ship replay needs a jev enforce lock whose ship rule is failed")
+    if name == "jev" and mode == "enforce" and ship_rule != "passed" and not _replay_failed_ship_lock:
         # STATEMENT-V03 ship rule: Stage 0b enforce only after G2, G3 and G4 pass on the shadow corpus
         raise ValueError("prescreen jev enforce requires a lock whose shadow_evidence records ship rule passed")
     try:

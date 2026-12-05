@@ -134,3 +134,17 @@ def load_json(path: str | Path) -> dict[str, Any]:
 
 def enforce_lock(log_root: str | Path) -> dict[str, Any]:
     return load_json(Path(log_root) / ENFORCE_LOCK_FILE)
+
+
+def frozen_lock_sha(lock: dict[str, Any]) -> str:
+    """The sha the enforce runs recorded. A ship rule of "failed" is a verdict written into the lock after those runs
+    (G2 to G4 scored on them), so it is left out of the hash; "pending" and "passed" are frozen with the lock."""
+    import copy
+
+    from ams_gate.prescreen.lock import lock_sha256
+
+    doc = copy.deepcopy(lock)
+    ev = doc.get("shadow_evidence")
+    if isinstance(ev, dict) and ev.get("ship_rule") == "failed":
+        del ev["ship_rule"]
+    return lock_sha256(doc)

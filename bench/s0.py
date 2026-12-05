@@ -93,9 +93,9 @@ def cmd_g3(args: argparse.Namespace, argv: list[str]) -> int:
 def cmd_g4(args: argparse.Namespace, argv: list[str]) -> int:
     rows = load_joined(args.log_root or LOG_ROOT)
     lock = _lock(args)
-    from ams_gate.prescreen.lock import lock_sha256
+    from bench.ac.evidence import frozen_lock_sha
 
-    got = compute_g4(rows, float(lock["tau"]), lock_sha=lock_sha256(lock), rho=float(lock["rho"]), boot=args.boot)
+    got = compute_g4(rows, float(lock["tau"]), lock_sha=frozen_lock_sha(lock), rho=float(lock["rho"]), boot=args.boot)
     c = got["calls"]
     red = got["reduction"]
     metrics = {
