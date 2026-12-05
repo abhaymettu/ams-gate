@@ -69,6 +69,16 @@ def run_screen(screen: Screen, inp: PreScreenInput) -> PreScreenResult:
     return res
 
 
+# I13 circuit state per run: one entry per (state dir, lock), shared by every screen this process builds for it, so
+# the documented prescreen="jev" path (a fresh screen per gate call) still opens after 3 consecutive errors in a loop
+_CIRCUITS: dict[tuple[str, str | None], dict[str, Any]] = {}
+
+
+def _run_circuit(state_dir: str | Path, sha: str | None) -> dict[str, Any]:
+    key = (str(Path(state_dir).resolve()), sha)
+    return _CIRCUITS.setdefault(key, {"open": False, "errors": 0})
+
+
 def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".ams-gate",
                 allow_egress: str | None = None, no_traces: bool = False, **jev_kwargs: Any) -> Screen | None:
     """Build a frozen built-in screen. `none` means no screen at all, so the v0.2 path stays byte-identical.
@@ -108,7 +118,7 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
         sha, lock_error = None, True
 
     warned: set[str] = set()
-    circuit = {"open": False, "errors": 0}
+    circuit = _run_circuit(state_dir, sha)
 
     def warn_once(status: str) -> None:
         if status not in warned:

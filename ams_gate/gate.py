@@ -137,6 +137,7 @@ def gate(
     prescreen: Any = None,
     prescreen_input: Any = None,
     prescreen_mode: str = "shadow",
+    allow_egress: str | None = None,
     **auto_kwargs: Any,
 ) -> Verdict:
     """Decide for child over parent on fresh pairs. mode="auto" (default, DESIGN-V02) routes by the declared outcome
@@ -149,7 +150,7 @@ def gate(
                          selection=selection, alpha=alpha, min_gain=min_gain, max_pairs=max_pairs, prior=prior,
                          plan=plan, bounds=bounds, outcome=outcome, min_effect=min_effect, alpha_f=alpha_f,
                          cache=cache, prescreen=prescreen, prescreen_input=prescreen_input,
-                         prescreen_mode=prescreen_mode, **auto_kwargs)
+                         prescreen_mode=prescreen_mode, allow_egress=allow_egress, **auto_kwargs)
     ps_state_dir = ".ams-gate"
     if prescreen is not None and prescreen != "none" and "state_dir" in auto_kwargs:
         # Stage-0 lock and kill-switch state follow the caller's state_dir; with Stage 0 off v0.1 still refuses it
@@ -193,7 +194,7 @@ def gate(
             should_drop,
         )
 
-        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=ps_state_dir)
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=ps_state_dir, allow_egress=allow_egress)
         if screen is not None:
             inp = input_or_default(prescreen_input, parent=parent, child=child, selection=sel)
             ps_result = run_prescreen(screen, inp, mode=prescreen_mode)

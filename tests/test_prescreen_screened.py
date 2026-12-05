@@ -362,7 +362,7 @@ def test_v01_modes_pass_state_dir_to_the_prescreen(tmp_path, monkeypatch) -> Non
     from ams_gate.prescreen import plumbing
 
     seen = []
-    monkeypatch.setattr(plumbing, "resolve_screen", lambda p, mode, state_dir: seen.append(state_dir))
+    monkeypatch.setattr(plumbing, "resolve_screen", lambda p, mode, state_dir, allow_egress=None: seen.append(state_dir))
     gate(ev, parent="p", child="c", cases=["a", "b", "c", "d"], seeds=list(range(6)), mode="sequential",
          bounds=(0.0, 1.0), prescreen="lint", prescreen_mode="enforce", state_dir=str(tmp_path))
     assert seen == [str(tmp_path)]

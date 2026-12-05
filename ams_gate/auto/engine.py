@@ -335,7 +335,8 @@ class Gate:
                  sel_cases: Iterable[str] = (), meta: GateMeta | None = None,
                  known_parent: dict[tuple[str, int], float] | None = None, strata: dict[str, str] | None = None,
                  strata_weights: dict[str, float] | None = None, prescreen: Any = None,
-                 prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None):
+                 prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None,
+                 allow_egress: str | None = None):
         if parent == child:
             raise ValueError("parent and child must differ")
         self.core, self.parent, self.child = core, parent, child
@@ -366,7 +367,7 @@ class Gate:
         if self.prescreen is None and prescreen is not None and prescreen != "none":
             from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen, switch_dir
 
-            screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=".ams-gate")
+            screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=".ams-gate", allow_egress=allow_egress)
             if screen is not None:
                 inp = input_or_default(prescreen_input, parent=parent, child=child)
                 self.prescreen = run_prescreen(screen, inp, mode=prescreen_mode)
@@ -693,7 +694,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
               hooked: bool = False, ledger: bool = True, strata: dict[str, str] | None = None,
               strata_weights: dict[str, float] | None = None, prescreen: Any = None,
               prescreen_input: Any = None, prescreen_mode: str = "shadow", _prescreen_result: Any = None,
-              _prescreen_state_dir: str | None = None) -> Any:
+              _prescreen_state_dir: str | None = None, allow_egress: str | None = None) -> Any:
     """mode="auto" (DESIGN-V02): route by the declared outcome, fix the horizon before the first row, then run Gate."""
     from ams_gate.auto import cache as cache_mod
     from ams_gate.auto import planner
@@ -723,7 +724,8 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
     if ps_result is None and prescreen is not None and prescreen != "none":
         from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen
 
-        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or cache_root or ".ams-gate")
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or cache_root or ".ams-gate",
+                                allow_egress=allow_egress)
         if screen is not None:
             inp = input_or_default(prescreen_input, parent=parent, child=child, selection=sel)
             ps_result = run_prescreen(screen, inp, mode=prescreen_mode)

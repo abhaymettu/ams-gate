@@ -111,7 +111,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
               cases: Sequence[str], selection: Sequence[EvalRecord] = (), alpha: float = 0.05,
               state_dir: str | None = ".ams-gate", cache: bool = True, prescreen: Any = None,
               prescreen_inputs: dict[str, Any] | None = None, prescreen_mode: str = "shadow",
-              **gate_kwargs: Any) -> tuple[str | None, dict[str, Verdict]]:
+              allow_egress: str | None = None, **gate_kwargs: Any) -> tuple[str | None, dict[str, Verdict]]:
     """Gate K children against one parent on the parent's shared stream (one parent call per row). Each ACCEPT test
     runs at alpha / K (Bonferroni); futility stays at alpha_f per child. Returns the accepted child with the largest
     stored_gain (or None) and every verdict. P(any false ACCEPT) <= alpha by the union bound, whatever the children's
@@ -127,7 +127,8 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
     if prescreen is not None and prescreen != "none":
         from ams_gate.prescreen.plumbing import input_or_default, resolve_screen, run_prescreen, switch_dir
 
-        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or ".ams-gate")
+        screen = resolve_screen(prescreen, mode=prescreen_mode, state_dir=state_dir or ".ams-gate",
+                                allow_egress=allow_egress)
         switch_state = switch_dir(screen, state_dir)
         if screen is not None:
             for child in kids:

@@ -12,14 +12,16 @@ from ams_gate.prescreen import make_screen, run_screen
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult, Screen
 
 
-def resolve_screen(prescreen: Screen | str | None, *, mode: str, state_dir: str | None) -> Screen | None:
-    """The screen object for one gate run, or None when Stage-0 is off. Bad startup configuration raises."""
+def resolve_screen(prescreen: Screen | str | None, *, mode: str, state_dir: str | None,
+                   allow_egress: str | None = None) -> Screen | None:
+    """The screen object for one gate run, or None when Stage-0 is off. Bad startup configuration raises.
+    `allow_egress` is the per-invocation Stage-0b acknowledgement for a built-in name; a screen object carries its own."""
     if prescreen is None or prescreen == "none":
         return None
     if mode not in ("shadow", "enforce"):
         raise ValueError(f"prescreen_mode must be shadow or enforce, got {mode!r}")
     if isinstance(prescreen, str):
-        return make_screen(prescreen, mode=mode, state_dir=state_dir or ".ams-gate")
+        return make_screen(prescreen, mode=mode, state_dir=state_dir or ".ams-gate", allow_egress=allow_egress)
     if callable(prescreen):
         return prescreen
     raise ValueError(f"prescreen must be a screen, one of none, lint, jev, or None, got {type(prescreen).__name__}")
