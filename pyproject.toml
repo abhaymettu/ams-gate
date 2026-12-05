@@ -1,6 +1,6 @@
 [project]
 name = "ams-gate"
-version = "0.2.0"
+version = "0.3.0"
 description = "Keep only the gains that replicate: a reliability and counterfactual accept step for self-improving agent loops."
 readme = "README.md"
 license = { text = "MIT" }
