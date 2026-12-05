@@ -446,3 +446,29 @@ def test_a_logged_accept_jev_drops_counts_against_g2() -> None:
     got = compute_g2([*held, accept], 0.5)
     assert got["frr"]["stage0b"]["drop"] == base["drop"] + 1 and got["frr"]["stage0b"]["n"] == base["n"] + 1
     assert got["jev_logged_accept_drops_not_good"] == 1
+
+
+def test_g5_is_undetermined_when_the_screen_dropped_nothing() -> None:
+    """C228: G5 measures Stage 0 end to end; with zero Stage-0 drops (enforced or audited) in the enforce runs the
+    arm cannot pass, because any call difference is then run-to-run noise (the committed AC logs are that case)."""
+    from bench.ac.loop import LOG_ROOT
+
+    got = compute_g5(LOG_ROOT, boot=50)
+    assert got["stage0_drops"] == 0
+    assert got["status"].startswith("undetermined") and got["checks"]["screen_dropped_an_edit"] is False
+
+
+def test_g5_counts_enforced_and_audited_stage0_drops(tmp_path: Path) -> None:
+    """C228: the drop count G5 needs reads SCREENED verdicts and audited DROPs from the unit's gate ledger."""
+    import json
+
+    from bench.ac.scoring import _stage0_drops
+
+    led = tmp_path / "ams-gate" / "log"
+    led.mkdir(parents=True)
+    rows = [{"verdict": {"verdict": "SCREENED", "prescreen": {"action": "DROP"}}},
+            {"verdict": {"verdict": "ACCEPT", "prescreen": {"action": "DROP", "audited": True}}},
+            {"verdict": {"verdict": "NOISE", "prescreen": {"action": "PASS"}}}]
+    (led / "verdicts.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert _stage0_drops(tmp_path) == 2
+    assert _stage0_drops(tmp_path / "missing") == 0

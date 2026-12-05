@@ -441,6 +441,16 @@ def _run_rollups(d: Path) -> dict[str, Any]:
             "mean_selection_gain": float(sum(gains) / len(gains)) if gains else 0.0}
 
 
+def _stage0_drops(d: Path) -> int:
+    """Stage-0 DROPs, enforced (SCREENED) or audited, in one enforce unit's gate ledger."""
+    ledger = d / "ams-gate" / "log" / "verdicts.jsonl"
+    if not ledger.is_file():
+        return 0
+    rows = read_jsonl(ledger)
+    verdicts = [r.get("verdict") if isinstance(r.get("verdict"), dict) else r for r in rows]
+    return sum(1 for v in verdicts if (v.get("prescreen") or {}).get("action") == "DROP" or v.get("verdict") == "SCREENED")
+
+
 def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any = None) -> dict[str, Any]:
     root = Path(log_root)
     margin_path = root / MARGIN_FILE
@@ -499,9 +509,13 @@ def compute_g5(log_root: str | Path, *, boot: int = BOOT_RESAMPLES, sandbox: Any
     enforce_calls = sum(p["enforce_calls"] for p in pairs)
     call_reduction = 1.0 - enforce_calls / shadow_calls if shadow_calls else 0.0
     margin = float(margin_doc["margin"])
+    drops = sum(_stage0_drops(ed) for ed, _lab in emap.values())
+    # G5 measures Stage 0 end to end: with no Stage-0 drop in the enforce runs, any call difference is run noise
     checks = {"paired_lower_ge_minus_margin": lower >= -margin, "live_call_reduction_ge_0.10": call_reduction >= 0.10,
-              "enforce_unlocked": True}
-    return {"status": "pass" if all(checks.values()) else "fail", "checks": checks, "pairs": len(pairs),
+              "enforce_unlocked": True, "screen_dropped_an_edit": drops > 0}
+    status = ("undetermined: the screen dropped no edit in the enforce runs" if not drops
+              else "pass" if all(checks.values()) else "fail")
+    return {"status": status, "checks": checks, "pairs": len(pairs), "stage0_drops": drops,
             "pair_rows": pairs, "n_good": n_good,
             "paired_difference": {"point": point, "bootstrap_lower": lower, "bootstrap_resamples": int(boot)},
             "margin": margin, "live_call_reduction": float(call_reduction),

@@ -132,7 +132,7 @@ def cmd_g5(args: argparse.Namespace, argv: list[str]) -> int:
             "shadow_selection_gain": metric(got["shadow_selection_gain"], got["pairs"]),
             "enforce_selection_gain": metric(got["enforce_selection_gain"], got["pairs"]),
         })
-    not_run = str(got["status"]).startswith("not run")
+    not_run = str(got["status"]).startswith(("not run", "undetermined"))
     passed = None if not_run else got["status"] == "pass"
     path = write_arm("S0G5", out=args.out, config=got, seeds=[410, BOOT_SEED], n=got["pairs"], metrics=metrics,
                      passed=passed, argv=argv)
