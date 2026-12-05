@@ -1655,12 +1655,16 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
 - The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
   with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
   nothing. Both err toward withholding or are covered by the scrubber floor above.
-- Kept from v0.2.0 so that Stage 0 off stays byte-identical, and left for a release that drops that promise: a
-  parent scored as `bool` with a child scored as an undeclared number routes EXACT instead of ending ERROR; the
-  parent-score cache names an evaluator by module and name, so an evaluator edited in place needs a new `eval_id`
-  or it reuses old cached parent scores; the planner's power simulation runs without the futility stop, so its
-  planned sizes are conservative; and the zero-config T-route detectable effect adds `min_gain` to the z times SE
-  term.
+- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
+  promise: the planner's power simulation runs without the futility stop
+  ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
+  not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
+  evaluator by module and name ([#5](https://github.com/abhaymettu/ams-gate/issues/5)); hooks mark gates bit-only
+  while handing the host the full Verdict ([#6](https://github.com/abhaymettu/ams-gate/issues/6)); the zero-config
+  T-route detectable effect adds `min_gain` to the z times SE term
+  ([#7](https://github.com/abhaymettu/ams-gate/issues/7)); offline confirm rows are refused per case rather than per
+  (case, seed) ([#8](https://github.com/abhaymettu/ams-gate/issues/8)); a `bool` parent with an undeclared numeric
+  child routes EXACT instead of ending ERROR ([#9](https://github.com/abhaymettu/ams-gate/issues/9)).
 
 ## Related work
 
