@@ -229,7 +229,7 @@ def _enforce_lock_and_transport(root: Path, rows: list[dict], tmp_path: Path) ->
     """Pick a deterministic synthetic tau whose planted-like drop is not in the audit sample."""
     base = next(r for r in rows if r["source"] == "loop" and r["run_seed"] == 2 and r["iteration"] == 2)
     for tau in (0.90, 0.91, 0.92, 0.93, 0.94, 0.95):
-        doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29})
+        doc = lock_document("jev", "enforce", tau=tau, rho=0.10, eps_drop=0.10, shadow_evidence={"n_good": 29, "ship_rule": "passed"})
         sha = lock_sha256(doc)
         request, _tr, blocked = prepare_request(prescreen_input(base), doc, root)
         assert blocked is None and request is not None

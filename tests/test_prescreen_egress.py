@@ -16,7 +16,7 @@ from ams_gate.prescreen.scrub import scrub_text
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden" / "jev_request_v030.json"
-EVIDENCE = {"n_good": 29}
+EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
 
 
 def fixed_request(tmp_path):

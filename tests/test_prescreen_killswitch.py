@@ -11,7 +11,7 @@ from ams_gate.prescreen import on_rotation as exported_on_rotation
 from ams_gate.prescreen.killswitch import ensure_state, load_state, on_rotation, record_outcome, save_state
 from ams_gate.prescreen.lock import MODEL_ID
 
-EVIDENCE = {"n_good": 29}
+EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
 
 
 def high_transport(url, body, key, timeout_s):
@@ -97,7 +97,7 @@ def test_enforce_jev_requires_shadow_evidence_floor(tmp_path):
     with pytest.raises(ValueError, match="n_good >= 29"):
         make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
     screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe",
-                         shadow_evidence={"n_good": 29})
+                         shadow_evidence={"n_good": 29, "ship_rule": "passed"})
     assert screen is not None
 
 

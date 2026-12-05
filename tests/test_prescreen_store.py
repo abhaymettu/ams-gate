@@ -12,7 +12,7 @@ from ams_gate.prescreen.jev import prepare_request
 from ams_gate.prescreen.lock import canonical_json, lock_document, lock_sha256
 from ams_gate.prescreen.store import PRICE_PER_INPUT_TOKEN, request_key
 
-EVIDENCE = {"n_good": 29}
+EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
 
 
 def fixed_request(tmp_path):

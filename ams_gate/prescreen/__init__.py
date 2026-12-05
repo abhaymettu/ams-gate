@@ -98,6 +98,9 @@ def make_screen(name: str, *, mode: str = "shadow", state_dir: str | Path = ".am
     doc = lock_document(name, mode, **jev_kwargs)
     if name == "jev" and mode == "enforce" and int(doc["shadow_evidence"]["n_good"]) < 29:
         raise ValueError("prescreen jev enforce requires lock shadow_evidence.n_good >= 29")
+    if name == "jev" and mode == "enforce" and doc["shadow_evidence"].get("ship_rule") != "passed":
+        # STATEMENT-V03 ship rule: Stage 0b enforce only after G2, G3 and G4 pass on the shadow corpus
+        raise ValueError("prescreen jev enforce requires a lock whose shadow_evidence records ship rule passed")
     try:
         sha, _path, doc = write_lock(state_dir, name, mode, **jev_kwargs)
         lock_error = False

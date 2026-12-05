@@ -16,7 +16,7 @@ from ams_gate.prescreen.lock import lock_document
 from ams_gate.prescreen.store import request_key
 
 CASES = [f"c{i}" for i in range(10)]
-EVIDENCE = {"n_good": 29}
+EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
 
 
 def ev(candidate: str, case: str, seed: int) -> float:

@@ -9,7 +9,7 @@ from ams_gate.prescreen.jev import TRACE_CHARS, prepare_request
 from ams_gate.prescreen.lock import lock_document
 from ams_gate.prescreen.scrub import filter_diff, has_hit, scrub_text
 
-EVIDENCE = {"n_good": 29}
+EVIDENCE = {"n_good": 29, "ship_rule": "passed"}
 
 
 def prepare(inp: PreScreenInput, tmp_path):

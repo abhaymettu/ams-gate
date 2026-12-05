@@ -381,13 +381,32 @@ def test_screened_summary_line_names_the_screen_not_a_nan_gain(tmp_path) -> None
 def test_enforce_mode_reloads_the_frozen_enforce_lock(tmp_path) -> None:
     """C203: `--prescreen jev --prescreen-mode enforce` with no lock fields picks up the enforce lock already frozen
     in the state dir (n_good >= 29) instead of refusing for a default lock with no shadow evidence."""
+
+    from ams_gate.prescreen import make_screen
+    from bench.ac.loop import LOG_ROOT
+
+    doc = json.loads((LOG_ROOT / "prescreen.enforce.lock.json").read_text(encoding="utf-8"))
+    doc["shadow_evidence"]["ship_rule"] = "passed"
+    (tmp_path / "prescreen.enforce.lock.json").write_text(json.dumps(doc), encoding="utf-8")
+    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
+    assert screen is not None
+    with pytest.raises(ValueError):
+        make_screen("jev", mode="enforce", state_dir=tmp_path / "empty", allow_egress="typesafe")
+
+
+def test_jev_enforce_refuses_a_lock_without_a_passed_ship_rule(tmp_path) -> None:
+    """C203 and the STATEMENT-V03 ship rule: a jev enforce lock is accepted only when its shadow evidence records the
+    ship rule as passed; the AC freeze writes it as pending, so the committed enforce lock is refused."""
     import shutil
 
     from ams_gate.prescreen import make_screen
     from bench.ac.loop import LOG_ROOT
 
     shutil.copy(LOG_ROOT / "prescreen.enforce.lock.json", tmp_path / "prescreen.enforce.lock.json")
-    screen = make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
-    assert screen is not None
-    with pytest.raises(ValueError):
-        make_screen("jev", mode="enforce", state_dir=tmp_path / "empty", allow_egress="typesafe")
+    with pytest.raises(ValueError, match="ship rule"):
+        make_screen("jev", mode="enforce", state_dir=tmp_path, allow_egress="typesafe")
+    with pytest.raises(ValueError, match="ship rule"):
+        make_screen("jev", mode="enforce", state_dir=tmp_path / "b", allow_egress="typesafe",
+                    shadow_evidence={"n_good": 40})
+    assert make_screen("jev", mode="enforce", state_dir=tmp_path / "c", allow_egress="typesafe",
+                       shadow_evidence={"n_good": 40, "ship_rule": "passed"}) is not None
