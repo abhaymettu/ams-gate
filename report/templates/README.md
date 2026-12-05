@@ -145,8 +145,10 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
 these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
 good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
-what they would drop, not in enforce. Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every
-metric is in
+what they would drop, not in enforce. S0G5 passed, but the screens dropped no edit in its enforce runs: its call
+reduction is run-to-run noise, not Stage 0.
+
+Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
 
 ## Limits

@@ -297,6 +297,10 @@ Result: **{{S0G5@status}}**; {{S0G5@checks}}. Pass bar: {{S0G5@pass_bar}}. Comma
 
 The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
 not run.
+Read this pass with care: the screens dropped no edit in the enforce runs, and every enforce run reached its final
+parent on its first gate. The live call reduction comes from one shadow run that gated far more often than the rest,
+not from Stage 0. The arm shows that enforce mode did not hurt held-out gain on these loops; it is no evidence that
+Stage 0 saves calls.
 {{/arm}}
 
 ### S0G8: audit and kill switch

@@ -55,7 +55,7 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
 | S0G3 | Stage-0 rival and placebo | 601 | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` | matches |
 | S0G4 | Stage-0 eval-call reduction | 601 | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` | matches |
-| S0G5 | Stage-0 end-to-end held-out gain | | not yet run | | |
+| S0G5 | Stage-0 end-to-end held-out gain | 9 | pass | 3 of 3 sub-checks passed | matches |
 | S0G8 | Stage-0 audit and kill switch | 2000 | pass | 3 of 3 sub-checks passed | matches |
 
 ### N0: null calibration
@@ -919,7 +919,7 @@ Arms pre-registered in `bench/STATEMENT-V03.md` before any of them ran (hash in 
 | S0G2 | known answer | fail | 4 of 5 sub-checks passed; failed: `recall_claims` |
 | S0G3 | rival and placebo | fail | 3 of 4 sub-checks passed; failed: `rival_recall_difference_positive` |
 | S0G4 | eval-call reduction | fail | 0 of 2 sub-checks passed; failed: `bootstrap_lower_ge_0.05`, `point_ge_0.15` |
-| S0G5 | end-to-end held-out gain | (not yet run) | (not yet run) |
+| S0G5 | end-to-end held-out gain | pass | 3 of 3 sub-checks passed |
 | S0G8 | audit and kill switch | pass | 3 of 3 sub-checks passed |
 
 ### AC: agent-code loop, the Stage-0 corpus
@@ -1592,7 +1592,25 @@ selection an enforce run would make.
 
 ### S0G5: end-to-end held-out gain
 
-_S0G5 (Stage-0 end-to-end held-out gain): not yet run._
+Result: **pass**; 3 of 3 sub-checks passed. Pass bar: paired held-out gain lower bound >= -m and live call reduction >= 0.10. Command: `python -m bench.s0 g5`.
+
+| metric | value | interval | n |
+|---|---|---|---|
+| `enforce_heldout_gain` | 0.560 | none | 9 |
+| `enforce_selection_gain` | 1 | none | 9 |
+| `live_call_reduction` | 0.693 | none | 9 |
+| `margin` | 0.044 | none | 9 |
+| `paired_difference.bootstrap_lower` | 0 | none | 9 |
+| `paired_difference.point` | 0.022 | none | 9 |
+| `shadow_heldout_gain` | 0.538 | none | 9 |
+| `shadow_selection_gain` | 1 | none | 9 |
+
+The tau freeze refuses when no grid tau keeps every dev good edit; G2 and G5 are then reported as not reachable,
+not run.
+Read this pass with care: the screens dropped no edit in the enforce runs, and every enforce run reached its final
+parent on its first gate. The live call reduction comes from one shadow run that gated far more often than the rest,
+not from Stage 0. The arm shows that enforce mode did not hurt held-out gain on these loops; it is no evidence that
+Stage 0 saves calls.
 
 ### S0G8: audit and kill switch
 
