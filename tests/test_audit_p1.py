@@ -108,3 +108,13 @@ def test_p1_2_gate_many_closures_of_one_name_never_share_a_cache(tmp_path: Path)
     _w, vs = gate_many(_make_eval(1.0, 1.0), cases=CASES, parent="parent", children=["child"], state_dir=td,
                        outcome="binary", horizon=20)
     assert vs["child"].cached_parent_calls == 0 and vs["child"].verdict != "ACCEPT"
+
+
+# Claims: C121
+def test_p1_2_explicit_eval_id_still_carries_the_confirm_split() -> None:
+    """A named eval on two confirm splits keys two streams; the caller's eval_id never drops the split tag."""
+    from ams_gate.integrations import auto_extras
+
+    a = auto_extras({"eval_id": "ev"}, parent_id="p", eval_fn=None, stream_seed=1, eval_tag="confirm:aaa")
+    b = auto_extras({"eval_id": "ev"}, parent_id="p", eval_fn=None, stream_seed=1, eval_tag="confirm:bbb")
+    assert a["eval_id"] != b["eval_id"] and a["eval_id"].startswith("ev#")

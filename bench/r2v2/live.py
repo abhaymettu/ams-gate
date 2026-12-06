@@ -168,8 +168,9 @@ class LoggedAcceptance(AmsGateAcceptance):
 
     def _eval_id(self, pid: str) -> str:
         """The same eval identity the hook's gate uses (confirm-split content included, DESIGN-V02 6)."""
-        eid = self.gate_kwargs.get("eval_id") or auto_extras({}, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
-                                                             eval_tag=self._confirm_tag).get("eval_id")
+        named = {"eval_id": self.gate_kwargs["eval_id"]} if self.gate_kwargs.get("eval_id") else {}
+        eid = auto_extras(named, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
+                          eval_tag=self._confirm_tag).get("eval_id")
         if eid is None:
             raise ValueError("the live logger needs an eval identity: pass eval_id= for a closure eval (I7 c)")
         return eid

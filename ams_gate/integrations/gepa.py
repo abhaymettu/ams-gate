@@ -98,7 +98,7 @@ class AmsGateAcceptance:
         pid = "gepa:" + hashlib.sha256(_json.dumps(parent, sort_keys=True, default=str).encode()).hexdigest()[:16]
         extra = auto_extras(self.gate_kwargs, parent_id=pid, eval_fn=self.evaluate, stream_seed=first,
                             eval_tag=self._confirm_tag)
-        gk = dict(self.gate_kwargs)
+        gk = {k: v for k, v in self.gate_kwargs.items() if k not in extra}
         if gk.get("prescreen") is not None:
             from ams_gate.prescreen.types import PreScreenInput
 
