@@ -107,6 +107,14 @@ def cli_report(argv: list[str]) -> int:
     return 0
 
 
+def _many_eval_id(evaluate: Callable[[str, str, int], Any]) -> str | None:
+    """The caller's eval names the cache; an opaque closure gets none, so no cache (I7 c)."""
+    from ams_gate.auto.cache import callable_id
+
+    cid = callable_id(evaluate)
+    return f"gate_many:{cid}" if cid else None
+
+
 def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children: Sequence[str],
               cases: Sequence[str], selection: Sequence[EvalRecord] = (), alpha: float = 0.05,
               state_dir: str | None = ".ams-gate", cache: bool = True, prescreen: Any = None,
@@ -146,11 +154,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         return evaluate(candidate, case, seed)
 
     kw = dict(gate_kwargs)
-    if "eval_id" not in kw:  # the caller's eval names the cache; an opaque closure gets none, so no cache (I7 c)
-        from ams_gate.auto.cache import callable_id
-
-        cid = callable_id(evaluate)
-        kw["eval_id"] = f"gate_many:{cid}" if cid else None
+    kw.setdefault("eval_id", _many_eval_id(evaluate))
     seed_base = kw.pop("stream_seed", 0)
     hooked = bool(kw.pop("hooked", False))
     out: dict[str, Verdict] = {}

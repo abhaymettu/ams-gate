@@ -7,8 +7,8 @@ import re
 import shlex
 import subprocess
 import sys
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from ams_gate.contracts import Verdict
