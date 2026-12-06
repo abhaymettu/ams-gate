@@ -111,7 +111,9 @@ def process(task: Any, text: str | None, error: str | None, dom: Any) -> dict:
     after = with_counterfactual(before, flip_cf)
     naive = before.verdict == "ACCEPT"
     field = after.counterfactual
-    undiscriminated = field["flip"] == "fail" or field["placebo"] == "fail"
+    # the library fails closed on an ACCEPT no probe discriminates (flip not_run); the pre-registered arms below stay
+    # as registered (flip = naive and the probe did not fail), so a replay of the logs keeps every arm outcome
+    undiscriminated = "fail" in (field["flip"], field["placebo"]) or field["flip"] == "not_run"
     if naive and (after.verdict == "UNDISCRIMINATED") != undiscriminated:
         raise AssertionError("discriminate and the counterfactual field disagree")
     accepted = {"naive": naive, "flip": naive and field["flip"] != "fail",

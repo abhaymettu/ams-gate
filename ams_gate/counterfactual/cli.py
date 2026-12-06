@@ -33,8 +33,8 @@ def _spec(d: Any) -> CounterfactualSpec:
 
 def _summary(spec: CounterfactualSpec, r: CounterfactualResult) -> str:
     if not r.discriminates:
-        return (f"{r.task_id}: PASS (ignored): rule and rival agree once {spec.flip_fact} flips, so the probe cannot"
-                " tell them apart; pick a flip_fact where they disagree")
+        return (f"{r.task_id}: NOT DISCRIMINATING: rule and rival agree once {spec.flip_fact} flips, so the probe"
+                " cannot tell them apart and vouches for nothing; pick a flip_fact where they disagree")
     if not r.flip_passed:
         return f"{r.task_id}: FAIL flip_failed: flipping {spec.flip_fact}, the agent disagrees with the oracle"
     if r.placebo_passed:
@@ -48,7 +48,8 @@ def cli_counterfactual(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(
         prog="ams-gate counterfactual",
         description="Flip one fact where an edit's stated rule and its rival disagree; check the agent against the"
-        " oracle. Exit 0 when every probe passes, 1 when one fails, 2 on a usage error.",
+        " oracle. Exit 0 when at least one probe discriminates and every discriminating probe passes, 1 otherwise,"
+        " 2 on a usage error.",
     )
     ap.add_argument("--spec", required=True, help="JSON CounterfactualSpec, or a list of them; rule and rival are"
                     " Python boolean expressions over the case's facts")
@@ -72,7 +73,14 @@ def cli_counterfactual(argv: list[str]) -> int:
         print(_summary(s, r), file=sys.stderr)
     out = [asdict(r) for r in results]
     print(json.dumps(out if isinstance(raw, list) else out[0], sort_keys=True))
-    return 0 if all(probe_keeps(r) for r in results) else 1
+    return _exit_code(results)
+
+
+def _exit_code(results: list[CounterfactualResult]) -> int:
+    """0 when at least one probe discriminates and every discriminating probe keeps; no discriminating probe vouches
+    for nothing, so it exits 1."""
+    disc = [r for r in results if r.discriminates]
+    return 0 if disc and all(probe_keeps(r) for r in disc) else 1
 
 
 def cli_placebo(argv: list[str]) -> int:

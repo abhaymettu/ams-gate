@@ -106,7 +106,8 @@ def eval_command(template: str, log: dict[str, Any]) -> Any:
 
 def run_flip(v: Verdict, spec_path: str) -> Verdict:
     """`--flip spec.json` after an ACCEPT: {"agent_cmd": ..., "oracle_cmd"?: ..., "specs": [...] or "spec": {...}}.
-    A failed flip or a placebo match turns ACCEPT into UNDISCRIMINATED (DESIGN 4.3) in the same record."""
+    A failed flip, a placebo match, or no discriminating probe turns ACCEPT into UNDISCRIMINATED (DESIGN 4.3) in the
+    same record."""
     from dataclasses import replace
 
     from ams_gate.counterfactual.cli import _spec

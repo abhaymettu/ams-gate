@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
@@ -362,7 +363,9 @@ def write_outcome_config(state_dir: str, outcome: str, type_source: str = "pilot
         return False
     doc.update(outcome=outcome, type_source=type_source)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    tmp = path.with_name(f"config.json.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, path)  # atomic, and replaces a link at the path instead of writing through it
     return True
 
 

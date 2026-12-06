@@ -166,6 +166,14 @@ class LoggedAcceptance(AmsGateAcceptance):
                          outcome="binary", max_pairs=MAX_PAIRS, on_verdict=lambda label, v: None, **kw)
         self.root, self.vlog = root, vlog
 
+    def _eval_id(self, pid: str) -> str:
+        """The same eval identity the hook's gate uses (confirm-split content included, DESIGN-V02 6)."""
+        eid = self.gate_kwargs.get("eval_id") or auto_extras({}, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
+                                                             eval_tag=self._confirm_tag).get("eval_id")
+        if eid is None:
+            raise ValueError("the live logger needs an eval identity: pass eval_id= for a closure eval (I7 c)")
+        return eid
+
     def should_accept(self, proposal: Any, state: Any) -> bool:
         if not self.inner.should_accept(proposal, state):
             return super().should_accept(proposal, state)
@@ -174,9 +182,7 @@ class LoggedAcceptance(AmsGateAcceptance):
         cases = [f"confirm:{i}" for i in range(len(self.confirm))]
         self.gate_kwargs["plan"] = planner.frozen_plan(str(self.root), pid, "EXACT", max_pairs=MAX_PAIRS,
                                                        pool=len(cases))
-        # the same eval identity the hook's gate uses (confirm-split content included, DESIGN-V02 6)
-        eval_id = auto_extras({}, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
-                              eval_tag=self._confirm_tag)["eval_id"]
+        eval_id = self._eval_id(pid)
         stream = cache_mod.ParentStream(pid, cases, cache_mod.eval_config_sha(eval_id, cases), self.root)
         full = [(*stream.row(j), stream.cached(j)) for j in stream.eligible(set(), set())]
         _ctx.rows = []

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import types
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
@@ -37,8 +39,16 @@ def eval_config_sha(eval_id: str, confirm_pool: Iterable[str], scorer_version: s
     return hashlib.sha256(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def callable_id(fn: Any) -> str:
-    return f"{getattr(fn, '__module__', '?')}.{getattr(fn, '__qualname__', type(fn).__name__)}"
+def callable_id(fn: Any) -> str | None:
+    """The eval identity of a plain module-level function: its name plus a hash of its code (I7 c). None for any
+    callable whose behaviour its name and code do not fix (a closure, a function with defaults, a bound
+    method, a callable instance): two such callables can share a name and score differently, so the cache needs an
+    explicit `eval_id` for them and is off without one."""
+    if not isinstance(fn, types.FunctionType) or fn.__closure__ or fn.__defaults__ or fn.__kwdefaults__:
+        return None
+    co = fn.__code__
+    code = hashlib.sha256(repr((co.co_code, co.co_consts, co.co_names)).encode()).hexdigest()[:16]
+    return f"{fn.__module__}.{fn.__qualname__}@{code}"
 
 
 def _file_id(parent_id: str) -> str:
@@ -67,10 +77,21 @@ class ParentStream:
         return len(self.order)
 
     def _read_generation(self) -> int:
+        """0 for a stream never rotated; a stream file that exists but does not read is refused, never taken as
+        generation 0 (that would reload rows scored before an ACCEPT, I7)."""
         try:
-            return int(json.loads(self.meta_path.read_text(encoding="utf-8"))["generation"])
-        except (OSError, ValueError, KeyError, TypeError):
+            text = self.meta_path.read_text(encoding="utf-8")
+        except FileNotFoundError:
             return 0
+        except OSError as e:
+            raise ValueError(f"parent stream {self.meta_path} is unreadable: {e}") from None
+        try:
+            gen = json.loads(text)["generation"]
+        except (ValueError, KeyError, TypeError):
+            gen = None
+        if type(gen) is not int or gen < 0:
+            raise ValueError(f"parent stream {self.meta_path} is corrupt; delete the cache directory to reset it")
+        return gen
 
     def seed(self, j: int) -> int:
         return H(self.stream_id, j)
@@ -126,6 +147,10 @@ class ParentStream:
     def rotate(self) -> None:
         """Re-seed after an ACCEPT of a child of P: new generation, new stream id, new rows."""
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.meta_path.write_text(json.dumps({"generation": self.generation + 1, "parent": self.parent_id}),
-                                  encoding="utf-8")
+        tmp = self.meta_path.with_name(self.meta_path.name + f".{os.getpid()}.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:  # atomic: a crash leaves the old generation or the new one
+            f.write(json.dumps({"generation": self.generation + 1, "parent": self.parent_id}))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.meta_path)
         self.__init__(self.parent_id, self.pool, self.sha, self.dir.parent.parent)  # type: ignore[misc]

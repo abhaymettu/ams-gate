@@ -532,10 +532,12 @@ def test_c140_hooks_auto_and_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     monkeypatch.chdir(tmp_path)
     ev = binary_eval(0.5, 0.5, 8)
     v = hillclimb.confirm_win(lambda o, k, s: ev("child" if o == "kid" else "parent", k, s), CASES[:100],
-                              parent="inc", child="kid", outcome="binary", min_effect=0.1)
+                              parent="inc", child="kid", outcome="binary", min_effect=0.1,
+                                  eval_id="ev", cache_root=str(tmp_path))
     assert v.mode == "auto" and v.route == "EXACT"
     v2 = hillclimb.confirm_win(lambda o, k, s: ev("child" if o == "kid2" else "parent", k, s), CASES[:100],
-                               parent="inc", child="kid2", outcome="binary", min_effect=0.1)
+                               parent="inc", child="kid2", outcome="binary", min_effect=0.1,
+                                  eval_id="ev", cache_root=str(tmp_path))
     assert v2.cached_parent_calls > 0  # the incumbent's stream is reused by its next child
     assert hillclimb.confirm_win(lambda o, k, s: 0.1 * (o == "kid"), CASES[:60], parent="inc", child="kid",
                                  mode="sequential").mode == "sequential"
@@ -700,7 +702,8 @@ def test_c122_cache_on_for_bool_declared_binary(tmp_path: Path) -> None:
     def as_bool(c: str, k: str, s: int):
         return bool(ev(c, k, s))
 
-    kw = {"cases": CASES[:120], "cache": True, "parent_id": "P", "cache_root": str(tmp_path), "stream_seed": 1}
+    kw = {"cases": CASES[:120], "cache": True, "parent_id": "P", "cache_root": str(tmp_path), "stream_seed": 1,
+          "eval_id": "as-bool"}
     v1 = gate(as_bool, child="c1", **kw)
     assert v1.route == "EXACT" and v1.type_source == "bool" and v1.verdict != "ACCEPT"
     v2 = gate(as_bool, child="c2", **kw)
@@ -713,12 +716,12 @@ def test_c122_hillclimb_labels_only_caches_with_parent_id(tmp_path: Path, monkey
 
     monkeypatch.chdir(tmp_path)
     ev = binary_eval(0.5, 0.5, 9)
-    kw = {"outcome": "binary", "min_effect": 0.1, "parent_id": "inc-7"}
+    kw = {"outcome": "binary", "min_effect": 0.1, "parent_id": "inc-7", "eval_id": "ev"}
     hillclimb.confirm_win(ev, CASES[:100], **kw)
     v2 = hillclimb.confirm_win(ev, CASES[:100], **kw)
     assert v2.cached_parent_calls > 0
     # labels only and no parent_id: the incumbent has no identity, so a cache would mix incumbents; it stays off
-    v3 = hillclimb.confirm_win(ev, CASES[:100], outcome="binary", min_effect=0.1)
+    v3 = hillclimb.confirm_win(ev, CASES[:100], outcome="binary", min_effect=0.1, eval_id="ev")
     assert v3.cached_parent_calls == 0
 
 

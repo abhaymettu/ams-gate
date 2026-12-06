@@ -820,8 +820,10 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
     # the parent stream (6): asked for by cache=, live; on the cached EXACT route its own seed labels H(stream_id, j)
     # replace caller seeds (I7 b), on every other route caller seeds are used
     stream = None
-    if cache and evaluate is not None and pool:
-        sha = cache_mod.eval_config_sha(eval_id or cache_mod.callable_id(evaluate), case_list)
+    # (off without an eval identity, I7 c: two closures of one name would share a cache)
+    eid = _cache_eval_id(cache, eval_id, evaluate)
+    if eid and pool:
+        sha = cache_mod.eval_config_sha(eid, case_list)
         stream = cache_mod.ParentStream(parent_id or parent, case_list, sha, cache_root or state_dir or ".ams-gate")
         if not stream.eligible(sel_cases, sel_keys):
             stream = None
@@ -920,6 +922,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
         st = g.step([r for r in records if r.split == "confirm"])
         if st.status == "KEEP_SAMPLING" and return_state and cases is not None:
             return st, g
+        _require_pairs(g)
         if st.status == "KEEP_SAMPLING":
             st = g.stop()
     else:
@@ -1013,11 +1016,31 @@ def gate_stats(g: Gate) -> dict[str, Any]:
             "ss_dev": float(np.sum((d - d.mean()) ** 2)) if d.size else 0.0, "n_seeds": g.core.n_seeds}
 
 
+def _cache_eval_id(cache: bool, eval_id: str | None, evaluate: Any) -> str | None:
+    """The eval identity a parent stream is keyed by; None (no cache) when the caller named none and the callable's
+    name and code do not fix one (I7 c)."""
+    from ams_gate.auto import cache as cache_mod
+
+    if not cache or evaluate is None:
+        return None
+    return eval_id or cache_mod.callable_id(evaluate)
+
+
+def _require_pairs(g: Gate) -> None:
+    """An offline batch is complete: a half-paired (case, seed) is a lost eval, never a row to drop (as v0.1)."""
+    missing = [k for k, cell in g.cells.items() if len(cell) != 2]
+    if missing:
+        more = f" and {len(missing) - 3} more" if len(missing) > 3 else ""
+        raise ValueError(f"confirm (case, seed) without both parent and child: {missing[:3]}{more}")
+
+
 def rotate_parent_stream(evaluate: Any, *, parent: str, cases: Sequence[str], root: str = ".ams-gate",
                          eval_id: str | None = None) -> None:
     """Rotate P's stream after an ACCEPT of one of its children (gate_many rotates once, after all children)."""
     from ams_gate.auto import cache as cache_mod
 
+    eid = eval_id or cache_mod.callable_id(evaluate)
+    if eid is None:  # no eval identity, no stream to rotate (I7 c)
+        return
     case_list = [str(c) for c in cases]
-    sha = cache_mod.eval_config_sha(eval_id or cache_mod.callable_id(evaluate), case_list)
-    cache_mod.ParentStream(parent, case_list, sha, root).rotate()
+    cache_mod.ParentStream(parent, case_list, cache_mod.eval_config_sha(eid, case_list), root).rotate()

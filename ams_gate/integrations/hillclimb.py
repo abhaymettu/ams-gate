@@ -130,7 +130,9 @@ def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[
     if gate_kwargs.get("mode", "auto") == "auto" and "eval_id" not in gate_kwargs:
         from ams_gate.auto.cache import callable_id
 
-        gate_kwargs["eval_id"] = callable_id(evaluate)  # the caller's eval, not this wrapper, names the cache (I7 c)
+        eid = callable_id(evaluate)  # the caller's eval, not this wrapper, names the cache (I7 c)
+        if eid is not None:
+            gate_kwargs["eval_id"] = eid
 
     v = confirm_win(scored, cases, parent=parent, child=child, selected_on=selected_on,
                     selection_score=(best_score, score), **gate_kwargs)
