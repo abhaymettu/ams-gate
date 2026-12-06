@@ -8,6 +8,7 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 from ams_gate.contracts import Verdict
@@ -75,28 +76,36 @@ def parse_eval_output(stdout: str) -> Any:
     raise ValueError(f"not a number, bool or {{\"score\": ...}}: {lines[-1]!r}")
 
 
-def eval_command(template: str, log: dict[str, Any]) -> Any:
-    """`--eval "<cmd with {candidate} {case} {seed}>"`: run without a shell; a nonzero exit or an unparsable line is
-    retried once (the first completed score is kept), then EvalError ends the gate ERROR. Retries go to log["retries"]."""
+def eval_command(template: str, log: dict[str, Any], timeout: float | None = None,
+                 parse: Callable[[str], Any] = parse_eval_output) -> Any:
+    """`--eval "<cmd with {candidate} {case} {seed}>"` (or v0.1 `--eval-cmd` with `parse=parse_float_output`): run
+    without a shell for at most `timeout` seconds; a nonzero exit, a timeout or an unparsable line is retried once (the
+    first completed score is kept), then EvalError ends the gate ERROR. Retries go to log["retries"]."""
     from ams_gate.auto.engine import EvalError
+    from ams_gate.gate import EVAL_TIMEOUT_S, fill
 
+    limit = EVAL_TIMEOUT_S if timeout is None else timeout
     tokens = shlex.split(template)
     if not tokens:
         raise ValueError("--eval is empty")
     log.setdefault("retries", 0)
 
     def evaluate(candidate: str, case: str, seed: int) -> Any:
-        argv = [t.replace("{candidate}", candidate).replace("{case}", case).replace("{seed}", str(seed)) for t in tokens]
+        argv = fill(tokens, candidate, case, seed)
         err = ""
         for attempt in range(2):
             if attempt:
                 log["retries"] += 1
-            proc = subprocess.run(argv, capture_output=True, text=True, check=False)
+            try:
+                proc = subprocess.run(argv, capture_output=True, text=True, check=False, timeout=limit)
+            except subprocess.TimeoutExpired:
+                err = f"timed out after {limit:g}s"
+                continue
             if proc.returncode != 0:
                 err = f"exit {proc.returncode}: {proc.stderr.strip()[-300:]}"
                 continue
             try:
-                return parse_eval_output(proc.stdout)
+                return parse(proc.stdout)
             except ValueError as e:
                 err = str(e)
         raise EvalError(f"eval failed twice on ({candidate}, {case}, {seed}): {err}")
@@ -145,7 +154,7 @@ def cli_run_auto(args: Any) -> int:
     from ams_gate.auto.engine import gate_auto
     from ams_gate.cli import RUN_EXIT
     from ams_gate.contracts import read_jsonl
-    from ams_gate.gate import _eval_cmd, _parse_bounds
+    from ams_gate.gate import _parse_bounds, parse_float_output
 
     log: dict[str, Any] = {}
     try:
@@ -168,7 +177,8 @@ def cli_run_auto(args: Any) -> int:
         else:
             if not cases:
                 raise ValueError("live mode needs --cases (default .ams-gate/confirm_cases.txt)")
-            ev = eval_command(args.eval_json, log) if args.eval_json else _eval_cmd(args.eval_cmd)
+            ev = (eval_command(args.eval_json, log, args.timeout) if args.eval_json
+                  else eval_command(args.eval_cmd, log, args.timeout, parse=parse_float_output))
             st, g = gate_auto(ev, cases=cases, **kw)
         if st.status == "KEEP_SAMPLING":
             rows = [{"case": r.case, "seed": r.seed} for r in st.pending]

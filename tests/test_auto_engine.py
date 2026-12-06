@@ -231,7 +231,9 @@ def test_c119_t_min_cases_and_ties() -> None:
         gate(normal_eval(0.1), cases=CASES[:9])
     tie = gate(lambda c, k, s: 1.0, cases=CASES[:50])
     assert tie.verdict == "NOISE" and tie.se == 0.0
-    assert gate(lambda c, k, s: 1.0, cases=CASES[:50], min_effect=0.1).verdict == "FUTILE"
+    # se == 0 carries no variance information: futility never fires on it (audit 2026-12-05 P1-5), the endpoint is NOISE
+    tie_f = gate(lambda c, k, s: 1.0, cases=CASES[:50], min_effect=0.1)
+    assert tie_f.verdict == "NOISE" and tie_f.se == 0.0
 
 
 def _cached_pair(tmp_path: Path, salt: int = 3, n: int = 120):
