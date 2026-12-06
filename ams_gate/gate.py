@@ -6,6 +6,7 @@ import argparse
 import collections
 import itertools
 import math
+import re
 import shlex
 import subprocess
 import sys
@@ -331,29 +332,48 @@ def gate(
     return v
 
 
-def _eval_cmd(template: str) -> Evaluate:
-    """`CMD {candidate} {case} {seed}`: split like a shell, substitute per token, run without a shell, read the score
-    from the last non-empty stdout line."""
+EVAL_TIMEOUT_S = 600.0  # seconds one eval call may run before it counts as a failed call
+_PLACEHOLDER = re.compile(r"\{(candidate|case|seed)\}")
+
+
+def fill(tokens: Sequence[str], candidate: str, case: str, seed: int) -> list[str]:
+    """Substitute {candidate}, {case} and {seed} in one pass, so a placeholder inside a value is never expanded."""
+    values = {"candidate": candidate, "case": case, "seed": str(seed)}
+    return [_PLACEHOLDER.sub(lambda m: values[m.group(1)], tok) for tok in tokens]
+
+
+def parse_float_output(stdout: str) -> float:
+    """v0.1 `--eval-cmd` output: the score is the last non-empty stdout line, as a float."""
+    lines = [ln for ln in stdout.splitlines() if ln.strip()]
+    if not lines:
+        raise ValueError("printed no score")
+    try:
+        return float(lines[-1].strip())
+    except ValueError:
+        raise ValueError(f"last line is not a number: {lines[-1]!r}") from None
+
+
+def _eval_cmd(template: str, timeout: float = EVAL_TIMEOUT_S) -> Evaluate:
+    """`CMD {candidate} {case} {seed}`: split like a shell, substitute per token, run without a shell (at most
+    `timeout` seconds), read the score from the last non-empty stdout line."""
     tokens = shlex.split(template)
     if not tokens:
         raise ValueError("--eval-cmd is empty")
 
     def evaluate(candidate: str, case: str, seed: int) -> float:
-        argv = [
-            tok.replace("{candidate}", candidate).replace("{case}", case).replace("{seed}", str(seed)) for tok in tokens
-        ]
-        proc = subprocess.run(argv, capture_output=True, text=True, check=False)
+        try:
+            proc = subprocess.run(fill(tokens, candidate, case, seed), capture_output=True, text=True, check=False,
+                                  timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise ValueError(f"eval command timed out after {timeout:g}s on ({candidate}, {case}, {seed})") from None
         if proc.returncode != 0:
             raise ValueError(
                 f"eval command exited {proc.returncode} on ({candidate}, {case}, {seed}): {proc.stderr.strip()[-500:]}"
             )
-        lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-        if not lines:
-            raise ValueError(f"eval command printed no score on ({candidate}, {case}, {seed})")
         try:
-            return float(lines[-1].strip())
-        except ValueError:
-            raise ValueError(f"eval command's last line is not a number: {lines[-1]!r}") from None
+            return parse_float_output(proc.stdout)
+        except ValueError as e:
+            raise ValueError(f"eval command on ({candidate}, {case}, {seed}): {e}") from None
 
     return evaluate
 
@@ -383,6 +403,7 @@ def cli_run(argv: list[str]) -> int:
     ap.add_argument("--budget", type=int, help="auto: eval calls the host will pay; a cut before the horizon is NOISE")
     ap.add_argument("--horizon", type=int, help="auto: fixed horizon in rows (default: plan, else cold)")
     ap.add_argument("--state-dir", default=".ams-gate")
+    ap.add_argument("--timeout", type=float, default=EVAL_TIMEOUT_S, help="seconds per eval call (live mode)")
     ap.add_argument("--json", action="store_true", help="auto: JSON only, no human line")
     ap.add_argument("--flip", help="auto: counterfactual spec JSON probed after an ACCEPT")
     ap.add_argument("--min-gain", type=float, default=0.0)
@@ -459,7 +480,7 @@ def cli_run(argv: list[str]) -> int:
                 raise ValueError("--eval-cmd needs --cases")
             with open(args.cases, encoding="utf-8") as f:
                 cases = [ln.strip() for ln in f if ln.strip()]
-            v = gate(_eval_cmd(args.eval_cmd), cases=cases, **kw)
+            v = gate(_eval_cmd(args.eval_cmd, args.timeout), cases=cases, **kw)
     except (ValueError, OSError, KeyError) as e:
         print(f"ams-gate run: {e}", file=sys.stderr)
         return 2

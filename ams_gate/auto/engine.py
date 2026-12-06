@@ -209,7 +209,8 @@ class Core:
         if self.futility and rows >= tpath.MIN_ROWS_LOOK and st["cases"] >= tpath.MIN_CASES:
             mean, se = self.t_stats(st)
             rad = tpath.radius_in_se(int(st["cases"]), self.alpha_f, self.n_cases)
-            hit = (mean + rad * se < cast(float, self.min_effect)) & (code == OPEN)
+            ok = (se > 0) & np.isfinite(se)  # an all-tie prefix carries no variance information (audit P1-5)
+            hit = ok & (mean + rad * se < cast(float, self.min_effect)) & (code == OPEN)
             code[hit], why[hit] = FUTILE, R_FUT
         return code, why
 

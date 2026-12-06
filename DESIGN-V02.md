@@ -535,7 +535,7 @@ UNDISCRIMINATED (DESIGN 4.3).
 | Case | Behaviour |
 |---|---|
 | All rows tied (binary m = 0) | `p_acc = 1`, no ACCEPT. Futility: every `x = 1/2 < m1`, so F grows and FUTILE fires once `log F >= log(1/alpha_f)`. Correct: the gain is 0, below the MDE. |
-| All rows tied (T) | `se = 0`: the endpoint gives NOISE (v0.1.0 C93 float-tie rule). Futility: the radius is 0, `mean = 0 < min_effect`, so FUTILE. |
+| All rows tied (T) | `se = 0`: the endpoint gives NOISE (v0.1.0 C93 float-tie rule). Futility looks only when `se > 0`, like the endpoint: a tied prefix carries no variance information, and a sparse gain (`P(d = 3) = 0.05`) ties on most 20-row prefixes, so firing there stops FUTILE far above `alpha_f`. All-tied rows run to the horizon and end NOISE. |
 | Float ties within rounding | v0.1.0 C93: treated as `se = 0`. |
 | Score exactly at a bound | Allowed. Bet factors stay >= `1 - rho_k > 0`. |
 | `m1` or `m0` at 0 or 1 | `min_effect >= R` or `min_gain <= -R`: `ValueError` (the null is vacuous). |
