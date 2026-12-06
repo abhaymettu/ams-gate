@@ -21,7 +21,10 @@ def auto_extras(gate_kwargs: dict[str, Any], *, parent_id: str, eval_fn: Any, st
         return {}
     from ams_gate.auto.cache import callable_id
 
-    eid = callable_id(eval_fn) + (f"#{eval_tag}" if eval_tag else "")
+    eid = gate_kwargs.get("eval_id") or callable_id(eval_fn)
+    if eid is None:  # an eval its name and code do not identify gets no cache (I7 c)
+        return {k: v for k, v in {"stream_seed": stream_seed, "hooked": True}.items() if k not in gate_kwargs}
+    eid += f"#{eval_tag}" if eval_tag else ""
     out = {"cache": True, "parent_id": parent_id, "eval_id": eid, "stream_seed": stream_seed, "hooked": True}
     return {k: v for k, v in out.items() if k not in gate_kwargs}
 

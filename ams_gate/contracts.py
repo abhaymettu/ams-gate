@@ -18,6 +18,7 @@ StopReason = Literal[
     "budget_exhausted",
     "flip_failed",
     "placebo_matched",
+    "no_discriminating_probe",
     "horizon_reached",
     "certificate",
     "futility_e",
@@ -36,6 +37,7 @@ STOP_REASONS: tuple[str, ...] = (
     "budget_exhausted",
     "flip_failed",
     "placebo_matched",
+    "no_discriminating_probe",
     "horizon_reached",
     "certificate",
     "futility_e",
@@ -100,7 +102,7 @@ class Verdict:
     realized_over_planned_se: float | None = None
     # {"flip": pass|fail|not_run, "placebo": pass|fail|not_run}; flip pass = the flip changed the output as the
     # claimed rule predicts; placebo fail = a placebo flip also changed it (placebo_matched); not_run also covers a
-    # probe that ran but could not discriminate
+    # probe that ran but could not discriminate, which never leaves an ACCEPT (no_discriminating_probe)
     counterfactual: dict[str, str] | None = None
     cases_used: int | None = None  # distinct confirm cases read
 

@@ -60,9 +60,9 @@ gate(evaluate=None, *, parent="parent", child="child", cases=None, seeds=None, r
 - `flip_test(spec: CounterfactualSpec, agent: Callable[[dict], Any], oracle: Callable[[dict], Any] | None = None,
   rule_fn=None, rival_fn=None) -> CounterfactualResult`; oracle falls back to `spec.oracle_cmd` (case JSON on stdin).
 - `discriminate(verdict: Verdict, cf: CounterfactualResult | list[CounterfactualResult]) -> Verdict` per D4.3:
-  returns a non-ACCEPT verdict unchanged; ACCEPT becomes UNDISCRIMINATED with `flip_failed` when any probe that
-  discriminates fails its flip, else with `placebo_matched` when any discriminating probe has `placebo_passed`
-  True; probes that do not discriminate are ignored; every numeric field is kept.
+  returns a non-ACCEPT verdict unchanged; ACCEPT becomes UNDISCRIMINATED with `no_discriminating_probe` when no
+  probe discriminates (fail closed), else with `flip_failed` when any probe that discriminates fails its flip, else
+  with `placebo_matched` when any discriminating probe has `placebo_passed` True; every numeric field is kept.
 - `placebo_gate(evaluate_edit, evaluate_placebo, **gate_kwargs) -> Verdict`: the gate with child = edit, parent =
   placebo.
 

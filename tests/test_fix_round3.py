@@ -197,7 +197,7 @@ def test_c156_live_logger_reads_the_hooks_own_cache_and_replays(tmp_path: Path) 
         return bool(s)
 
     crit = live.LoggedAcceptance(evaluate, confirm, seed=1, root=tmp_path / "ams", vlog=CallLog(tmp_path / "v.jsonl"),
-                                 inner=SimpleNamespace(should_accept=lambda p, s: True))
+                                 inner=SimpleNamespace(should_accept=lambda p, s: True), eval_id="ev")
     parent = {"t": "p"}
     state = SimpleNamespace(program_candidates=[parent], i=0)
     for k in range(2):

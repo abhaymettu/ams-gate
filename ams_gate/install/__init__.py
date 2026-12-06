@@ -321,13 +321,13 @@ def cli_init(argv: list[str]) -> int:
             if changed:
                 raise Refused(f"{', '.join(changed)} changed since ams-gate wrote it; ams-gate will not overwrite. "
                               "Restore it or run `ams-gate uninstall --force .` first")
-            proposed, ids = _check_inputs(args.pilot, args.cases)
+            proposed, ids = _check_inputs(root, args.pilot, args.cases)
             outcome = _record_outcome(root, proposed)
             n_cases = _record_cases(root, ids)
             return _emit(f"ams-gate init: already installed ({len(manifest.files)} file(s)); nothing written",
                          {"ok": True, "written": [], "manifest": manifest.to_dict(), "outcome": outcome,
                           "confirm_cases": n_cases}, 0)
-        proposed, ids = _check_inputs(args.pilot, args.cases)  # every input checked before the first write
+        proposed, ids = _check_inputs(root, args.pilot, args.cases)  # every input checked before the first write
         plan = _plan(root, hosts)
         conflicts = [s.path for s in plan if s.action == "conflict"]
         if conflicts:
@@ -378,10 +378,14 @@ def cli_init(argv: list[str]) -> int:
 CONFIRM_CASES = "confirm_cases.txt"
 
 
-def _check_inputs(pilot: str | None, cases: str | None) -> tuple[str | None, list[str] | None]:
-    """Read and check --pilot and --cases before init writes anything (Refused on a bad file): the outcome the pilot
-    proposes (binary on at least 50 scores all in {0, 1}; DESIGN-V02 4.1) and the confirm case ids (unique,
-    non-empty; 11.1)."""
+def _check_inputs(root: Path, pilot: str | None, cases: str | None) -> tuple[str | None, list[str] | None]:
+    """Read and check --pilot and --cases before init writes anything (Refused on a bad file or on a link at the
+    file either one writes): the outcome the pilot proposes (binary on at least 50 scores all in {0, 1};
+    DESIGN-V02 4.1) and the confirm case ids (unique, non-empty; 11.1)."""
+    if pilot:
+        _inside(root, f"{STATE_DIR}/config.json")
+    if cases:
+        _inside(root, f"{STATE_DIR}/{CONFIRM_CASES}")
     proposed = None
     if pilot:
         from ams_gate.auto.planner import pilot_stats, propose_outcome
@@ -408,7 +412,7 @@ def _record_outcome(root: Path, proposed: str | None) -> str | None:
     """Write the pilot's proposed outcome once to .ams-gate/config.json. Returns the outcome written, else None."""
     from ams_gate.auto.planner import write_outcome_config
 
-    if proposed is None or not write_outcome_config(str(root / STATE_DIR), proposed):
+    if proposed is None or not write_outcome_config(str(_inside(root, STATE_DIR)), proposed):
         return None
     return proposed
 
@@ -419,7 +423,9 @@ def _record_cases(root: Path, ids: list[str] | None) -> int | None:
         return None
     path = _inside(root, f"{STATE_DIR}/{CONFIRM_CASES}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(ids) + "\n", encoding="utf-8")
+    tmp = path.with_name(path.name + ".ams-gate.tmp")
+    tmp.write_text("\n".join(ids) + "\n", encoding="utf-8")
+    os.replace(tmp, path)  # replaces a link at the path, never writes through it
     return len(ids)
 
 

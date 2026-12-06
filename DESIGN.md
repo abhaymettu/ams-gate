@@ -122,7 +122,8 @@ fact neither rule uses; if the agent's output moves at all, the probe has `place
 to surface, so the probe cannot tell mechanism from surface.
 
 4.3 `ams_gate.counterfactual.discriminate(verdict, cf)` returns the verdict unchanged unless it is `ACCEPT` and the
-flip failed (`flip_failed`) or a placebo flip passed too (`placebo_matched`); then `UNDISCRIMINATED`.
+flip failed (`flip_failed`), a placebo flip passed too (`placebo_matched`), or no probe could discriminate
+(`no_discriminating_probe`); then `UNDISCRIMINATED`.
 
 ## 5. Integrations and install
 
