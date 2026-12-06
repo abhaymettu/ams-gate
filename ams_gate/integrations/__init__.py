@@ -26,7 +26,8 @@ def auto_extras(gate_kwargs: dict[str, Any], *, parent_id: str, eval_fn: Any, st
         return {k: v for k, v in {"stream_seed": stream_seed, "hooked": True}.items() if k not in gate_kwargs}
     eid += f"#{eval_tag}" if eval_tag else ""
     out = {"cache": True, "parent_id": parent_id, "eval_id": eid, "stream_seed": stream_seed, "hooked": True}
-    return {k: v for k, v in out.items() if k not in gate_kwargs}
+    # a tagged eval_id replaces the caller's own (the caller drops its eval_id): the split stays in the identity
+    return {k: v for k, v in out.items() if k not in gate_kwargs or (k == "eval_id" and eval_tag)}
 
 
 def stderr_verdict(host: str) -> OnVerdict:
