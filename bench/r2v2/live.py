@@ -287,12 +287,30 @@ def run_unit(ex: Any, *, local: bool, model: str, task: str, arm: str, run: int,
     return doc
 
 
+def _r2_checks(got: dict, cells: list, metrics: dict[str, dict]) -> dict[str, bool]:
+    checks: dict[str, bool] = {}
+    dyck = got.get(("claude-haiku-5-5", "dyck_languages", "v0.2"))
+    if dyck and len(dyck) >= 3:
+        mc = float(np.mean([u["gate_calls"] for u in dyck.values()]))
+        checks["R2-P1"] = mc <= 0.60 * 1353.3
+    diffs = [got[(m, t, "v0.2")][r]["heldout_gain"] - got[(m, t, "naive")][r]["heldout_gain"]
+             for m, t in cells if (m, t, "v0.2") in got and (m, t, "naive") in got
+             for r in got[(m, t, "v0.2")] if r in got[(m, t, "naive")]]
+    if len(diffs) >= 2:
+        from ams_gate.stats.core import t_ppf
+
+        x = np.array(diffs)
+        lb = float(x.mean() - t_ppf(0.95, x.size - 1) * x.std(ddof=1) / math.sqrt(x.size))
+        metrics["P2.heldout_gain_v02_minus_naive"] = common.metric(float(x.mean()), lb, None, x.size)
+        checks["R2-P2"] = lb > -0.03
+    return checks
+
+
 def summarize(units: list[dict]) -> tuple[dict[str, dict], dict[str, bool], dict]:
     """Per (model, task, arm) metrics, R2-P1 and R2-P2."""
     from bench.n0 import mean_metric
 
     metrics: dict[str, dict] = {}
-    checks: dict[str, bool] = {}
     cells = sorted({(u["model"], u["task"]) for u in units})
     got = {}
     for model, task in cells:
@@ -316,17 +334,6 @@ def summarize(units: list[dict]) -> tuple[dict[str, dict], dict[str, bool], dict
             if arm == "v0.2" and gc:
                 cached = sum(u["cached_parent_calls"] for u in us)  # share of all gate calls: cached / (made + cached)
                 metrics[f"{key}.cache_share"] = common.metric(cached / (gc + cached), n=len(us))
-    dyck = got.get(("claude-haiku-5-5", "dyck_languages", "v0.2"))
-    if dyck:
-        mc = float(np.mean([u["gate_calls"] for u in dyck.values()]))
-        checks["R2-P1"] = mc <= 0.60 * 1353.3
-    diffs = [got[(m, t, "v0.2")][r]["heldout_gain"] - got[(m, t, "naive")][r]["heldout_gain"]
-             for m, t in cells if (m, t, "v0.2") in got and (m, t, "naive") in got
-             for r in got[(m, t, "v0.2")] if r in got[(m, t, "naive")]]
-    if len(diffs) >= 2:
-        x = np.array(diffs)
-        lb = float(x.mean() - 1.6448536269514722 * x.std(ddof=1) / math.sqrt(x.size))
-        metrics["P2.heldout_gain_v02_minus_naive"] = common.metric(float(x.mean()), lb, None, x.size)
-        checks["R2-P2"] = lb > -0.03
+    checks = _r2_checks(got, cells, metrics)
     n_runs = {f"{m}.{t}.{a}": len(v) for (m, t, a), v in got.items()}
     return metrics, checks, n_runs

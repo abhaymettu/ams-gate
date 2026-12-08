@@ -220,21 +220,22 @@ switch is a slow backstop for long loops. The protection that carries the claim 
 
 ## 5. Calibration protocol
 
-1. **Corpus (offline, no API).** One row per edit: candidate text, parent text, selection records and traces, task
-   brief, case targets, v0.2.0 verdict, confirmed held-out gain when a held-out split exists, source arm. Sources, in
-   order of availability: R2 v0.1.0 (68 candidates, 31 gates; labels are v0.1.0 verdicts; no usable target strings, P3);
-   R2-v2 (the v0.2.0 live arm, three Haiku tasks plus local-model cells, v0.2.0 verdicts); CF2 (120 rule edits from Claude Haiku 5.5
-   with oracle right/wrong labels); planted junk (known answer): no-op, reworded restatement, deleted instruction,
-   contradicted instruction, pasted case answers, off-task text, skipped-test code diff.
+1. **Corpus (offline, no API).** One row per edit in `results/logs/AC/corpus.jsonl`: `candidate_text`, `parent_text`,
+   `diff`, `task_brief`, `kind`, `case_targets`, `selection`, `traces`, `verdict`, `calls`, binary `heldout_label`
+   (`good` when one-sided exact McNemar p < 0.05 on 75 held-out pairs, else `non-good`), `split`, `source`, `task`,
+   `run_seed`, and `iteration`. As pre-registered in `bench/STATEMENT-V03.md`, the corpus draws from the junk-rich
+   agent-code loop AC (3 tasks x 4 run seeds) plus 5 mechanical planted junk classes built from held-out-run parents:
+   `noop`, `restate`, `paste_answers`, `off_task`, and `weaken_check` (R2, R2-v2, and CF2 are excluded because they
+   have too few runs and no junk-rich edits, per section 9 and P3).
 2. **Splits.** By loop run and task, never by edit (edits in one lineage are correlated). Dev fits `tau`; held-out
    reports. The dev-chosen `tau`'s numbers are printed beside its held-out values.
 3. **Shadow mode** (`--prescreen jev --prescreen-mode shadow`, the default mode; enforce is spelled
    `--prescreen-mode enforce`): Stage-0 runs, logs, drops nothing; every edit goes to
    the gate. This gives the exact false-drop count on logs with no extra evals. Stage-0b enforce
-   (`--prescreen jev --prescreen-mode enforce`) is not selectable until the lock records a shadow run with `n_good >= 29` held-out-confirmed good edits (raw gate ACCEPTs include false ACCEPTs and
+   (`--prescreen jev --prescreen-mode enforce`) is not selectable until the lock records a shadow run with `n_good >= 29` held-out-confirmed good edits AND `ship-decision.json` beside the lock in `state_dir` records `ship_rule == "passed"` for that lock's sha (implementing the `bench/STATEMENT-V03.md` ship rule; bench-only replay of historical failed-ship locks uses private `_replay_failed_ship_lock=True`). Raw gate ACCEPTs include false ACCEPTs and
    do not count; a good edit Jev never answered (any status but `ok`) was not screened and does not count either, nor
    does it enter Stage-0b's FRR or G3's good-edit drop rate, while unanswered non-good edits stay as junk Jev
-   missed). Target `n_good >= 59`: zero false drops then bounds FRR at 0.050, one at 0.078, two at 0.103.
+   missed. Target `n_good >= 59`: zero false drops then bounds FRR at 0.050, one at 0.078, two at 0.103.
    Stage-0a enforce needs no per-user shadow run: it has no fitted threshold, its evidence is G2's Stage-0a rows (zero
    confirmed-good drops, zero logged-ACCEPT drops), and its drops are audited under I14 like Stage-0b's.
 4. **Freeze.** `tau`, `eps_drop` and `rho` are chosen on dev, then locked (I11) before the held-out arms run.
@@ -330,7 +331,9 @@ Placebo: G3(a). The mechanism is claimed only if G3 passes on held-out data and 
 `tau`'s selection numbers are reported beside the held-out numbers (AMS Finding 3, winner's curse).
 
 **Vacuous-truth guards, named:** G1's negative controls; G2's `n_good >= 29` floor and its separate Stage-0a check; G3
-tested on the large non-good set; G4's refusal to count audited drops or dropped-ACCEPT descendants as saved; G8's
+tested on the large non-good set; G4's refusal to count audited drops or dropped-ACCEPT descendants as saved; G5's
+non-vacuity and ship-rule guards (`screen_dropped_an_edit`: if enforce runs dropped zero edits, any call difference is
+run noise so G5 reports `undetermined`; and `ship_decision_passed` checked from `ship-decision.json`); G8's
 honest-screen arm; every FRR printed beside the drop rate it came from (a screen that drops nothing has FRR 0 and saves
 nothing, and fails G4).
 

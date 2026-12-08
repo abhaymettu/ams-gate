@@ -171,9 +171,8 @@ def _core(route: str, horizon: int, n_seeds: int, alpha: float, alpha_f: float, 
 
 
 def _sim_power(route: str, n: int, n_s: int, delta: float, alpha: float, min_gain: float, r: float, reps: int,
-               seed: int, **law: Any) -> float:
-    # kept from v0.2.0 (Stage 0 off stays byte-identical): futility off here, issue #3
-    core = _core(route, n, n_s, alpha, 0.2, min_gain, None, r)
+               seed: int, *, min_effect: float | None = None, alpha_f: float = 0.20, **law: Any) -> float:
+    core = _core(route, n, n_s, alpha, alpha_f, min_gain, min_effect, r)
     x = synth(route, n, n_s, delta, reps, np.random.default_rng(seed), r=r, **law)
     return run_batch(core, x).rate(ACCEPT)
 
@@ -280,7 +279,7 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
             me, src = min_gain + z * se, "mde"
         pw = 1.0 - norm_cdf(norm_ppf(1.0 - alpha) - (me - min_gain) / se)
         law: dict[str, Any] = {"components": components} if components else {"sd": math.sqrt(row_var)}
-        sim = _sim_power("T", n, n_s, me, alpha, min_gain, math.inf, sims, seed, **law)  # 7.2: checked by simulation
+        sim = _sim_power("T", n, n_s, me, alpha, min_gain, math.inf, sims, seed, min_effect=me, **law)  # 7.2: checked by simulation
         return AutoPlan("T", n, n_s, me, src, source, alpha, power, pw, min_gain, sd=math.sqrt(row_var),
                         components=components, parent=parent, r=math.inf, notes=notes, sim_power=sim)
     # BET-FIXED: no closed form, so horizon and MDE come from simulating the procedure itself
@@ -289,13 +288,13 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
     if min_effect is None:
         n = cap
         lo, hi = min_gain, hi_eff
-        if _sim_power("BET-FIXED", n, 1, hi, alpha, min_gain, r, sims, seed, **law) < power:
+        if _sim_power("BET-FIXED", n, 1, hi, alpha, min_gain, r, sims, seed, min_effect=hi, **law) < power:
             me, src = None, "cold"
             notes.append("no effect below R reaches the power at the cap: futility off")
         else:
             for _ in range(14):
                 mid = 0.5 * (lo + hi)
-                if _sim_power("BET-FIXED", n, 1, mid, alpha, min_gain, r, sims, seed, **law) >= power:
+                if _sim_power("BET-FIXED", n, 1, mid, alpha, min_gain, r, sims, seed, min_effect=mid, **law) >= power:
                     hi = mid
                 else:
                     lo = mid
@@ -304,15 +303,15 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
         me, src = min_effect, "user"
         n = cap
         lo_n, hi_n = N_MIN, cap
-        if _sim_power("BET-FIXED", cap, 1, me, alpha, min_gain, r, sims, seed, **law) >= power:
+        if _sim_power("BET-FIXED", cap, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) >= power:
             while hi_n - lo_n > 1:
                 mid = (lo_n + hi_n) // 2
-                if _sim_power("BET-FIXED", mid, 1, me, alpha, min_gain, r, sims, seed, **law) >= power:
+                if _sim_power("BET-FIXED", mid, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) >= power:
                     hi_n = mid
                 else:
                     lo_n = mid
             n = hi_n
-    pw = _sim_power("BET-FIXED", n, 1, me, alpha, min_gain, r, sims, seed, **law) if me is not None else None
+    pw = _sim_power("BET-FIXED", n, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) if me is not None else None
     cost = None
     if me is not None and pw is not None:
         cost = 1.0 - norm_cdf(norm_ppf(1.0 - alpha) - (me - min_gain) / math.sqrt(row_var / n)) - pw

@@ -13,6 +13,7 @@ COMMANDS: dict[str, tuple[str, str]] = {
     "run": ("ams_gate.gate", "gate a child against its parent on fresh (case, seed) pairs"),
     "plan": ("ams_gate.auto.planner", "auto plan (horizon, MDE) from a pilot or the loop's history; v0.1 --pilot form"),
     "report": ("ams_gate.auto.many", "loop ledger: gates, selection shrinkage, realized vs planned SE, false-keep bound"),
+    "judge-cal": ("ams_gate.stats.judge_cal", "bias-corrected judge calibration (Rogan-Gladen, PPI++, Kish N_eff)"),
     "counterfactual": ("ams_gate.counterfactual", "flip-one-fact probe of an edit's stated rule vs its rival"),
     "placebo": ("ams_gate.counterfactual", "gate an edit against its placebo"),
     "doctor": ("ams_gate.install", "detect the agent harness and accept steps; print the plan"),
@@ -33,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {name:<15}{doc}")
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     module = importlib.import_module(COMMANDS[argv[0]][0])
-    return int(getattr(module, f"cli_{argv[0]}")(argv[1:]))
+    fn_name = f"cli_{argv[0].replace('-', '_')}"
+    return int(getattr(module, fn_name)(argv[1:]))
 
 
 if __name__ == "__main__":

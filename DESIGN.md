@@ -157,6 +157,26 @@ median-unbiased `stored_gain`, and a generic G/D-study with strata. The method a
 Sections 2 to 6 above stay the method of the explicit v0.1 modes (`sequential`, `fixed`, `betting`), which return
 the v0.1.0 verdicts and JSON key set unchanged.
 
+## 9. Judge Calibration, Multi-Trial Reliability, and Multiplicity Rigor
+
+- **Judge calibration (`ams_gate/stats/judge_cal.py`, CLI `ams-gate judge-cal`):** pure Python stdlib module.
+  Computes judge sensitivity (`q1 = TPR`) and specificity (`q0 = TNR`) on human-labeled calibration sets `(m1, m0)`,
+  failing closed (`CalibrationError`) when `q0 + q1 <= 1` or below configurable floors (default `0.80` on both).
+  Provides Rogan-Gladen point estimates with Lang-Reiczigel finite-sample confidence intervals, Lee et al. Proposition
+  5.2 adaptive calibration allocation, Proposition 6.1 variance-superiority and switching-value flags (`switch_to_human`
+  when `q1 < 0.80`, `q0 < 0.80`, `q0 + q1 < 1.60`, or CI width exceeds human-only Wilson CI width at budget `m`),
+  PPI++ power-tuned mean estimation for target-drawn labeled sets without conditional-invariance assumptions,
+  regime selection (`rogan-gladen` vs `ppi` vs `human-only`), binary Cohen's kappa, nominal and ordinal Krippendorff's
+  alpha, repeated-run pairwise flip rate, and Kish effective vote count `N_eff` (flagging panel collapse below 3
+  effective votes).
+- **Multi-trial reliability (`ams_gate/stats/reliability.py`):** pure Python stdlib over `EvalRecord` matrices or
+  `(n, c)` sequences. Computes exact unbiased `pass@k` (`1 - C(n-c, k)/C(n, k)`), exact unbiased `pass^k`
+  (`C(c, k)/C(n, k)`), plug-in task-averaged `pass^k`, the 2-number consistent-pass vs stochastic task share split,
+  and Rabanser et al. outcome consistency and predictability summaries. Fails closed on invalid `(n, c, k)`.
+- **Parity and multiplicity controls (`ams_gate/stats/core.py`):** exact paired Wilcoxon TOST (`wilcoxon_tost`,
+  returning `BETTER`, `WORSE`, `PARITY`, or `INCONCLUSIVE` with `(1 - 2*alpha)` Hodges-Lehmann CI), step-down
+  `holm(pvals)`, and step-up `benjamini_hochberg(pvals)` with fail-closed validation on non-finite or out-of-range inputs.
+
 ## 7. Out of scope
 
 No orchestration engine, router, UI or memory system. No claim that AMS's published 22% is checked: their Finding 3

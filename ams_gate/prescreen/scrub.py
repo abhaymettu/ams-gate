@@ -16,9 +16,9 @@ _PEM = re.compile(r"-----BEGIN [A-Z0-9 ]+-----.*?(?:-----END [A-Z0-9 ]+-----|\Z)
 _CREDENTIALED_URI = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]{1,30}://)([^\s/@:]+):([^\s/@]+)@")
 _BASE64_SECRET = r"(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}==)"
 _AUTH = re.compile(
-    rf"\b(?:authorization\s*:\s*)?(?:basic\s+(?=[A-Za-z0-9+/=]{{8,}}){_BASE64_SECRET}(?![A-Za-z0-9+/=])|"
-    r"bearer\s+[A-Za-z0-9._~+/=-]{8,}|authorization\s*:\s*(?:token|apikey|key)\s+[A-Za-z0-9._~+/=-]{8,})",
-    re.IGNORECASE,
+    rf"\b(?:authorization\s*:\s*basic\s+(?=[A-Za-z0-9+/=]{{8,}}){_BASE64_SECRET}(?![A-Za-z0-9+/=])|"
+    rf"(?i:basic)\s+(?=[A-Za-z0-9+/=]{{8,}})(?=[a-z]*[A-Z0-9+/=]){_BASE64_SECRET}(?![A-Za-z0-9+/=])|"
+    r"(?i:bearer)\s+[A-Za-z0-9._~+/=-]{8,}|(?i:authorization)\s*:\s*(?i:token|apikey|key)\s+[A-Za-z0-9._~+/=-]{8,})"
 )
 _JWT = re.compile(r"\b[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")
 # A name is secret-like when one of its parts (split at . _ - and at camelCase humps) is a secret word, or it runs
@@ -123,6 +123,7 @@ def _header_paths(line: str) -> list[str] | None:
     if line.startswith(("--- ", "+++ ")):
         raw = line[4:].rstrip("\r\n").split("\t", 1)[0].strip()
         raw = re.sub(r"\s+\((?:revision \d+|working copy|nonexistent)\)$", "", raw)
+        raw = re.sub(r"\s+\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\s*[+-]\d{4}|Z)?$", "", raw)
         if not raw or raw.startswith('"'):
             return None
         return [] if raw == "/dev/null" else [raw]

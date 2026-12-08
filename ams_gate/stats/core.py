@@ -10,6 +10,7 @@ import math
 from collections.abc import Sequence
 from functools import lru_cache
 from statistics import NormalDist
+from typing import Any
 
 import numpy as np
 
@@ -254,3 +255,190 @@ def prior_from(gains: Sequence[float], ses: Sequence[float]) -> tuple[float, flo
     if g.size < 2:
         return mu0, 0.0
     return mu0, max(0.0, float(g.var(ddof=0)) - float(np.mean(s * s)))
+
+
+def _validate_pvals(pvals: Sequence[float]) -> list[float]:
+    out: list[float] = []
+    for p in pvals:
+        if isinstance(p, bool) or not isinstance(p, (int, float)) or not math.isfinite(float(p)):
+            raise ValueError(f"p-value must be finite in [0, 1], got {p!r}")
+        fp = float(p)
+        if not 0.0 <= fp <= 1.0:
+            raise ValueError(f"p-value must lie in [0, 1], got {fp!r}")
+        out.append(fp)
+    return out
+
+
+def holm(pvals: Sequence[float]) -> list[float]:
+    """Holm-Bonferroni step-down adjusted p-values (FWER control), preserving input order."""
+    ps = _validate_pvals(pvals)
+    m = len(ps)
+    if m == 0:
+        return []
+    order = sorted(range(m), key=lambda i: ps[i])
+    adj = [0.0] * m
+    running = 0.0
+    for rank, idx in enumerate(order):
+        running = max(running, (m - rank) * ps[idx])
+        adj[idx] = min(1.0, running)
+    return adj
+
+
+def benjamini_hochberg(pvals: Sequence[float]) -> list[float]:
+    """Benjamini-Hochberg step-up adjusted q-values (FDR control), preserving input order."""
+    ps = _validate_pvals(pvals)
+    m = len(ps)
+    if m == 0:
+        return []
+    order = sorted(range(m), key=lambda i: ps[i])
+    adj = [0.0] * m
+    running = 1.0
+    for rank in range(m - 1, -1, -1):
+        idx = order[rank]
+        running = min(running, ps[idx] * m / (rank + 1))
+        adj[idx] = min(1.0, running)
+    return adj
+
+
+def _midranks(abs_vals: list[float]) -> tuple[list[float], list[int]]:
+    """1-based average ranks for positive absolute values and tie group sizes."""
+    n = len(abs_vals)
+    order = sorted(range(n), key=lambda i: abs_vals[i])
+    ranks = [0.0] * n
+    ties: list[int] = []
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and abs_vals[order[j]] == abs_vals[order[i]]:
+            j += 1
+        avg_rank = 0.5 * (i + 1 + j)
+        for k in range(i, j):
+            ranks[order[k]] = avg_rank
+        if j - i > 1:
+            ties.append(j - i)
+        i = j
+    return ranks, ties
+
+
+def _wilcoxon_sf_exact_dp(doubled_ranks: list[int], target_doubled: int) -> float:
+    """Exact upper-tail P(2*W+ >= target_doubled) under symmetric signs via subset-sum DP."""
+    total = sum(doubled_ranks)
+    counts = [0] * (total + 1)
+    counts[0] = 1
+    running_max = 0
+    for r in doubled_ranks:
+        for s in range(running_max, -1, -1):
+            if counts[s]:
+                counts[s + r] += counts[s]
+        running_max += r
+    tail = sum(counts[s] for s in range(max(0, target_doubled), total + 1))
+    return tail / float(1 << len(doubled_ranks))
+
+
+def _wilcoxon_greater_p(diffs: list[float], shift: float) -> float:
+    """One-sided Wilcoxon signed-rank p-value for H0: median(diffs) <= shift vs H1: > shift."""
+    shifted = [d - shift for d in diffs if abs(d - shift) > 1e-15]
+    n = len(shifted)
+    if n == 0:
+        return 1.0
+    ranks, ties = _midranks([abs(z) for z in shifted])
+    w_plus = sum(r for z, r in zip(shifted, ranks) if z > 0.0)
+    if n <= 25:
+        doubled = [round(2.0 * r) for r in ranks]
+        return _wilcoxon_sf_exact_dp(doubled, round(2.0 * w_plus))
+    mean_w = n * (n + 1) / 4.0
+    tie_corr = sum(t * t * t - t for t in ties) / 48.0
+    var_w = n * (n + 1) * (2 * n + 1) / 24.0 - tie_corr
+    if var_w <= 1e-15:
+        return 0.0 if w_plus > mean_w else 1.0
+    z_stat = (w_plus - 0.5 - mean_w) / math.sqrt(var_w)
+    return 1.0 - norm_cdf(z_stat)
+
+
+def _hodges_lehmann_ci(diffs: list[float], alpha: float) -> tuple[float, float, float]:
+    """Hodges-Lehmann median of Walsh averages and exact (1 - 2*alpha) CI."""
+    n = len(diffs)
+    walsh = sorted(0.5 * (diffs[i] + diffs[j]) for i in range(n) for j in range(i, n))
+    m = len(walsh)
+    hl = walsh[m // 2] if m % 2 else 0.5 * (walsh[m // 2 - 1] + walsh[m // 2])
+    if n <= 25:
+        ranks_int = [2 * (i + 1) for i in range(n)]
+        total = sum(ranks_int)
+        counts = [0] * (total + 1)
+        counts[0] = 1
+        rmax = 0
+        for r in ranks_int:
+            for s in range(rmax, -1, -1):
+                if counts[s]:
+                    counts[s + r] += counts[s]
+            rmax += r
+        denom = float(1 << n)
+        cdf = 0.0
+        k_idx = 0
+        for s in range(0, total + 1, 2):
+            cdf += counts[s] / denom
+            if cdf > alpha:
+                break
+            k_idx = (s // 2) + 1
+    else:
+        mean_w = n * (n + 1) / 4.0
+        sd_w = math.sqrt(n * (n + 1) * (2 * n + 1) / 24.0)
+        k_idx = max(0, math.floor(mean_w - norm_ppf(1.0 - alpha) * sd_w))
+    k_idx = min(k_idx, (m - 1) // 2)
+    return hl, walsh[k_idx], walsh[m - 1 - k_idx]
+
+
+def _validate_tost_diffs(base: Sequence[float], cand: Sequence[float], margin: float, alpha: float) -> list[float]:
+    if len(base) != len(cand) or len(base) == 0:
+        raise ValueError("base and cand must be non-empty sequences of equal length")
+    if isinstance(margin, bool) or not isinstance(margin, (int, float)) or not math.isfinite(float(margin)) or margin <= 0.0:
+        raise ValueError("margin must be a finite positive number")
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not 0.0 < alpha < 0.5:
+        raise ValueError("alpha must lie in (0, 0.5)")
+    diffs: list[float] = []
+    for b, c in zip(base, cand):
+        fb, fc = float(b), float(c)
+        if not (math.isfinite(fb) and math.isfinite(fc)):
+            raise ValueError("base and cand scores must be finite")
+        diffs.append(fc - fb)
+    return diffs
+
+
+def wilcoxon_tost(
+    base: Sequence[float],
+    cand: Sequence[float],
+    margin: float,
+    *,
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """Exact paired Wilcoxon TOST parity gate with 3-way verdict and (1 - 2*alpha) Hodges-Lehmann CI."""
+    diffs = _validate_tost_diffs(base, cand, margin, alpha)
+    p_lo = _wilcoxon_greater_p(diffs, -float(margin))
+    p_hi = _wilcoxon_greater_p([-d for d in diffs], -float(margin))
+    p_tost = max(p_lo, p_hi)
+    p_better = _wilcoxon_greater_p(diffs, 0.0)
+    p_worse = _wilcoxon_greater_p([-d for d in diffs], 0.0)
+    hl, ci_low, ci_high = _hodges_lehmann_ci(diffs, alpha)
+
+    if p_tost < alpha:
+        verdict = "PARITY"
+    elif p_better < alpha:
+        verdict = "BETTER"
+    elif p_worse < alpha:
+        verdict = "WORSE"
+    else:
+        verdict = "INCONCLUSIVE"
+    return {
+        "verdict": verdict,
+        "n": len(diffs),
+        "margin": float(margin),
+        "alpha": float(alpha),
+        "hl_estimate": hl,
+        "ci90_low": ci_low,
+        "ci90_high": ci_high,
+        "p_lo": p_lo,
+        "p_hi": p_hi,
+        "p_tost": p_tost,
+        "p_better": p_better,
+        "p_worse": p_worse,
+    }

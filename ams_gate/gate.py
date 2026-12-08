@@ -383,6 +383,39 @@ def summary_line(v: Verdict) -> str:
     return v.summary()
 
 
+def _cli_selection_records(args: argparse.Namespace) -> tuple[EvalRecord, ...]:
+    sel = list(read_jsonl(args.selection)) if args.selection else []
+    if args.records:
+        sel.extend(r for r in read_jsonl(args.records) if r.split == "selection")
+    return tuple(sel)
+
+
+def _cli_build_prescreen(args: argparse.Namespace) -> dict[str, Any]:
+    from ams_gate.prescreen import make_screen
+    from ams_gate.prescreen.types import PreScreenInput
+
+    def read_text(path: str | None) -> str | None:
+        return None if path is None else open(path, encoding="utf-8").read()
+
+    targets = None
+    if args.case_targets:
+        targets = tuple(x for x in (read_text(args.case_targets) or "").splitlines() if x)
+    inp = PreScreenInput(
+        candidate_text=read_text(args.candidate_text) or "",
+        parent_text=read_text(args.parent_text) or "",
+        diff=read_text(args.diff),
+        task_brief=read_text(args.task_brief),
+        kind=args.kind,
+        case_targets=targets,
+        selection=_cli_selection_records(args),
+    )
+    screen = make_screen(
+        args.prescreen, mode=args.prescreen_mode, state_dir=args.state_dir,
+        allow_egress=args.allow_egress, no_traces=args.no_traces,
+    )
+    return {"prescreen": screen, "prescreen_input": inp, "prescreen_mode": args.prescreen_mode}
+
+
 def cli_run(argv: list[str]) -> int:
     from ams_gate.cli import RUN_EXIT
 
@@ -431,21 +464,7 @@ def cli_run(argv: list[str]) -> int:
             print("error: --prescreen lint or jev requires --candidate-text and --parent-text", file=sys.stderr)
             return 2
         try:
-            from ams_gate.prescreen import make_screen
-            from ams_gate.prescreen.types import PreScreenInput
-
-            def read_text(path: str | None) -> str | None:
-                return None if path is None else open(path, encoding="utf-8").read()
-
-            targets = None
-            if args.case_targets:
-                targets = tuple(x for x in (read_text(args.case_targets) or "").splitlines() if x)
-            inp = PreScreenInput(candidate_text=read_text(args.candidate_text) or "",
-                                 parent_text=read_text(args.parent_text) or "", diff=read_text(args.diff),
-                                 task_brief=read_text(args.task_brief), kind=args.kind, case_targets=targets)
-            screen = make_screen(args.prescreen, mode=args.prescreen_mode, state_dir=args.state_dir,
-                                 allow_egress=args.allow_egress, no_traces=args.no_traces)
-            ps_kw = {"prescreen": screen, "prescreen_input": inp, "prescreen_mode": args.prescreen_mode}
+            ps_kw = _cli_build_prescreen(args)
         except (OSError, ValueError) as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
