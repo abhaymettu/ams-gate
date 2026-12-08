@@ -9,6 +9,7 @@ import pytest
 from ams_gate.stats.core import benjamini_hochberg, holm, wilcoxon_tost
 
 
+# Claims: C266
 def test_holm_exact_values_ordering_and_boundaries() -> None:
     """Exact Holm-Bonferroni step-down adjusted p-values, original order preserved, boundary fail-closed."""
     assert holm([]) == []
@@ -36,6 +37,7 @@ def test_holm_exact_values_ordering_and_boundaries() -> None:
             holm(bad)
 
 
+# Claims: C266
 def test_benjamini_hochberg_exact_values_ordering_and_boundaries() -> None:
     """Exact Benjamini-Hochberg step-up FDR q-values, original order preserved, boundary fail-closed."""
     assert benjamini_hochberg([]) == []
@@ -61,6 +63,7 @@ def test_benjamini_hochberg_exact_values_ordering_and_boundaries() -> None:
             benjamini_hochberg(bad)
 
 
+# Claims: C265
 def test_wilcoxon_tost_three_way_separation_and_hl_ci() -> None:
     """Exact Wilcoxon TOST cleanly separates BETTER, WORSE, PARITY, and INCONCLUSIVE with 90% Hodges-Lehmann CI."""
     base = [0.50 + 0.01 * i for i in range(12)]

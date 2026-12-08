@@ -31,6 +31,7 @@ def _binom(rng: random.Random, n: int, p: float) -> int:
     return sum(1 for _ in range(n) if rng.random() < p)
 
 
+# Claims: C255
 def test_judgy_worked_example_exact_parity() -> None:
     """Hamel & Shreya study guide / judgy example: TPR=22/23 (95.7%), TNR=10/10 (100%), raw=84.4% -> 88.2%."""
     y_cal = [1] * 23 + [0] * 10
@@ -47,6 +48,7 @@ def test_judgy_worked_example_exact_parity() -> None:
     assert res.meets_floor is True
 
 
+# Claims: C254
 def test_fail_closed_low_tnr_trap_and_uninformative_judge() -> None:
     """Block 22.2% TNR trap by default and always block q0 + q1 <= 1."""
     # First-attempt judge: TPR 90.1%, TNR 22.2% (2/9)
@@ -68,6 +70,7 @@ def test_fail_closed_low_tnr_trap_and_uninformative_judge() -> None:
         rogan_gladen_ci(p_hat=0.5, n=200, q1=0.5, m1=50, q0=0.5, m0=50, min_tpr=0.0, min_tnr=0.0)
 
 
+# Claims: C256
 def test_lee_prop52_adaptive_allocation() -> None:
     """Lee et al. Prop 5.2: m0 / m1 ~= (1/p_tilde - 1) * sqrt((1 - q0_tilde)/(1 - q1_tilde))."""
     # High p_hat and high q0 relative to q1 -> allocate more samples to m1 than m0
@@ -83,20 +86,24 @@ def test_lee_prop52_adaptive_allocation() -> None:
     assert alloc_low["error_ratio"] > 1.0
 
 
+# Claims: C257, C259
 def test_lee_prop61_switching_value_vs_human_only() -> None:
     """Prop 6.1 & Switching Value #1: good judge beats human-only CI width; noisy judge flags switch_to_human."""
     good = rogan_gladen_ci(p_hat=0.50, n=2000, q1=0.95, m1=100, q0=0.95, m0=100)
     assert good.switch_to_human is False
     assert good.ci_width < good.human_only_ci_width
     assert good.variance_superior is True
+    assert select_calibration_regime(q1_cal=0.95, q0_cal=0.95)["recommended"] == "rogan-gladen"
 
     # Weak judge (q1=q0=0.70): wider CI than human-only AND below 0.80 floor
     weak = rogan_gladen_ci(p_hat=0.50, n=2000, q1=0.70, m1=100, q0=0.70, m0=100, min_tpr=0.0, min_tnr=0.0)
     assert weak.switch_to_human is True
     assert weak.ci_width > weak.human_only_ci_width
     assert "ci_wider_than_human" in weak.switch_reasons
+    assert select_calibration_regime(q1_cal=0.70, q0_cal=0.70)["recommended"] == "human-only"
 
 
+# Claims: C255
 def test_monte_carlo_coverage_prevalence_shift() -> None:
     """2,000-draw MC coverage across theta in {0.05, 0.25, 0.50, 0.85} and (q1, q0) in {(0.95, 0.50), (0.90, 0.90)}."""
     rng = random.Random(20261208)
@@ -120,6 +127,7 @@ def test_monte_carlo_coverage_prevalence_shift() -> None:
                 assert naive_hits / draws < 0.10
 
 
+# Claims: C258, C259
 def test_monte_carlo_coverage_conditional_error_shift() -> None:
     """2,000-draw MC under conditional-error shift: PPI++ holds >= 93% coverage where Rogan-Gladen degrades."""
     rng = random.Random(20261209)
@@ -146,6 +154,7 @@ def test_monte_carlo_coverage_conditional_error_shift() -> None:
     assert regime["recommended"] == "ppi"
 
 
+# Claims: C258
 def test_ppi_pp_reduces_to_classical_when_judge_is_noise() -> None:
     """When predictions are pure noise uncorrelated with Y, power tuning lambda_hat ~= 0."""
     rng = random.Random(7)
@@ -157,6 +166,7 @@ def test_ppi_pp_reduces_to_classical_when_judge_is_noise() -> None:
     assert abs(res.theta - (sum(y) / len(y))) < 0.05
 
 
+# Claims: C260, C261
 def test_agreement_flip_rate_and_kish_nine_judge_collapse() -> None:
     """Cohen's kappa, Krippendorff's alpha (nominal + ordinal), pairwise flip rate, and Kish N_eff collapse."""
     # Cohen's kappa
@@ -212,6 +222,7 @@ def test_agreement_flip_rate_and_kish_nine_judge_collapse() -> None:
     assert k_ind["collapsed"] is False
 
 
+# Claims: C253
 def test_cli_judge_cal_rogan_gladen_and_ppi(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """ams-gate judge-cal CLI runs Rogan-Gladen, PPI++, and fails closed on low-TNR trap."""
     data = {

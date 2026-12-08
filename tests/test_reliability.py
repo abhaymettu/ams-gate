@@ -16,6 +16,7 @@ from ams_gate.stats.reliability import (
 )
 
 
+# Claims: C263, C264
 def test_agent_a_vs_agent_b_separation_at_k5() -> None:
     """Two agents with identical 70% mean pass rate cleanly separate at k=5: 0.70 vs 0.168."""
     # Agent A: 70% tasks pass all 10/10 trials, 30% pass 0/10 trials
@@ -46,6 +47,7 @@ def test_agent_a_vs_agent_b_separation_at_k5() -> None:
     assert math.isclose(res_b.outcome_consistency, (2 * 0.70 - 1.0) ** 2, abs_tol=1e-12)  # 0.16
 
 
+# Claims: C262, C264
 def test_eval_record_trial_matrix_and_predictability() -> None:
     """Operate directly on EvalRecord(candidate, case, seed, split, score) matrices."""
     records = []
@@ -83,6 +85,7 @@ def test_eval_record_trial_matrix_and_predictability() -> None:
     assert with_pred.predictability["p_brier"] >= 0.98
 
 
+# Claims: C262, C263
 def test_exact_hypergeometric_edge_cases_and_fail_closed() -> None:
     """Exact edge cases c=0, c=n, n-c<k, c<k, and fail-closed on k>n, k<1, c<0, c>n, empty."""
     assert pass_at_k(n=5, c=0, k=3) == 0.0

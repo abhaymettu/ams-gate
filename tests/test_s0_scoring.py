@@ -458,7 +458,7 @@ def test_a_logged_accept_jev_drops_counts_against_g2() -> None:
 
 
 def test_g5_is_undetermined_when_the_screen_dropped_nothing() -> None:
-    """C228: G5 measures Stage 0 end to end; with zero Stage-0 drops (enforced or audited) in the enforce runs the
+    """C228, C252: G5 measures Stage 0 end to end; with zero Stage-0 drops (enforced or audited) in the enforce runs the
     arm cannot pass, because any call difference is then run-to-run noise (the committed AC logs are that case)."""
     from bench.ac.loop import LOG_ROOT
 

@@ -1,8 +1,8 @@
 {
  "arm": "S0G1",
  "code_tree": {
-  "ams_gate": "ca5018ad5e12c282586734bfb70c3e06603f6b45",
-  "bench": "f51851848d27fce36e054f6a8d40bac7d28e716c"
+  "ams_gate": "d4574d4bd2ba7bbf0b8c6c4aa71d9407b2f70d3f",
+  "bench": "e693ff6705d91141453773560d487dfc4fde1593"
  },
  "command": "heavy-slot run -- .venv/bin/python -m bench.g1",
  "config": {
@@ -103,7 +103,7 @@
    "P2",
    "P3"
   ],
-  "elapsed_seconds": 946.4391437709855,
+  "elapsed_seconds": 1010.9557148889871,
   "gated_target_per_cell_screen": 10000,
   "l": {
    "horizon": 70,
@@ -135,13 +135,13 @@
    "C3": 0.37998242883741384,
    "C4": 0.37998242883741384,
    "F1": 0.2165508270263672,
-   "K5": 0.37913708496093745,
+   "K5": 0.3285895385742188,
    "L1": 0.2165508270263672,
    "L2": 0.2165508270263672,
    "L3": 0.2165508270263672,
-   "U1": 0.0549986572265625,
-   "U2": 0.04213311767578125,
-   "U3": 0.04213311767578125
+   "U1": 0.0569498291015625,
+   "U2": 0.042986755371093754,
+   "U3": 0.042986755371093754
   },
   "mde_source": "bench.n0v2.mdes(), imported",
   "rng": "numpy SeedSequence([401, cell_index, gate_index]); selection draws use spawned children",
@@ -859,131 +859,131 @@
     }
    },
    {
-    "accepts": 103,
+    "accepts": 101,
     "cached_parent_calls": 0,
     "candidates": 10000,
     "cell": "U1",
-    "ci_high": 0.012475455730363192,
-    "ci_low": 0.008500632273877465,
+    "ci_high": 0.012256521499342778,
+    "ci_low": 0.008319720104246149,
     "drop_ci_high": 0.00038399837067659573,
     "drop_ci_low": 0.0,
     "drop_rate": 0.0,
     "drops": 0,
-    "false_accept": 0.0103,
+    "false_accept": 0.0101,
     "gated": 10000,
-    "mean_calls": 164.495,
-    "mean_calls_ci_high": 166.4578406599997,
-    "mean_calls_ci_low": 162.5321593400003,
+    "mean_calls": 157.126,
+    "mean_calls_ci_high": 159.014791657473,
+    "mean_calls_ci_low": 155.237208342527,
     "mean_calls_n": 10000,
-    "mean_pairs": 82.2475,
-    "mean_pairs_ci_high": 83.22892032999985,
-    "mean_pairs_ci_low": 81.26607967000015,
+    "mean_pairs": 78.563,
+    "mean_pairs_ci_high": 79.5073958287365,
+    "mean_pairs_ci_low": 77.6186041712635,
     "mean_pairs_n": 10000,
     "n0v2": {
-     "diff": -0.0023999999999999994,
-     "mc_se": 0.0015077340614312591,
+     "diff": -0.0026,
+     "mc_se": 0.0015012228348916092,
      "n": 10000,
      "rate": 0.0127
     },
     "screen": "P0",
     "streams_or_runs": 0,
     "verdicts": {
-     "ACCEPT": 103,
-     "FUTILE": 9266,
-     "NOISE": 631,
+     "ACCEPT": 101,
+     "FUTILE": 9403,
+     "NOISE": 496,
      "REJECT": 0,
      "SCREENED": 0
     }
    },
    {
-    "accepts": 115,
+    "accepts": 114,
     "cached_parent_calls": 0,
     "candidates": 19865,
     "cell": "U1",
-    "ci_high": 0.01378529265409716,
-    "ci_low": 0.009589873754053874,
+    "ci_high": 0.013676372154771828,
+    "ci_low": 0.00949887105305334,
     "drop_ci_high": 0.5035549135089102,
     "drop_ci_low": 0.4896505282739035,
     "drop_rate": 0.4966020639315379,
     "drops": 9865,
-    "false_accept": 0.0115,
+    "false_accept": 0.0114,
     "gated": 10000,
-    "mean_calls": 163.8144,
-    "mean_calls_ci_high": 165.78027013832306,
-    "mean_calls_ci_low": 161.84852986167695,
+    "mean_calls": 156.672,
+    "mean_calls_ci_high": 158.56299706895595,
+    "mean_calls_ci_low": 154.78100293104404,
     "mean_calls_n": 10000,
-    "mean_pairs": 81.9072,
-    "mean_pairs_ci_high": 82.89013506916153,
-    "mean_pairs_ci_low": 80.92426493083848,
+    "mean_pairs": 78.336,
+    "mean_pairs_ci_high": 79.28149853447798,
+    "mean_pairs_ci_low": 77.39050146552202,
     "mean_pairs_n": 10000,
     "screen": "P1",
     "streams_or_runs": 0,
     "verdicts": {
-     "ACCEPT": 115,
-     "FUTILE": 9271,
-     "NOISE": 614,
+     "ACCEPT": 114,
+     "FUTILE": 9409,
+     "NOISE": 477,
      "REJECT": 0,
      "SCREENED": 9865
     }
    },
    {
-    "accepts": 104,
+    "accepts": 102,
     "cached_parent_calls": 0,
     "candidates": 19882,
     "cell": "U1",
-    "ci_high": 0.012584852090562745,
-    "ci_low": 0.008591159114003776,
+    "ci_high": 0.012366012426084172,
+    "ci_low": 0.00841015237783062,
     "drop_ci_high": 0.5039823233636052,
     "drop_ci_low": 0.4900838065386999,
     "drop_rate": 0.49703249170103614,
     "drops": 9882,
-    "false_accept": 0.0104,
+    "false_accept": 0.0102,
     "gated": 10000,
-    "mean_calls": 163.0296,
-    "mean_calls_ci_high": 164.97553848026163,
-    "mean_calls_ci_low": 161.08366151973834,
+    "mean_calls": 155.6546,
+    "mean_calls_ci_high": 157.52434991915806,
+    "mean_calls_ci_low": 153.78485008084192,
     "mean_calls_n": 10000,
-    "mean_pairs": 81.5148,
-    "mean_pairs_ci_high": 82.48776924013082,
-    "mean_pairs_ci_low": 80.54183075986917,
+    "mean_pairs": 77.8273,
+    "mean_pairs_ci_high": 78.76217495957903,
+    "mean_pairs_ci_low": 76.89242504042096,
     "mean_pairs_n": 10000,
     "screen": "P2",
     "streams_or_runs": 0,
     "verdicts": {
-     "ACCEPT": 104,
-     "FUTILE": 9300,
-     "NOISE": 596,
+     "ACCEPT": 102,
+     "FUTILE": 9441,
+     "NOISE": 457,
      "REJECT": 0,
      "SCREENED": 9882
     }
    },
    {
-    "accepts": 103,
+    "accepts": 101,
     "cached_parent_calls": 0,
     "candidates": 10000,
     "cell": "U1",
-    "ci_high": 0.012475455730363192,
-    "ci_low": 0.008500632273877465,
+    "ci_high": 0.012256521499342778,
+    "ci_low": 0.008319720104246149,
     "drop_ci_high": 0.00038399837067659573,
     "drop_ci_low": 0.0,
     "drop_rate": 0.0,
     "drops": 0,
-    "false_accept": 0.0103,
+    "false_accept": 0.0101,
     "gated": 10000,
-    "mean_calls": 164.495,
-    "mean_calls_ci_high": 166.4578406599997,
-    "mean_calls_ci_low": 162.5321593400003,
+    "mean_calls": 157.126,
+    "mean_calls_ci_high": 159.014791657473,
+    "mean_calls_ci_low": 155.237208342527,
     "mean_calls_n": 10000,
-    "mean_pairs": 82.2475,
-    "mean_pairs_ci_high": 83.22892032999985,
-    "mean_pairs_ci_low": 81.26607967000015,
+    "mean_pairs": 78.563,
+    "mean_pairs_ci_high": 79.5073958287365,
+    "mean_pairs_ci_low": 77.6186041712635,
     "mean_pairs_n": 10000,
     "screen": "P3",
     "streams_or_runs": 0,
     "verdicts": {
-     "ACCEPT": 103,
-     "FUTILE": 9266,
-     "NOISE": 631,
+     "ACCEPT": 101,
+     "FUTILE": 9403,
+     "NOISE": 496,
      "REJECT": 0,
      "SCREENED": 0
     }
@@ -4189,7 +4189,7 @@
   "workers": 3
  },
  "dirty": false,
- "git_commit": "feaf8c2d862bbb74ecc1566ef0577ddbd59cf396",
+ "git_commit": "6a4a9fbcf2b2e9848bed7a8624b30061525dab30",
  "logs": null,
  "metrics": {
   "B1.P0.drop_rate": {
@@ -7481,10 +7481,10 @@
    "value": 0.0
   },
   "U1.P0.false_accept_given_gated": {
-   "ci_high": 0.012475455730363192,
-   "ci_low": 0.008500632273877465,
+   "ci_high": 0.012256521499342778,
+   "ci_low": 0.008319720104246149,
    "n": 10000,
-   "value": 0.0103
+   "value": 0.0101
   },
   "U1.P0.gated": {
    "ci_high": null,
@@ -7493,22 +7493,22 @@
    "value": 10000.0
   },
   "U1.P0.mean_calls": {
-   "ci_high": 166.4578406599997,
-   "ci_low": 162.5321593400003,
+   "ci_high": 159.014791657473,
+   "ci_low": 155.237208342527,
    "n": 10000,
-   "value": 164.495
+   "value": 157.126
   },
   "U1.P0.mean_pairs": {
-   "ci_high": 83.22892032999985,
-   "ci_low": 81.26607967000015,
+   "ci_high": 79.5073958287365,
+   "ci_low": 77.6186041712635,
    "n": 10000,
-   "value": 82.2475
+   "value": 78.563
   },
   "U1.P0.minus_n0v2": {
-   "ci_high": 0.0005551587604052683,
-   "ci_low": -0.005355158760405267,
+   "ci_high": 0.00034239675638755417,
+   "ci_low": -0.005542396756387554,
    "n": 10000,
-   "value": -0.0023999999999999994
+   "value": -0.0026
   },
   "U1.P0.n0v2": {
    "ci_high": 0.015089361949137917,
@@ -7523,10 +7523,10 @@
    "value": 0.4966020639315379
   },
   "U1.P1.false_accept_given_gated": {
-   "ci_high": 0.01378529265409716,
-   "ci_low": 0.009589873754053874,
+   "ci_high": 0.013676372154771828,
+   "ci_low": 0.00949887105305334,
    "n": 10000,
-   "value": 0.0115
+   "value": 0.0114
   },
   "U1.P1.gated": {
    "ci_high": null,
@@ -7535,16 +7535,16 @@
    "value": 10000.0
   },
   "U1.P1.mean_calls": {
-   "ci_high": 165.78027013832306,
-   "ci_low": 161.84852986167695,
+   "ci_high": 158.56299706895595,
+   "ci_low": 154.78100293104404,
    "n": 10000,
-   "value": 163.8144
+   "value": 156.672
   },
   "U1.P1.mean_pairs": {
-   "ci_high": 82.89013506916153,
-   "ci_low": 80.92426493083848,
+   "ci_high": 79.28149853447798,
+   "ci_low": 77.39050146552202,
    "n": 10000,
-   "value": 81.9072
+   "value": 78.336
   },
   "U1.P2.drop_rate": {
    "ci_high": 0.5039823233636052,
@@ -7553,10 +7553,10 @@
    "value": 0.49703249170103614
   },
   "U1.P2.false_accept_given_gated": {
-   "ci_high": 0.012584852090562745,
-   "ci_low": 0.008591159114003776,
+   "ci_high": 0.012366012426084172,
+   "ci_low": 0.00841015237783062,
    "n": 10000,
-   "value": 0.0104
+   "value": 0.0102
   },
   "U1.P2.gated": {
    "ci_high": null,
@@ -7565,16 +7565,16 @@
    "value": 10000.0
   },
   "U1.P2.mean_calls": {
-   "ci_high": 164.97553848026163,
-   "ci_low": 161.08366151973834,
+   "ci_high": 157.52434991915806,
+   "ci_low": 153.78485008084192,
    "n": 10000,
-   "value": 163.0296
+   "value": 155.6546
   },
   "U1.P2.mean_pairs": {
-   "ci_high": 82.48776924013082,
-   "ci_low": 80.54183075986917,
+   "ci_high": 78.76217495957903,
+   "ci_low": 76.89242504042096,
    "n": 10000,
-   "value": 81.5148
+   "value": 77.8273
   },
   "U1.P3.drop_rate": {
    "ci_high": 0.00038399837067659573,
@@ -7583,10 +7583,10 @@
    "value": 0.0
   },
   "U1.P3.false_accept_given_gated": {
-   "ci_high": 0.012475455730363192,
-   "ci_low": 0.008500632273877465,
+   "ci_high": 0.012256521499342778,
+   "ci_low": 0.008319720104246149,
    "n": 10000,
-   "value": 0.0103
+   "value": 0.0101
   },
   "U1.P3.gated": {
    "ci_high": null,
@@ -7595,16 +7595,16 @@
    "value": 10000.0
   },
   "U1.P3.mean_calls": {
-   "ci_high": 166.4578406599997,
-   "ci_low": 162.5321593400003,
+   "ci_high": 159.014791657473,
+   "ci_low": 155.237208342527,
    "n": 10000,
-   "value": 164.495
+   "value": 157.126
   },
   "U1.P3.mean_pairs": {
-   "ci_high": 83.22892032999985,
-   "ci_low": 81.26607967000015,
+   "ci_high": 79.5073958287365,
+   "ci_low": 77.6186041712635,
    "n": 10000,
-   "value": 82.2475
+   "value": 78.563
   }
  },
  "n": 510129,

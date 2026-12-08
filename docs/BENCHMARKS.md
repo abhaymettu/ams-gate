@@ -505,10 +505,10 @@ Result: **pass**; 19 of 19 sub-checks passed. Pass bar: false-ACCEPT <= 0.05436 
 | `F1.futile_rate` | 0.718 | [0.709, 0.727] | 10,000 |
 | `F1.mean_calls` | 70.40 | [69.49, 71.31] | 10,000 |
 | `F1.mean_pairs` | 35.20 | [34.75, 35.66] | 10,000 |
-| `K5.accept_rate` | 0.789 | [0.781, 0.797] | 10,000 |
-| `K5.futile_rate` | 0.133 | [0.126, 0.139] | 10,000 |
-| `K5.mean_calls` | 209.3 | [207.5, 211.2] | 10,000 |
-| `K5.mean_pairs` | 104.7 | [103.7, 105.6] | 10,000 |
+| `K5.accept_rate` | 0.688 | [0.678, 0.697] | 10,000 |
+| `K5.futile_rate` | 0.111 | [0.105, 0.117] | 10,000 |
+| `K5.mean_calls` | 239.2 | [237.1, 241.2] | 10,000 |
+| `K5.mean_pairs` | 119.6 | [118.6, 120.6] | 10,000 |
 | `L1.false_accept_per_gated` | 0.019 | [0.016, 0.021] | 10,006 |
 | `L1.false_accept_rate` | 0.019 | [0.016, 0.021] | 10,006 |
 | `L1.futile_rate` | 0.735 | [0.726, 0.744] | 10,006 |
@@ -529,17 +529,17 @@ Result: **pass**; 19 of 19 sub-checks passed. Pass bar: false-ACCEPT <= 0.05436 
 | `L3.mean_pairs` | 32.76 | [32.33, 33.19] | 10,008 |
 | `L3.pr_accept_jge2_given_gated` | 0.011 | [0.009, 0.014] | 8912 |
 | `U1.false_accept_rate` | 0.013 | [0.011, 0.015] | 10,000 |
-| `U1.futile_rate` | 0.932 | [0.927, 0.937] | 10,000 |
-| `U1.mean_calls` | 162.9 | [160.9, 164.8] | 10,000 |
-| `U1.mean_pairs` | 81.43 | [80.47, 82.40] | 10,000 |
+| `U1.futile_rate` | 0.945 | [0.940, 0.949] | 10,000 |
+| `U1.mean_calls` | 155.7 | [153.8, 157.5] | 10,000 |
+| `U1.mean_pairs` | 77.84 | [76.91, 78.77] | 10,000 |
 | `U2.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
-| `U2.futile_rate` | 0.926 | [0.921, 0.931] | 10,000 |
-| `U2.mean_calls` | 185.2 | [183.3, 187.1] | 10,000 |
-| `U2.mean_pairs` | 92.61 | [91.66, 93.55] | 10,000 |
+| `U2.futile_rate` | 0.935 | [0.930, 0.940] | 10,000 |
+| `U2.mean_calls` | 180.9 | [179.0, 182.7] | 10,000 |
+| `U2.mean_pairs` | 90.44 | [89.51, 91.36] | 10,000 |
 | `U3.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
-| `U3.futile_rate` | 0.977 | [0.974, 0.979] | 10,000 |
-| `U3.mean_calls` | 173.9 | [172.4, 175.5] | 10,000 |
-| `U3.mean_pairs` | 86.97 | [86.20, 87.74] | 10,000 |
+| `U3.futile_rate` | 0.982 | [0.979, 0.984] | 10,000 |
+| `U3.mean_calls` | 169.9 | [168.4, 171.4] | 10,000 |
+| `U3.mean_pairs` | 84.96 | [84.21, 85.71] | 10,000 |
 
 T route contract warning (DESIGN-V02, the T route): iid rows, finite variance; heavy tails or strong skew can push the
 false-futility rate above alpha_f. Measured on skewed nulls: lognormal C3 false ACCEPT
@@ -1491,27 +1491,27 @@ Result: **pass**; 64 of 64 sub-checks passed. Pass bar: false ACCEPT given gated
 | `M1.P3.pr_accept_j4_given_gated` | 0.008 | [0.005, 0.012] | 2494 |
 | `M1.P3.pr_accept_jge2_given_gated` | 0.007 | [0.006, 0.010] | 7502 |
 | `U1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
-| `U1.P0.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P0.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P0.gated` | 10,000 | none | 10,000 |
-| `U1.P0.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
-| `U1.P0.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
-| `U1.P0.minus_n0v2` | -0.002 | [-0.005, 5.6e-04] | 10,000 |
+| `U1.P0.mean_calls` | 157.1 | [155.2, 159.0] | 10,000 |
+| `U1.P0.mean_pairs` | 78.56 | [77.62, 79.51] | 10,000 |
+| `U1.P0.minus_n0v2` | -0.003 | [-0.006, 3.4e-04] | 10,000 |
 | `U1.P0.n0v2` | 0.013 | [0.011, 0.015] | 10,000 |
 | `U1.P1.drop_rate` | 0.497 | [0.490, 0.504] | 19,865 |
-| `U1.P1.false_accept_given_gated` | 0.011 | [0.010, 0.014] | 10,000 |
+| `U1.P1.false_accept_given_gated` | 0.011 | [0.009, 0.014] | 10,000 |
 | `U1.P1.gated` | 10,000 | none | 19,865 |
-| `U1.P1.mean_calls` | 163.8 | [161.8, 165.8] | 10,000 |
-| `U1.P1.mean_pairs` | 81.91 | [80.92, 82.89] | 10,000 |
+| `U1.P1.mean_calls` | 156.7 | [154.8, 158.6] | 10,000 |
+| `U1.P1.mean_pairs` | 78.34 | [77.39, 79.28] | 10,000 |
 | `U1.P2.drop_rate` | 0.497 | [0.490, 0.504] | 19,882 |
-| `U1.P2.false_accept_given_gated` | 0.010 | [0.009, 0.013] | 10,000 |
+| `U1.P2.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P2.gated` | 10,000 | none | 19,882 |
-| `U1.P2.mean_calls` | 163.0 | [161.1, 165.0] | 10,000 |
-| `U1.P2.mean_pairs` | 81.51 | [80.54, 82.49] | 10,000 |
+| `U1.P2.mean_calls` | 155.7 | [153.8, 157.5] | 10,000 |
+| `U1.P2.mean_pairs` | 77.83 | [76.89, 78.76] | 10,000 |
 | `U1.P3.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
-| `U1.P3.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P3.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P3.gated` | 10,000 | none | 10,000 |
-| `U1.P3.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
-| `U1.P3.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
+| `U1.P3.mean_calls` | 157.1 | [155.2, 159.0] | 10,000 |
+| `U1.P3.mean_pairs` | 78.56 | [77.62, 79.51] | 10,000 |
 
 The `gate_many` cell M1 runs with the kill switch live: half of each screen's drops, chosen by hash, pass to the
 gate as audited, their outcomes fold into the e-process at each parent rotation, and a tripped switch passes every
