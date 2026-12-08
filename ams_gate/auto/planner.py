@@ -145,12 +145,36 @@ def planned_se_fn(plan: Any, route: str) -> Callable[[int, int], float] | None:
 # ------------------------------------------------------------------------------------------------ synthetic rows
 
 
+def _clipped_gaussian_mean(mu: float, s: float, r: float) -> float:
+    a, b = (-r - mu) / s, (r - mu) / s
+    pa, pb = norm_cdf(a), norm_cdf(b)
+    inv_sqrt_2pi = 0.3989422804014327
+    fa = math.exp(-0.5 * a * a) * inv_sqrt_2pi
+    fb = math.exp(-0.5 * b * b) * inv_sqrt_2pi
+    return -r * pa + r * (1.0 - pb) + mu * (pb - pa) + s * (fa - fb)
+
+
+def _match_clipped_mu(delta: float, s: float, r: float) -> float:
+    """Shift mu so E[clip(mu + s*Z, -r, r)] == delta for bounded Gaussian synthetic laws."""
+    if s <= 0.0 or not math.isfinite(r) or delta == 0.0:
+        return delta
+    target = max(-r * (1.0 - 1e-9), min(r * (1.0 - 1e-9), delta))
+    lo, hi = -r - 8.0 * s, r + 8.0 * s
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if _clipped_gaussian_mean(mid, s, r) < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def synth(route: str, n_rows: int, n_seeds: int, delta: float, g: int, rng: np.random.Generator, *,
           d_hat: float | None = None, sd: float | None = None, components: dict[str, float] | None = None,
           r: float = 1.0) -> np.ndarray:
     """Synthetic paired differences, shape (g, n_rows // n_seeds, n_seeds). Binary: the three-point law
     q+ = (d + Delta)/2, q- = (d - Delta)/2. Otherwise Gaussian with the plan's variance, clustered by case when
-    n_seeds > 1 (clipped to [-R, R] when bounded)."""
+    n_seeds > 1 (mean-matched and clipped to [-R, R] when bounded)."""
     n_c = n_rows // n_seeds
     if d_hat is not None:
         dl = max(-d_hat, min(d_hat, delta))
@@ -161,7 +185,9 @@ def synth(route: str, n_rows: int, n_seeds: int, delta: float, g: int, rng: np.r
         case_sd, row_sd = math.sqrt(2.0 * components["pc"]), math.sqrt(2.0 * components["ps_c_e"])
     else:
         case_sd, row_sd = 0.0, float(sd if sd is not None else 1.0)
-    x = delta + case_sd * rng.standard_normal((g, n_c, 1)) + row_sd * rng.standard_normal((g, n_c, n_seeds))
+    total_sd = math.hypot(case_sd, row_sd)
+    mu = _match_clipped_mu(delta, total_sd, r) if math.isfinite(r) else delta
+    x = mu + case_sd * rng.standard_normal((g, n_c, 1)) + row_sd * rng.standard_normal((g, n_c, n_seeds))
     return np.clip(x, -r, r) if math.isfinite(r) else x
 
 
