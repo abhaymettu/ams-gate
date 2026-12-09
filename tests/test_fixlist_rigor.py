@@ -549,7 +549,7 @@ def test_c6_c103_c154_auto_gate_eval_error_vs_unexpected_python_exception() -> N
         gate(bug_in_callable, cases=CASES[:20], mode="auto")
 
 
-# Claims: C224, C225, C226, C227, C252
+# Claims: C224, C225, C226, C227, C252, C268
 def test_c224_to_c227_v03_ship_rule_and_negative_result_locked_out() -> None:
     """Committed v0.3 AC results honestly record failed G2-G4, undetermined G5, and block Stage-0b enforce."""
     from ams_gate.prescreen import make_screen
@@ -560,10 +560,12 @@ def test_c224_to_c227_v03_ship_rule_and_negative_result_locked_out() -> None:
     s0g4 = json.loads((root / "results" / "S0G4.json").read_text(encoding="utf-8"))
     s0g5 = json.loads((root / "results" / "S0G5.json").read_text(encoding="utf-8"))
     ship = json.loads((root / "results" / "logs" / "AC" / "ship-decision.json").read_text(encoding="utf-8"))
+    readme = (root / "README.md").read_text(encoding="utf-8")
 
     assert s0g2["passed"] is False and s0g3["passed"] is False and s0g4["passed"] is False
     assert s0g5["passed"] is None and s0g5["config"]["checks"]["screen_dropped_an_edit"] is False
     assert s0g5["config"]["checks"]["ship_decision_passed"] is False
     assert ship["ship_rule"] == "failed" and set(ship["failed_arms"]) == {"S0G2", "S0G3", "S0G4"}
+    assert "Neither stage cleared its bar." in readme
     with pytest.raises(ValueError, match="ship"):
         make_screen("jev", mode="enforce", state_dir=root / "results" / "logs" / "AC")

@@ -39,7 +39,12 @@ def test_tau_boundary_is_inclusive_mutant_is_listed() -> None:
     assert m["new"] == 'action = "DROP" if max_score > tau else "PASS"'
 
 
+# Claims: C267
 def test_every_mutant_snippet_is_present_in_the_tree() -> None:
-    """Mutation testing: a mutant whose snippet no longer exists guards nothing, so it fails here first."""
+    """C267: make verify runs scripts/mutants.py with 300s per-mutant timeouts, and every snippet exists in the tree."""
     missing = [m["name"] for m in _load().MUTANTS if m["old"] not in (ROOT / m["file"]).read_text(encoding="utf-8")]
     assert missing == []
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "mutants" in makefile and "scripts/mutants.py" in makefile
+    script_src = (ROOT / "scripts" / "mutants.py").read_text(encoding="utf-8")
+    assert "timeout=300" in script_src
