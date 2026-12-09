@@ -460,7 +460,7 @@ def cli_run(argv: list[str]) -> int:
     ap.add_argument("--diff", help="file with the child-parent diff")
     ap.add_argument("--task-brief", help="file with the host task brief")
     ap.add_argument("--case-targets", help="file with expected answers, one per line")
-    ap.add_argument("--kind", choices=("prompt", "code"), help="candidate artifact kind")
+    ap.add_argument("--kind", choices=("prompt", "code", "spec"), help="candidate artifact kind")
     try:
         args = ap.parse_args(argv)
     except SystemExit as e:

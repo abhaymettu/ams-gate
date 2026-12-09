@@ -40,8 +40,7 @@ INSTRUCTIONS = (
 SKILL_TEXT = (
     "---\n"
     "name: ams-gate\n"
-    "description: Use when this repo's self-improving loop (GEPA, Harness², hill-climb, any eval loop) accepts a\n"
-    "  candidate: gate that accept step with ams-gate so only gains that replicate on fresh cases are kept.\n"
+    "description: \"Use when this repo's self-improving loop (GEPA, Harness², hill-climb, any eval loop) accepts a candidate: gate that accept step with ams-gate so only gains that replicate on fresh cases are kept.\"\n"
     "---\n\n"
     "# ams-gate\n\n" + INSTRUCTIONS
 )

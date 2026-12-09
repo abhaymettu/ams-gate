@@ -106,7 +106,7 @@ Stage 2  counterfactual flip probe on ACCEPT         ACCEPT | UNDISCRIMINATED
   GEPA hook's selection records carry scores only (no text, no traces), so the adapters supply `candidate_text`,
   `parent_text` and, where the host has them, `trace`. Without traces, `degenerate` and `answer_leak` judge the diff.
 - **`PreScreenInput`** (everything Stage-0 may read, I10): `candidate_text`, `parent_text`, optional `diff`, optional
-  `task_brief`, optional `kind` (`prompt` | `code`), optional `case_targets` (selection-case expected outputs), the
+  `task_brief`, optional `kind` (`prompt` | `code` | `spec`), optional `case_targets` (selection-case expected outputs), the
   `selection` records of this child (`tuple[EvalRecord, ...]`, leaving `EvalRecord` unchanged for v0.1 stability), and
   optional `traces` (`tuple[str, ...]`, selection trace strings).
 - **`PreScreenResult`**: `action` (`PASS` | `DROP`), `stage`, `reason`, `scores` (per question), `max_score`,
