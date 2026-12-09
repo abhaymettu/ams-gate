@@ -52,7 +52,9 @@ gate(evaluate=None, *, parent="parent", child="child", cases=None, seeds=None, r
   one-candidate data, or when no design under `max_cases` meets the target.
 - CLI `ams-gate run`: `--records F.jsonl` or `--eval-cmd 'CMD {candidate} {case} {seed}'` (stdout last line = score)
   with `--cases F` (one case per line); `--parent --child --selection F.jsonl --mode --alpha --min-gain
-  --max-pairs --batch --min-pairs --bounds LO,HI`; prints `Verdict.to_json()` (standard JSON: an unbounded `ci_low`/`ci_high` is null); exit codes in `ams_gate/cli.py` RUN_EXIT.
+  --max-pairs --batch --min-pairs --bounds LO,HI --timeout S` (`--timeout` defaults to 600 seconds per live eval call,
+  finite positive seconds, exit 2 if invalid; a timed-out call counts as a failed eval); prints `Verdict.to_json()`
+  (standard JSON: an unbounded `ci_low`/`ci_high` is null); exit codes in `ams_gate/cli.py` RUN_EXIT.
 - CLI `ams-gate plan --pilot F.jsonl --min-effect X [--alpha --power --max-cases N]`: prints Plan JSON.
 
 ## S5 API (P2)

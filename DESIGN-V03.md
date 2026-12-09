@@ -2,8 +2,18 @@
 
 Status: design of record for v0.3.0, revision 2 (folds one cross-family referee round: 7 serious, 5 minor, 3 nit,
 all accepted). Numbers marked **design-time** come from scripts in `bench/design_time/` (stdlib Python, seed 20261203,
-outputs beside them); the referee reran the validity simulation independently and matched it. The arms in section 9
-re-measure everything before anything ships. Pass bars are frozen in `bench/STATEMENT-V03.md`.
+outputs beside them); the referee reran the validity simulation independently and matched it. Pass bars are frozen in
+`bench/STATEMENT-V03.md`.
+
+**Measured outcome (Ship Rule executed):** All pre-registered arms in frozen `bench/STATEMENT-V03.md` have run. The
+safety, parity, invariance, egress, fail-open and kill-switch arms (G0, G1, G6, G7, G8) pass. The empirical
+screen-efficacy hypothesis arms G2, G3 and G4 missed their frozen bars on the AC corpus (`results/S0G2.json`,
+`results/S0G3.json`, `results/S0G4.json`), and G5 reported `undetermined` (`results/S0G5.json`: enforce dropped zero
+edits and `ship_decision_passed` is false). Under the frozen Ship Rule (`bench/STATEMENT-V03.md`),
+`results/logs/AC/ship-decision.json` records `ship_rule: "failed"`, Stage-0 is **not claimed as an eval-saving
+improvement mechanism**, Stage-0b enforce is mechanically blocked on that lock, and the G3 logistic rival does not ship
+either because it drops 41 of 48 held-out confirmed-good edits on AC (failing G2's FRR bar). Both stages remain behind
+the opt-in `--prescreen` flag (default `none`, shadow-only logging), and the negative result is reported verbatim.
 
 All Clopper-Pearson (CP) bounds in this file are **one-sided 95%** unless a line says otherwise.
 
@@ -96,8 +106,9 @@ Stage 2  counterfactual flip probe on ACCEPT         ACCEPT | UNDISCRIMINATED
   GEPA hook's selection records carry scores only (no text, no traces), so the adapters supply `candidate_text`,
   `parent_text` and, where the host has them, `trace`. Without traces, `degenerate` and `answer_leak` judge the diff.
 - **`PreScreenInput`** (everything Stage-0 may read, I10): `candidate_text`, `parent_text`, optional `diff`, optional
-  `task_brief`, optional `kind` (`prompt` | `code`), optional `case_targets` (selection-case expected outputs), and the
-  selection records of this child (scores, plus an optional `trace` string per record).
+  `task_brief`, optional `kind` (`prompt` | `code`), optional `case_targets` (selection-case expected outputs), the
+  `selection` records of this child (`tuple[EvalRecord, ...]`, leaving `EvalRecord` unchanged for v0.1 stability), and
+  optional `traces` (`tuple[str, ...]`, selection trace strings).
 - **`PreScreenResult`**: `action` (`PASS` | `DROP`), `stage`, `reason`, `scores` (per question), `max_score`,
   `model_id`, `lock_sha`, `latency_ms`, `status` (`ok` | `error:<class>` | `unavailable:<why>` | `oversize` |
   `disabled:circuit` | `disabled:shadow_revert`), `trace_truncated`, `audited`.
@@ -180,12 +191,15 @@ is a miss, not an error. A replay makes zero network calls.
 
 **I12. Drop-only.** See 3.3.
 
-**I13. Fail-open at runtime, fail-closed on accept.** A DROP needs all of: HTTP 200, schema-valid body, `model` in the
-response equal to the pinned ID, an answer for every asked question, each probability a finite real in [0, 1] (booleans
-rejected explicitly), candidate, parent and diff sent whole (any truncation of those is `oversize`, nothing sent), a
-clean scrub, latency within the timeout, and `s >= tau`. Selection traces may be truncated to 2,000 characters each;
-that is recorded (`trace_truncated`) and does not block a DROP. Anything else is PASS with a `status`. Stage-0 failing
-never changes what the gate decides, and the accept path stays as v0.2.0 has it: no verdict, no accept (`ERROR`).
+**I13. Fail-open at runtime, fail-closed on accept.** A DROP needs all of: HTTP 200, schema-valid body (valid JSON with
+`model` equal to the pinned ID, an answer for every asked question, each probability a finite real in [0, 1] with
+booleans rejected explicitly; `usage` and `output_tokens` are optional when absent, though any supplied `usage` fields
+must be non-negative finite numbers), response body within the 1 MiB client safety cap (`MAX_BODY_BYTES = 1 << 20`,
+distinct from TypeSafe's 32 MiB request limit in P4), candidate, parent and diff sent whole (any truncation of those is
+`oversize`, nothing sent), a clean scrub, latency within the timeout, and `s >= tau`. Selection traces may be truncated
+to 2,000 characters each; that is recorded (`trace_truncated`) and does not block a DROP. Anything else is PASS with a
+`status` (a response body exceeding 1 MiB fails open as `error:network`). Stage-0 failing never changes what the gate
+decides, and the accept path stays as v0.2.0 has it: no verdict, no accept (`ERROR`).
 
 | Condition | Result | Verdict field |
 |---|---|---|
@@ -275,7 +289,9 @@ switch is a slow backstop for long loops. The protection that carries the claim 
   (the gate still decides). A steered DROP of a good edit needs an adversary who controls the trace; the audit sample
   and G8 are the only defenses, and this is a stated residual risk.
 - **Spend cap.** The lock carries a spend cap (default $2.00 total); reaching it is a hard stop that makes Stage-0 PASS
-  (`unavailable:spend_cap`).
+  (`unavailable:spend_cap`). Spend accounting charges `usage.input_tokens` when present, or a conservative byte-length
+  token count (`max(1, len(canonical_request_utf8))`) if `usage.input_tokens` is omitted, so a missing `usage` block
+  neither discards valid answers nor weakens the spend cap.
 
 ## 7. Cost model (parametric; section 9 measures the parameters)
 
@@ -314,17 +330,29 @@ CP upper bounds for zero or few events (design-time, referee-confirmed): 0 of 29
 gives 0.077, 1 of 80 gives 0.058. Reachability warning (referee M3): at `n_good = 29` the G2 bar needs zero false drops,
 so a screen with true FRR 0.05 passes only 22.6% of the time; the target corpus is 59 or more.
 
-| Arm | What it tests | Pass bar | Verifier |
+The arms split into two roles under the frozen `bench/STATEMENT-V03.md` Ship Rule:
+- **Required safety and mechanics arms (G0, G1, G6, G7, G8):** verify parity, I10 invariance with negative controls,
+  egress containment, fail-open fuzzing and kill-switch operating characteristics; all must pass on the codebase (CI
+  also runs the Stage-0 mutation table `scripts/mutants.py` with 300-second per-mutant subprocess timeouts in `make
+  verify`).
+- **Pre-registered empirical hypothesis arms (G2, G3, G4, G5):** implement the frozen `bench/STATEMENT-V03.md`
+  estimators, pass bars and vacuous-truth guards verbatim and govern the Ship Rule. A missed bar is never loosened; it
+  is recorded as `passed: false` (or `passed: null` when an undetermined guard fires), triggers `ship_rule: "failed"`
+  in `ship-decision.json` to block Stage-0b enforce, and is reported honestly as a negative result. On the completed AC
+  corpus, G2, G3 and G4 missed their bars (`passed: false`) and G5 reported `undetermined` (`passed: null`), so
+  Stage-0 did not ship and is not claimed as an eval-saving mechanism.
+
+| Arm | What it tests | Frozen bar and Ship Rule | Verifier |
 |---|---|---|---|
-| **G0 parity** (differential testing) | `--prescreen` forced pass-all equals v0.2.0 | 0 changed verdicts, 0 undetermined over every v0.2.0 simulation arm and every live replay (v0.2.0 parity pattern) | `make verify` replay |
-| **G1 invariant, with negative controls** | N0-v3 cells B1, B2, B3, F1, C1 (T route), U1 (BET-FIXED), L1 to L3 (cache), and a `gate_many` cell with the kill switch live; screens P1 (random 50%), P2 (selection gain > 0), P3 (selection gain < 2) | **10,000 gated per cell** (not 10,000 candidates); false ACCEPT given gated `<= 0.05436` and `Pr(A_j | gated) <= 0.05436` in every cell. Negative controls: V1 (peek) and V2 (cache leak) must exceed 0.05436 on an uncached cell, and a multi-parent cache-leak screen (peeks `P[:20]` to pick the weakest cached parent) must exceed it on L1 or L2, or the arm is vacuous and fails (referee M1: plain V2 reaches only 0.0442 on cached siblings) | exact checker (simulation) plus cross-family referee |
-| **G2 known answer** | planted junk and confirmed-good edits on the held-out split at the locked `tau`; Stage-0a and Stage-0b scored separately | recall on each planted junk class Stage-0 claims `>= 0.90`; FRR on confirmed-good edits with one-sided 95% CP upper bound `<= 0.10`, `n_good >= 29` (target 59); below 29 the arm reports `undetermined` and cannot pass. Stage-0a alone must drop 0 confirmed-good edits on every logged ACCEPT it can read | independent referee reruns the scoring from the logs |
-| **G3 rival and placebo** | Jev against (a) a placebo: is the drop enriched in non-goods, and (b) a logistic model on text features (similarity to parent, length ratio, selection gain), fit on gate labels only | (a) one-sided exact Fisher test at 0.05 that the drop rate among non-good edits exceeds the rate among good edits at the locked `tau`. (b) at the operating point where the rival's FRR matches Jev's, the run-clustered bootstrap one-sided 95% lower bound of (Jev junk recall minus rival junk recall) is `> 0`, tested on the large non-good set, not on `n_good`. Referee S6: an FRR-difference test on `n_good = 29` has 4.7% power against a 4x better screen. If the rival wins or ties, it ships as the local stage and Jev is cut | named test, referee reruns |
-| **G4 eval-call reduction** | replay of logged candidate streams from the agent-code loop AC (`bench/STATEMENT-V03.md`; R2 and R2-v2 have too few runs and no junk-rich edits, P3) with the parent cache forward-simulated over the passing plus audited subsequence; audited drops still paid | point `>= 0.15` and stratified-bootstrap 95% lower bound `>= 0.05` over at least 9 held-out runs; a replay in which a logged ACCEPT is dropped is flagged, its descendants' savings are not counted, and the drop counts against G2; otherwise the stage does not ship and the negative result is recorded | script plus referee |
-| **G5 end-to-end held-out gain** | AC live: v0.2.0 (the shadow runs) against v0.2.0 + Stage-0 (enforce, audit on), same tasks and seeds, at least 9 paired runs (3 tasks x 3), held-out split never seen by the loop | one-sided 95% lower bound of the mean paired held-out gain difference, stratified bootstrap by task, `>= -m`, and a live call reduction `>= 0.10`. The margin `m` is frozen from the v0.2.0 arm's between-run SE (1.96 SE) before the enforce arm runs. The earlier placeholder, -0.03 from R2's naive arm (SE 0.027), is not a bar: R2's gated arm has SE 0.0055, and at the naive-arm SD a lossless screen would fail a -0.03 bar 41% to 53% of the time (referee M2). Selection gain printed beside confirmed gain | held-out evaluator and referee |
-| **G6 egress** | zero bytes off machine for `none` and `lint`; golden request body for `jev` | a canary string planted in confirm rows, cache files, env, eval command and a path outside the repo never appears in the captured body; planted secrets of every scrubber pattern are removed or the edit PASSes; a redirect response is not followed; no env-var opt-in exists | test with a local capture server |
-| **G7 fail-open fuzz** (graceful degradation) | inject timeout, 400, 401, 403, 404, 429 beyond budget, 500 to 504, redirect, DNS and TLS errors, invalid JSON, schema-valid wrong `model`, missing answer, NaN, boolean `true` as a probability, oversize, corrupt store file, no key, no egress flag | every case PASSes, and the gate's verdict and record are byte-identical to pass-all (differential testing); the circuit opens after 3 | test |
-| **G8 audit and kill switch** | synthetic stream, audit at `rho = 0.10`; bad screen: 30% of drops are good edits, power 0.80, so `d = 0.269`; honest screen: `d = 0.042`; 1,000 simulated runs each, `T = 500` audited drops | bad screen trips within 100 audited drops in `>= 80%` of runs; honest screen trips in `<= 5%` of runs by `T = 500` (Ville's inequality gives the bound; the arm checks the code meets it); the trip takes effect only at a stream rotation (checked with the S3 construction: no mid-epoch change) | simulation |
+| **G0 parity** (differential testing) | `--prescreen` forced pass-all equals v0.2.0 | Required: 0 changed verdicts, 0 undetermined over every v0.2.0 simulation arm and every live replay (v0.2.0 parity pattern) | `make verify` replay |
+| **G1 invariant, with negative controls** | N0-v3 cells B1, B2, B3, F1, C1 (T route), U1 (BET-FIXED), L1 to L3 (cache), and a `gate_many` cell with the kill switch live; screens P1 (random 50%), P2 (selection gain > 0), P3 (selection gain < 2) | Required: **10,000 gated per cell** (not 10,000 candidates); false ACCEPT given gated `<= 0.05436` and `Pr(A_j | gated) <= 0.05436` in every cell. Negative controls: V1 (peek) and V2 (cache leak) must exceed 0.05436 on an uncached cell, and a multi-parent cache-leak screen (peeks `P[:20]` to pick the weakest cached parent) must exceed it on L1 or L2, or the arm is vacuous and fails (referee M1: plain V2 reaches only 0.0442 on cached siblings) | exact checker (simulation) plus cross-family referee |
+| **G2 known answer** (hypothesis arm) | planted junk and confirmed-good edits on the held-out split at the locked `tau`; Stage-0a and Stage-0b scored separately | Frozen ship bar (evaluated verbatim; missed bar records `passed: false` and blocks shipping): recall on each planted junk class Stage-0 claims `>= 0.90`; FRR on confirmed-good edits with one-sided 95% CP upper bound `<= 0.10`, `n_good >= 29` (target 59); below 29 the arm reports `undetermined` and cannot pass. Stage-0a alone must drop 0 confirmed-good edits on every logged ACCEPT it can read. On AC both stages miss planted-junk recall (`results/S0G2.json`: `passed: false`) | independent referee reruns the scoring from the logs |
+| **G3 rival and placebo** (hypothesis arm) | Jev against (a) a placebo: is the drop enriched in non-goods, and (b) a logistic model on text features (similarity to parent, length ratio, selection gain), fit on gate labels only | Frozen ship bar (evaluated verbatim; missed bar records `passed: false` and blocks shipping): (a) one-sided exact Fisher test at 0.05 that the drop rate among non-good edits exceeds the rate among good edits at the locked `tau`. (b) at the operating point where the rival's FRR matches Jev's, the run-clustered bootstrap one-sided 95% lower bound of (Jev junk recall minus rival junk recall) is `> 0`, tested on the large non-good set, not on `n_good`. Referee S6: an FRR-difference test on `n_good = 29` has 4.7% power against a 4x better screen. If the rival wins or ties, Jev is cut and the rival is reported as the candidate local stage (shipping only if it also clears G2's FRR bar and G4's reduction bar; on AC the rival drops 41 of 48 held-out good edits, so neither stage ships; `results/S0G3.json`: `passed: false`) | named test, referee reruns |
+| **G4 eval-call reduction** (hypothesis arm) | replay of logged candidate streams from the agent-code loop AC (`bench/STATEMENT-V03.md`; R2 and R2-v2 have too few runs and no junk-rich edits, P3) with the parent cache forward-simulated over the passing plus audited subsequence; audited drops still paid | Frozen ship bar (evaluated verbatim; missed bar records `passed: false` and blocks shipping): point `>= 0.15` and stratified-bootstrap 95% lower bound `>= 0.05` over at least 9 held-out runs; a replay in which a logged ACCEPT is dropped is flagged, its descendants' savings are not counted, and the drop counts against G2; otherwise the stage does not ship and the negative result is recorded (on AC reduction is 0.0; `results/S0G4.json`: `passed: false`) | script plus referee |
+| **G5 end-to-end held-out gain** (hypothesis arm) | AC live: v0.2.0 (the shadow runs) against v0.2.0 + Stage-0 (enforce, audit on), same tasks and seeds, at least 9 paired runs (3 tasks x 3), held-out split never seen by the loop | Frozen bar and non-vacuity guard: one-sided 95% lower bound of the mean paired held-out gain difference, stratified bootstrap by task, `>= -m`, and a live call reduction `>= 0.10`, where `m` is frozen from the v0.2.0 arm's between-run SE (1.96 SE) before the enforce arm runs (the earlier -0.03 placeholder from R2's naive arm is not a bar) and selection gain is printed beside confirmed gain; if enforce runs drop zero edits (`screen_dropped_an_edit` false) or `ship_decision_passed` is false, G5 reports `undetermined` (`passed: null`) rather than claiming a live result (on AC: `results/S0G5.json`, `passed: null`, undetermined) | held-out evaluator and referee |
+| **G6 egress** | zero bytes off machine for `none` and `lint`; golden request body for `jev` | Required: a canary string planted in confirm rows, cache files, env, eval command and a path outside the repo never appears in the captured body; planted secrets of every scrubber pattern are removed or the edit PASSes; a redirect response is not followed; no env-var opt-in exists | test with a local capture server |
+| **G7 fail-open fuzz** (graceful degradation) | inject timeout, 400, 401, 403, 404, 429 beyond budget, 500 to 504, redirect, DNS and TLS errors, invalid JSON, schema-valid wrong `model`, missing answer, NaN, boolean `true` as a probability, oversize, corrupt store file, no key, no egress flag | Required: every case PASSes, and the gate's verdict and record are byte-identical to pass-all (differential testing); the circuit opens after 3 | test |
+| **G8 audit and kill switch** | synthetic stream, audit at `rho = 0.10`; bad screen: 30% of drops are good edits, power 0.80, so `d = 0.269`; honest screen: `d = 0.042`; 1,000 simulated runs each, `T = 500` audited drops | Required: bad screen trips within 100 audited drops in `>= 80%` of runs; honest screen trips in `<= 5%` of runs by `T = 500` (Ville's inequality gives the bound; the arm checks the code meets it); the trip takes effect only at a stream rotation (checked with the S3 construction: no mid-epoch change) | simulation |
 
 Claimed improvement mechanism: "Jev reads edit text and finds junk the cheap features cannot." Strongest rival: G3(b).
 Placebo: G3(a). The mechanism is claimed only if G3 passes on held-out data and G5 holds on fresh seeds; the dev-chosen

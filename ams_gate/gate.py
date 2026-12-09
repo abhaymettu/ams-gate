@@ -336,6 +336,12 @@ EVAL_TIMEOUT_S = 600.0  # seconds one eval call may run before it counts as a fa
 _PLACEHOLDER = re.compile(r"\{(candidate|case|seed)\}")
 
 
+def validate_timeout(timeout: float) -> float:
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(float(timeout)) or float(timeout) <= 0.0:
+        raise ValueError(f"--timeout must be a finite positive number of seconds, got {timeout!r}")
+    return float(timeout)
+
+
 def fill(tokens: Sequence[str], candidate: str, case: str, seed: int) -> list[str]:
     """Substitute {candidate}, {case} and {seed} in one pass, so a placeholder inside a value is never expanded."""
     values = {"candidate": candidate, "case": case, "seed": str(seed)}
@@ -356,6 +362,7 @@ def parse_float_output(stdout: str) -> float:
 def _eval_cmd(template: str, timeout: float = EVAL_TIMEOUT_S) -> Evaluate:
     """`CMD {candidate} {case} {seed}`: split like a shell, substitute per token, run without a shell (at most
     `timeout` seconds), read the score from the last non-empty stdout line."""
+    limit = validate_timeout(timeout)
     tokens = shlex.split(template)
     if not tokens:
         raise ValueError("--eval-cmd is empty")
@@ -363,9 +370,9 @@ def _eval_cmd(template: str, timeout: float = EVAL_TIMEOUT_S) -> Evaluate:
     def evaluate(candidate: str, case: str, seed: int) -> float:
         try:
             proc = subprocess.run(fill(tokens, candidate, case, seed), capture_output=True, text=True, check=False,
-                                  timeout=timeout)
+                                  timeout=limit)
         except subprocess.TimeoutExpired:
-            raise ValueError(f"eval command timed out after {timeout:g}s on ({candidate}, {case}, {seed})") from None
+            raise ValueError(f"eval command timed out after {limit:g}s on ({candidate}, {case}, {seed})") from None
         if proc.returncode != 0:
             raise ValueError(
                 f"eval command exited {proc.returncode} on ({candidate}, {case}, {seed}): {proc.stderr.strip()[-500:]}"
@@ -458,6 +465,11 @@ def cli_run(argv: list[str]) -> int:
         args = ap.parse_args(argv)
     except SystemExit as e:
         return 0 if e.code == 0 else 2
+    try:
+        args.timeout = validate_timeout(args.timeout)
+    except ValueError as e:
+        print(f"ams-gate run: {e}", file=sys.stderr)
+        return 2
     ps_kw: dict[str, Any] = {}
     if args.prescreen != "none":
         if not args.candidate_text or not args.parent_text:

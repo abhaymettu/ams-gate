@@ -59,7 +59,7 @@ when any score falls outside it). Betting mode uses each case at most once (live
 raises on a repeated case), so pairs are case draws. Each paired difference lies in `[-(hi - lo), hi - lo]` and is rescaled to
 `x_i = (d_i + R) / (2 R)` in [0, 1], `R = hi - lo`. The bound is the hedged-capital confidence sequence of
 Waudby-Smith and Ramdas (JRSS-B 2024, Section 4.4, Theorem 3) with its tighter convex-combination form: for each
-candidate mean m on a grid of 1,000 points in [0, 1] plus the endpoints, wealth
+candidate mean m on a uniform grid of 1,001 points in [0, 1] including both endpoints (step 0.001), wealth
 `M_t(m) = 0.5 prod (1 + lam+_i(m) (x_i - m)) + 0.5 prod (1 - lam-_i(m) (x_i - m))`, with
 `lam+_i(m) = min(lt_i, c / m)` and `lam-_i(m) = min(lt_i, c / (1 - m))`, `c = 0.5`, and the predictable plug-in
 `lt_i = sqrt(2 log(1 / alpha) / (sigma2_{i-1} i log(i + 1)))`, where `sigma2_{i-1}` uses only earlier pairs through

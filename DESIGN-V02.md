@@ -131,8 +131,9 @@ with lo < hi). The gate then ends with `verdict = "ERROR"`
 eval's form is read on the first row of the gate's uncached schedule (the seeded case permutation and the first
 caller seed label) before the route is fixed: the type sniff, which counts against `budget` and scores both the parent
 and the child live. A declared type is checked in full (route, plan, horizon) before that first call. Parent and child
-declaring different types or bounds on that row, or an eval error on it, end the gate `ERROR` the same way, even when
-the pool is too small for the default route.
+declaring different types or bounds on that row, or an `EvalError` on it (from CLI `--eval` or raised explicitly by a
+Python callable), end the gate `ERROR` the same way, even when the pool is too small for the default route; ordinary
+unexpected Python exceptions from a user callable propagate rather than being swallowed.
 
 ### 4.2 Rows
 
@@ -494,8 +495,12 @@ ams-gate plan [pilot.jsonl]                                    # history when no
 ams-gate report                                                 # loop ledger (section 9)
 ```
 
-The eval command prints one JSON value: a number, a bool, or `{"score": v, "type": ..., "bounds": [lo, hi]}`. A
-nonzero exit or an unparsable line is retried once, then the gate ends `ERROR` (no verdict). `--cases` defaults to
+The eval command prints one JSON value: a number, a bool, or `{"score": v, "type": ..., "bounds": [lo, hi]}`. Each live
+eval call is bounded by `--timeout` (default 600 seconds, finite positive seconds; exit 2 if invalid). A timeout,
+nonzero exit or an unparsable line is retried once, then raises `EvalError` and ends the gate `ERROR` (`eval_error`, no
+decision); in Python mode, `EvalError` and `ContractError` likewise end the gate `ERROR`, while unexpected ordinary
+exceptions from a Python `evaluate` callable propagate with their traceback.
+`--cases` defaults to
 `.ams-gate/confirm_cases.txt` (live and offline), which `ams-gate init --cases FILE` writes from the host adapter's
 confirm split. The three hooked hosts hold that split in code (GEPA's `confirm` list, Harness²'s `cases`, the
 hill-climb loop's case list), so the user names the file once. Offline with no case list at all, the horizon is the
@@ -552,8 +557,9 @@ UNDISCRIMINATED (DESIGN 4.3).
 
 ## 13. Replay parity (I8)
 
-- Every results file records `code_tree`, the git tree hashes of `ams_gate/` and `bench/`
-  (`git rev-parse HEAD:ams_gate`, `HEAD:bench`), plus `statement_sha256` and `dirty: false`. The bench runner
+- Every v0.2 and v0.3 results file records `code_tree`, the git tree hashes of `ams_gate/` and `bench/`
+  (`git rev-parse HEAD:ams_gate`, `HEAD:bench`), plus `statement_sha256` and `dirty: false` (frozen v0.1 results files
+  predate `code_tree` and record `statement_sha256` of `bench/STATEMENT-v0.1.md`). The bench runner
   refuses a dirty tree.
 - `make verify` fails when a simulation arm's `code_tree` differs from the current tree. Simulation arms (N0-v2,
   K1-v2, S1-v2, G2) are cheap, so any code change reruns them all (`make sims` under `heavy-slot run`).

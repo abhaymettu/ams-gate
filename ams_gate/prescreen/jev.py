@@ -191,30 +191,33 @@ def validate_response(raw: bytes, asked: tuple[str, ...]) -> dict[str, Any]:
     if not isinstance(doc, dict) or doc.get("model") != MODEL_ID:
         raise JevSchemaError("wrong or missing model")
     answers = doc.get("answers")
-    usage = doc.get("usage")
-    if not isinstance(answers, dict) or not isinstance(usage, dict):
-        raise JevSchemaError("missing answers or usage")
+    if not isinstance(answers, dict):
+        raise JevSchemaError("missing answers")
     out_answers: dict[str, dict[str, Any]] = {}
     for name in asked:
         ans = answers.get(name)
         if not isinstance(ans, dict) or ans.get("type") != "noul" or not _valid_probability(ans.get("noul")):
             raise JevSchemaError("invalid answer")
         out_answers[name] = {"type": "noul", "noul": float(ans["noul"])}
-    input_tokens = usage.get("input_tokens")
-    output_tokens = usage.get("output_tokens")
-    valid_usage = (
-        type(input_tokens) in (int, float) and not isinstance(input_tokens, bool)
-        and math.isfinite(float(input_tokens)) and float(input_tokens) >= 0.0
-        and type(output_tokens) in (int, float) and not isinstance(output_tokens, bool)
-        and math.isfinite(float(output_tokens)) and float(output_tokens) >= 0.0
-    )
-    if not valid_usage:
-        raise JevSchemaError("invalid usage")
-    return {
-        "model": MODEL_ID,
-        "answers": out_answers,
-        "usage": {"input_tokens": input_tokens, "output_tokens": output_tokens},
-    }
+    out: dict[str, Any] = {"model": MODEL_ID, "answers": out_answers}
+    usage = doc.get("usage")
+    if usage is not None:
+        if not isinstance(usage, dict):
+            raise JevSchemaError("invalid usage")
+        out_usage: dict[str, Any] = {}
+        for field in ("input_tokens", "output_tokens"):
+            val = usage.get(field)
+            if val is not None:
+                valid_tok = (
+                    type(val) in (int, float) and not isinstance(val, bool)
+                    and math.isfinite(float(val)) and float(val) >= 0.0
+                )
+                if not valid_tok:
+                    raise JevSchemaError("invalid usage")
+                out_usage[field] = val
+        if out_usage:
+            out["usage"] = out_usage
+    return out
 
 
 def _question_names(inp: PreScreenInput) -> tuple[str, ...]:
@@ -346,6 +349,64 @@ def decide(response: dict[str, Any], asked: tuple[str, ...], *, tau: float, enfo
                   egress="typesafe")
 
 
+def _load_cached_response(state_dir: str | Path, req_hash: str, asked: tuple[str, ...]) -> dict[str, Any] | None:
+    cached_response = read_response(state_dir, req_hash)
+    if cached_response is None:
+        return None
+    try:
+        return validate_response(canonical_json(cached_response).encode("utf-8"), asked)
+    except (JevSchemaError, ValueError):
+        # I11: a stored entry that fails validation is a cache miss, never a fatal error
+        miss: dict[str, Any] | None = None
+        return miss
+
+
+def _billed_tokens(response: dict[str, Any], canonical: str) -> int:
+    usage = response.get("usage") or {}
+    in_tok = usage.get("input_tokens")
+    return int(in_tok) if in_tok is not None else max(1, len(canonical.encode("utf-8")))
+
+
+def _fetch_live_response(
+    request: dict[str, Any], canonical: str, req_hash: str, *, state_dir: str | Path,
+    lock_doc: dict[str, Any], _base_url: str | None, _transport: Transport | None,
+    warn: Callable[[str], None] | None,
+) -> tuple[dict[str, Any] | None, float, str | None]:
+    key = os.environ.get("TYPESAFE_API_KEY")
+    if not key:
+        if warn is not None:
+            warn("unavailable:no_key")
+        return None, 0.0, "unavailable:no_key"
+    try:
+        spend = read_spend(state_dir)
+    except OSError:
+        return None, 0.0, "error:io"
+    if float(spend["total_usd"]) >= float(lock_doc["spend_cap_usd"]):
+        return None, 0.0, "unavailable:spend_cap"
+    try:
+        status, _headers, raw, latency_ms = post_systemone(
+            request, key, float(lock_doc["timeout_s"]), _base_url=_base_url, transport=_transport
+        )
+    except JevTimeoutError:
+        return None, 0.0, "error:timeout"
+    except (JevNetworkError, OSError):
+        return None, 0.0, "error:network"
+    if status in RETRY_STATUSES:
+        return None, latency_ms, "error:rate_limited"
+    if status != 200:
+        return None, latency_ms, f"error:http_{status}"
+    try:
+        response = validate_response(raw, tuple(request["questions"]))
+    except JevSchemaError:
+        return None, latency_ms, "error:schema"
+    try:
+        add_spend(state_dir, _billed_tokens(response, canonical))
+        write_response(state_dir, req_hash, response)
+    except (OSError, ValueError):
+        return None, latency_ms, "error:io"
+    return response, latency_ms, None
+
+
 def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, lock_doc: dict[str, Any],
                allow_egress: str | None, no_traces: bool, enforce: bool,
                _base_url: str | None = None, _transport: Transport | None = None,
@@ -355,10 +416,6 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
 
     def latency() -> float:
         return (time.perf_counter() - t0) * 1000.0
-
-    def say(status: str) -> None:
-        if warn is not None:
-            warn(status)
 
     def pas(status: str, reason: str | None = None, trace_truncated: bool = False) -> PreScreenResult:
         return result("PASS", reason=reason, latency_ms=latency(), status=status, lock_sha=lock_sha,
@@ -373,7 +430,8 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
         return pas("error:io")
 
     if allow_egress != "typesafe":
-        say("unavailable:egress_not_acknowledged")
+        if warn is not None:
+            warn("unavailable:egress_not_acknowledged")
         return pas("unavailable:egress_not_acknowledged")
     try:
         request, trace_truncated, blocked = prepare_request(inp, lock_doc, state_dir, no_traces=no_traces)
@@ -384,53 +442,21 @@ def screen_jev(inp: PreScreenInput, *, state_dir: str | Path, lock_sha: str, loc
 
     canonical = canonical_json(request)
     req_hash = request_key(lock_sha, canonical)
+    asked = tuple(request["questions"])
     # I11: a stored answer is the answer; replay sends nothing, so it needs neither the key nor spend headroom
-    cached_response = read_response(state_dir, req_hash)
-    response = None
-    cached = False
-    if cached_response is not None:
-        try:
-            response = validate_response(canonical_json(cached_response).encode("utf-8"), tuple(request["questions"]))
-            cached = True
-        except (JevSchemaError, ValueError):
-            response = None
-
+    response = _load_cached_response(state_dir, req_hash, asked)
+    cached = response is not None
     if response is None:
-        key = os.environ.get("TYPESAFE_API_KEY")
-        if not key:
-            say("unavailable:no_key")
-            return pas("unavailable:no_key", trace_truncated=trace_truncated)
-        try:
-            spend = read_spend(state_dir)
-        except OSError:
-            return pas("error:io")
-        if float(spend["total_usd"]) >= float(lock_doc["spend_cap_usd"]):
-            return pas("unavailable:spend_cap")
-        try:
-            status, _headers, raw, latency_ms = post_systemone(
-                request, key, float(lock_doc["timeout_s"]), _base_url=_base_url, transport=_transport
-            )
-        except JevTimeoutError:
-            return pas("error:timeout", trace_truncated=trace_truncated)
-        except (JevNetworkError, OSError):
-            return pas("error:network", trace_truncated=trace_truncated)
-        if status in RETRY_STATUSES:
-            return pas("error:rate_limited", trace_truncated=trace_truncated)
-        if status != 200:
-            return pas(f"error:http_{status}", trace_truncated=trace_truncated)
-        try:
-            response = validate_response(raw, tuple(request["questions"]))
-        except JevSchemaError:
-            return pas("error:schema", trace_truncated=trace_truncated)
-        try:
-            add_spend(state_dir, int(response["usage"]["input_tokens"]))
-            write_response(state_dir, req_hash, response)
-        except (OSError, ValueError):
-            return pas("error:io", trace_truncated=trace_truncated)
+        response, latency_ms, err_status = _fetch_live_response(
+            request, canonical, req_hash, state_dir=state_dir, lock_doc=lock_doc,
+            _base_url=_base_url, _transport=_transport, warn=warn,
+        )
+        if err_status is not None or response is None:
+            return pas(err_status or "error:io", trace_truncated=trace_truncated)
     else:
         latency_ms = latency()
 
-    return decide(response, tuple(request["questions"]), tau=float(lock_doc["tau"]), enforce=enforce,
+    return decide(response, asked, tau=float(lock_doc["tau"]), enforce=enforce,
                   lock_sha=lock_sha, req_hash=req_hash, rho=float(lock_doc["rho"]), latency_ms=latency_ms,
                   trace_truncated=trace_truncated, cached=cached)
 

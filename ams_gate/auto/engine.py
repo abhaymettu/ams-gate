@@ -34,7 +34,7 @@ _EPS_FLOOR = 64.0 * np.finfo(float).eps  # v0.1.0 C93 tie floor, relative to max
 
 
 class EvalError(RuntimeError):
-    """An eval call failed after its retry (CLI `--eval`): the gate ends ERROR with stop_reason eval_error."""
+    """An eval call failed after its retry (CLI `--eval`) or explicitly raised EvalError: gate ends ERROR (eval_error)."""
 
 
 def route(outcome: str | None, min_gain: float, mode: str = "auto") -> str:
@@ -1048,7 +1048,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
                 sniff_calls = 1
                 c0v = evaluate(child, c0, s0)
                 sniff_calls = 2
-            except EvalError as e:
+            except (ContractError, EvalError) as e:
                 sniff_error = e
             else:
                 sniffed[(c0, s0)] = (p0, c0v)

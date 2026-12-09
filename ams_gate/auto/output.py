@@ -82,9 +82,9 @@ def eval_command(template: str, log: dict[str, Any], timeout: float | None = Non
     without a shell for at most `timeout` seconds; a nonzero exit, a timeout or an unparsable line is retried once (the
     first completed score is kept), then EvalError ends the gate ERROR. Retries go to log["retries"]."""
     from ams_gate.auto.engine import EvalError
-    from ams_gate.gate import EVAL_TIMEOUT_S, fill
+    from ams_gate.gate import EVAL_TIMEOUT_S, fill, validate_timeout
 
-    limit = EVAL_TIMEOUT_S if timeout is None else timeout
+    limit = validate_timeout(EVAL_TIMEOUT_S if timeout is None else timeout)
     tokens = shlex.split(template)
     if not tokens:
         raise ValueError("--eval is empty")

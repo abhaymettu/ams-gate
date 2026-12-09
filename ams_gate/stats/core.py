@@ -320,70 +320,69 @@ def _midranks(abs_vals: list[float]) -> tuple[list[float], list[int]]:
     return ranks, ties
 
 
-def _wilcoxon_sf_exact_dp(doubled_ranks: list[int], target_doubled: int) -> float:
-    """Exact upper-tail P(2*W+ >= target_doubled) under symmetric signs via subset-sum DP."""
-    total = sum(doubled_ranks)
-    counts = [0] * (total + 1)
+def _subset_sum_counts(weights: list[int], cap: int) -> list[int]:
+    """Exact subset-sum counts c[s] for 0 <= s <= cap over positive integer weights."""
+    counts = [0] * (cap + 1)
     counts[0] = 1
     running_max = 0
-    for r in doubled_ranks:
-        for s in range(running_max, -1, -1):
-            if counts[s]:
-                counts[s + r] += counts[s]
-        running_max += r
-    tail = sum(counts[s] for s in range(max(0, target_doubled), total + 1))
-    return tail / float(1 << len(doubled_ranks))
+    for w in weights:
+        if w > cap:
+            continue
+        hi = min(running_max, cap - w)
+        counts[w : hi + w + 1] = list(map(int.__add__, counts[w : hi + w + 1], counts[: hi + 1]))
+        running_max = min(cap, running_max + w)
+    return counts
+
+
+def _wilcoxon_sf_exact_dp(doubled_ranks: list[int], target_doubled: int) -> float:
+    """Exact upper-tail P(2*W+ >= target_doubled) under symmetric signs via subset-sum DP."""
+    if all(r % 2 == 0 for r in doubled_ranks):
+        ranks = [r // 2 for r in doubled_ranks]
+        target = (target_doubled + 1) // 2
+    else:
+        ranks = doubled_ranks
+        target = target_doubled
+    n = len(ranks)
+    total = sum(ranks)
+    if target <= 0:
+        return 1.0
+    if target > total:
+        return 0.0
+    denom = 1 << n
+    upper_cap = total - target
+    lower_cap = target - 1
+    if upper_cap <= lower_cap:
+        return sum(_subset_sum_counts(ranks, upper_cap)) / denom
+    return (denom - sum(_subset_sum_counts(ranks, lower_cap))) / denom
 
 
 def _wilcoxon_greater_p(diffs: list[float], shift: float) -> float:
-    """One-sided Wilcoxon signed-rank p-value for H0: median(diffs) <= shift vs H1: > shift."""
+    """Exact one-sided Wilcoxon signed-rank p-value for H0: median(diffs) <= shift vs H1: > shift."""
     shifted = [d - shift for d in diffs if abs(d - shift) > 1e-15]
-    n = len(shifted)
-    if n == 0:
+    if not shifted:
         return 1.0
-    ranks, ties = _midranks([abs(z) for z in shifted])
+    ranks, _ties = _midranks([abs(z) for z in shifted])
     w_plus = sum(r for z, r in zip(shifted, ranks) if z > 0.0)
-    if n <= 25:
-        doubled = [round(2.0 * r) for r in ranks]
-        return _wilcoxon_sf_exact_dp(doubled, round(2.0 * w_plus))
-    mean_w = n * (n + 1) / 4.0
-    tie_corr = sum(t * t * t - t for t in ties) / 48.0
-    var_w = n * (n + 1) * (2 * n + 1) / 24.0 - tie_corr
-    if var_w <= 1e-15:
-        return 0.0 if w_plus > mean_w else 1.0
-    z_stat = (w_plus - 0.5 - mean_w) / math.sqrt(var_w)
-    return 1.0 - norm_cdf(z_stat)
+    doubled = [round(2.0 * r) for r in ranks]
+    return _wilcoxon_sf_exact_dp(doubled, round(2.0 * w_plus))
 
 
 def _hodges_lehmann_ci(diffs: list[float], alpha: float) -> tuple[float, float, float]:
-    """Hodges-Lehmann median of Walsh averages and exact (1 - 2*alpha) CI."""
+    """Hodges-Lehmann median of Walsh averages and exact (1 - 2*alpha) CI via signed-rank inversion."""
     n = len(diffs)
     walsh = sorted(0.5 * (diffs[i] + diffs[j]) for i in range(n) for j in range(i, n))
     m = len(walsh)
     hl = walsh[m // 2] if m % 2 else 0.5 * (walsh[m // 2 - 1] + walsh[m // 2])
-    if n <= 25:
-        ranks_int = [2 * (i + 1) for i in range(n)]
-        total = sum(ranks_int)
-        counts = [0] * (total + 1)
-        counts[0] = 1
-        rmax = 0
-        for r in ranks_int:
-            for s in range(rmax, -1, -1):
-                if counts[s]:
-                    counts[s + r] += counts[s]
-            rmax += r
-        denom = float(1 << n)
-        cdf = 0.0
-        k_idx = 0
-        for s in range(0, total + 1, 2):
-            cdf += counts[s] / denom
-            if cdf > alpha:
-                break
-            k_idx = (s // 2) + 1
-    else:
-        mean_w = n * (n + 1) / 4.0
-        sd_w = math.sqrt(n * (n + 1) * (2 * n + 1) / 24.0)
-        k_idx = max(0, math.floor(mean_w - norm_ppf(1.0 - alpha) * sd_w))
+    total = n * (n + 1) // 2
+    counts = _subset_sum_counts(list(range(1, n + 1)), total // 2)
+    denom = 1 << n
+    cum = 0
+    k_idx = 0
+    for s, cnt in enumerate(counts):
+        cum += cnt
+        if cum / denom >= alpha:
+            break
+        k_idx = s
     k_idx = min(k_idx, (m - 1) // 2)
     return hl, walsh[k_idx], walsh[m - 1 - k_idx]
 

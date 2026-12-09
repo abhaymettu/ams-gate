@@ -388,3 +388,182 @@ def test_offline_auto_with_case_list_handles_per_case_distinct_seeds() -> None:
     assert v.verdict == "ACCEPT"
     assert v.n >= 10
     assert len(v.fresh_seeds) == v.n
+
+
+# Claims: C265
+def test_c265_wilcoxon_tost_exact_above_25_and_hl_ci_inversion() -> None:
+    """wilcoxon_tost uses exact signed-rank DP beyond n=25 and exact Hodges-Lehmann CI inversion."""
+    from ams_gate.stats.core import _wilcoxon_greater_p, wilcoxon_tost
+
+    # n=30 with rank 1 negative and ranks 2..30 positive => W- = 1, exact P(W- <= 1) = 2 / 2^30
+    n = 30
+    base = [0.0] * n
+    cand = [-0.01] + [0.02 + 0.01 * i for i in range(1, n)]
+    res = wilcoxon_tost(base, cand, margin=0.05, alpha=0.05)
+    assert res["p_better"] == pytest.approx(2.0 / (1 << n), rel=1e-12, abs=0.0)
+    assert res["verdict"] == "BETTER"
+
+    # Moderate tail at n=30: exact DP must match exact combinatorial count (differs from normal approx)
+    diffs_30 = [(-1.0 if i in (0, 3, 7, 11, 16, 20) else 1.0) * (i + 1.0) * 0.01 for i in range(n)]
+    res_mod = wilcoxon_tost([0.0] * n, diffs_30, margin=0.25, alpha=0.05)
+    w_minus = 1 + 4 + 8 + 12 + 17 + 21  # 63
+    dp = [0] * (w_minus + 1)
+    dp[0] = 1
+    for r in range(1, n + 1):
+        for s in range(w_minus, r - 1, -1):
+            dp[s] += dp[s - r]
+    exact_p_better = sum(dp) / (1 << n)
+    assert res_mod["p_better"] == pytest.approx(exact_p_better, rel=1e-12, abs=0.0)
+
+    # Exact Hodges-Lehmann CI duality for n=6 (no off-by-one anti-conservatism)
+    diffs_6 = [1.0, 2.1, 3.7, 6.2, 10.5, 19.3]
+    res_6 = wilcoxon_tost([0.0] * 6, diffs_6, margin=50.0, alpha=0.05)
+    walsh_6 = sorted(0.5 * (diffs_6[i] + diffs_6[j]) for i in range(6) for j in range(i, 6))
+    # For n=6, alpha=0.05: P(W <= 2) = 3/64 < 0.05, P(W <= 3) = 5/64 > 0.05 => exact CI is [walsh[2], walsh[18]]
+    assert res_6["ci90_low"] == walsh_6[2]
+    assert res_6["ci90_high"] == walsh_6[-3]
+    assert _wilcoxon_greater_p(diffs_6, res_6["ci90_low"] - 1e-6) < 0.05
+    assert _wilcoxon_greater_p(diffs_6, res_6["ci90_low"] + 1e-6) >= 0.05
+
+    # Exact Hodges-Lehmann CI duality for n=30 (no normal approximation)
+    diffs_30_strict = [0.05 + 0.03 * i + 0.0007 * (i * i % 13) for i in range(n)]
+    res_30_ci = wilcoxon_tost([0.0] * n, diffs_30_strict, margin=5.0, alpha=0.05)
+    assert _wilcoxon_greater_p(diffs_30_strict, res_30_ci["ci90_low"] - 1e-6) < 0.05
+    assert _wilcoxon_greater_p(diffs_30_strict, res_30_ci["ci90_low"] + 1e-6) >= 0.05
+    assert _wilcoxon_greater_p([-d for d in diffs_30_strict], -(res_30_ci["ci90_high"] + 1e-6)) < 0.05
+    assert _wilcoxon_greater_p([-d for d in diffs_30_strict], -(res_30_ci["ci90_high"] - 1e-6)) >= 0.05
+
+
+# Claims: C192, C196
+def test_u2_jev_accepts_valid_answers_without_output_tokens_or_usage_and_bounds_spend(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Valid model and answers are not discarded when output_tokens or usage is absent; spend remains bounded."""
+    monkeypatch.setenv("TYPESAFE_API_KEY", "ts_key")
+    doc = lock_document("jev", "enforce", shadow_evidence={"n_good": 29})
+    doc["tau"] = 0.90
+
+    # Missing output_tokens only
+    def transport_no_out(url, body, key, timeout_s):
+        payload = {
+            "model": doc["model_id"],
+            "answers": {
+                "degenerate": {"type": "noul", "noul": 0.96},
+                "answer_leak": {"type": "noul", "noul": 0.02},
+            },
+            "usage": {"input_tokens": 75},
+        }
+        return 200, {}, json.dumps(payload).encode("utf-8")
+
+    sd1 = tmp_path / "no_out"
+    res1 = screen_jev(
+        PreScreenInput(candidate_text="new text a", parent_text="old text a"),
+        state_dir=sd1, lock_sha="sha1", lock_doc=doc,
+        allow_egress="typesafe", no_traces=True, enforce=False, _transport=transport_no_out,
+    )
+    assert res1.status == "ok" and res1.action == "DROP"
+    assert read_spend(sd1)["input_tokens"] == 75
+
+    # Missing usage block altogether: answers still honored, conservative byte-count spend recorded
+    def transport_no_usage(url, body, key, timeout_s):
+        payload = {
+            "model": doc["model_id"],
+            "answers": {
+                "degenerate": {"type": "noul", "noul": 0.95},
+                "answer_leak": {"type": "noul", "noul": 0.01},
+            },
+        }
+        return 200, {}, json.dumps(payload).encode("utf-8")
+
+    sd2 = tmp_path / "no_usage"
+    res2 = screen_jev(
+        PreScreenInput(candidate_text="new text b", parent_text="old text b"),
+        state_dir=sd2, lock_sha="sha2", lock_doc=doc,
+        allow_egress="typesafe", no_traces=True, enforce=False, _transport=transport_no_usage,
+    )
+    assert res2.status == "ok" and res2.action == "DROP"
+    assert read_spend(sd2)["input_tokens"] > 0
+
+    # Malformed usage still fails closed with error:schema
+    def transport_bad_usage(url, body, key, timeout_s):
+        payload = {
+            "model": doc["model_id"],
+            "answers": {
+                "degenerate": {"type": "noul", "noul": 0.95},
+                "answer_leak": {"type": "noul", "noul": 0.01},
+            },
+            "usage": {"input_tokens": -5},
+        }
+        return 200, {}, json.dumps(payload).encode("utf-8")
+
+    sd3 = tmp_path / "bad_usage"
+    res3 = screen_jev(
+        PreScreenInput(candidate_text="new text c", parent_text="old text c"),
+        state_dir=sd3, lock_sha="sha3", lock_doc=doc,
+        allow_egress="typesafe", no_traces=True, enforce=False, _transport=transport_bad_usage,
+    )
+    assert res3.status == "error:schema" and res3.action == "PASS"
+
+
+# Claims: C36
+def test_u1_cli_run_rejects_nonpositive_or_nonfinite_timeout(tmp_path: Path) -> None:
+    """CLI --timeout (default 600s) fails closed with exit 2 on <=0 or non-finite values."""
+    cases_file = tmp_path / "cases.txt"
+    cases_file.write_text("c0\nc1\n", encoding="utf-8")
+    for bad in ("0", "-5", "nan", "inf"):
+        rc_auto = cli_main(["run", "--eval", "echo 1", "--cases", str(cases_file), "--timeout", bad])
+        assert rc_auto == 2
+        rc_v01 = cli_main(
+            ["run", "--mode", "fixed", "--eval-cmd", "echo 1", "--cases", str(cases_file), "--timeout", bad]
+        )
+        assert rc_v01 == 2
+
+
+# Claims: C6, C103, C154
+def test_c6_c103_c154_auto_gate_eval_error_vs_unexpected_python_exception() -> None:
+    """EvalError ends gate(mode='auto') as ERROR (eval_error) on sniff or later rows; unexpected Python bugs propagate."""
+    from ams_gate.auto.engine import EvalError
+
+    def eval_err_first(cand: str, case: str, seed: int) -> bool:
+        raise EvalError("transient backend failure")
+
+    v1 = gate(eval_err_first, cases=CASES[:20], mode="auto")
+    assert v1.verdict == "ERROR" and v1.stop_reason == "eval_error"
+
+    seen = {"n": 0}
+
+    def eval_err_later(cand: str, case: str, seed: int) -> bool:
+        seen["n"] += 1
+        if seen["n"] == 5:
+            raise EvalError("mid-gate failure")
+        return cand == "child"
+
+    v2 = gate(eval_err_later, cases=CASES[:20], mode="auto")
+    assert v2.verdict == "ERROR" and v2.stop_reason == "eval_error"
+    assert v2.calls == 4
+
+    def bug_in_callable(cand: str, case: str, seed: int) -> bool:
+        raise RuntimeError("caller bug")
+
+    with pytest.raises(RuntimeError, match="caller bug"):
+        gate(bug_in_callable, cases=CASES[:20], mode="auto")
+
+
+# Claims: C224, C225, C226, C227, C252
+def test_c224_to_c227_v03_ship_rule_and_negative_result_locked_out() -> None:
+    """Committed v0.3 AC results honestly record failed G2-G4, undetermined G5, and block Stage-0b enforce."""
+    from ams_gate.prescreen import make_screen
+
+    root = Path(__file__).resolve().parent.parent
+    s0g2 = json.loads((root / "results" / "S0G2.json").read_text(encoding="utf-8"))
+    s0g3 = json.loads((root / "results" / "S0G3.json").read_text(encoding="utf-8"))
+    s0g4 = json.loads((root / "results" / "S0G4.json").read_text(encoding="utf-8"))
+    s0g5 = json.loads((root / "results" / "S0G5.json").read_text(encoding="utf-8"))
+    ship = json.loads((root / "results" / "logs" / "AC" / "ship-decision.json").read_text(encoding="utf-8"))
+
+    assert s0g2["passed"] is False and s0g3["passed"] is False and s0g4["passed"] is False
+    assert s0g5["passed"] is None and s0g5["config"]["checks"]["screen_dropped_an_edit"] is False
+    assert s0g5["config"]["checks"]["ship_decision_passed"] is False
+    assert ship["ship_rule"] == "failed" and set(ship["failed_arms"]) == {"S0G2", "S0G3", "S0G4"}
+    with pytest.raises(ValueError, match="ship"):
+        make_screen("jev", mode="enforce", state_dir=root / "results" / "logs" / "AC")
