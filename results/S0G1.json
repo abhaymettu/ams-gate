@@ -1,7 +1,7 @@
 {
  "arm": "S0G1",
  "code_tree": {
-  "ams_gate": "7ee07a9f01f552bbcc04a89adabc234f3563b04d",
+  "ams_gate": "d27161aa7ea4ac170f0e89ba1369a898258e22b7",
   "bench": "e693ff6705d91141453773560d487dfc4fde1593"
  },
  "command": "heavy-slot run -- .venv/bin/python -m bench.g1",
@@ -103,7 +103,7 @@
    "P2",
    "P3"
   ],
-  "elapsed_seconds": 1026.9385636749794,
+  "elapsed_seconds": 1912.7660163720138,
   "gated_target_per_cell_screen": 10000,
   "l": {
    "horizon": 70,
@@ -4189,7 +4189,7 @@
   "workers": 3
  },
  "dirty": false,
- "git_commit": "edb9b3b8e7f616a785f6206f3ba826201c6c87dd",
+ "git_commit": "02068bd1b77bf3ef165cf83a61981de02db399ca",
  "logs": null,
  "metrics": {
   "B1.P0.drop_rate": {
