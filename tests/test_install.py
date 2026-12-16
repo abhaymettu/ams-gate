@@ -186,7 +186,7 @@ def test_doctor_finds_accept_steps_outside_tests_c69(tmp_path, capsys):
     assert code == 0 and snapshot(root) == before
     assert [(s["kind"], s["file"], s["line"]) for s in doc["accept_steps"]] == [
         ("hill-climb", "climb.py", 3), ("gepa", "gepa_run.py", 3), ("harness2", "h2.py", 2)]
-    assert "patch: acceptance_criterion=AmsGateAcceptance(evaluate, confirm, seed=<this call's seed>)" in err
+    assert "patch: acceptance_criterion=AmsGateAcceptance(evaluate, confirm, seed=<this call's seed>, family=family" in err
 
 
 def test_cli_entry_point_subprocess_lifecycle(tmp_path):

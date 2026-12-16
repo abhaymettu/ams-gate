@@ -311,6 +311,9 @@ def test_harness2_concurrent_adoptions_reserve_disjoint_seeds(tmp_path, unpatche
 
     def adopt(i: int):
         sel = SimpleNamespace(ok=True, chosen_is_base=False, chosen_label="c1", mode="agg", k=i, experience={})
+        # Real refusals persist a selection, including in a worker thread.
+        sel.to_dict = lambda: {"ams_gate": sel.ams_gate, "experience": sel.experience}
+        (tmp_path / "selection" / f"agg{i}").mkdir(parents=True)
         cands = {"c1": SimpleNamespace(run_dir=tmp_path)}
         try:
             wrapped(f"t{i}", sel, cands, adapter=adapter, prop=None, work_dir=tmp_path)

@@ -59,12 +59,12 @@ SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "site-packages", "__pycach
 MAX_SCAN_FILES, MAX_SCAN_BYTES = 5000, 1_000_000
 
 PATCHES: dict[str, str] = {
-    "gepa": ("acceptance_criterion=AmsGateAcceptance(evaluate, confirm, seed=<this call's seed>),"
+    "gepa": ("acceptance_criterion=AmsGateAcceptance(evaluate, confirm, seed=<this call's seed>, family=family, selection_examples=[*train, *val]),"
              "  # from ams_gate.integrations.gepa import AmsGateAcceptance"),
-    "harness2": "from ams_gate.integrations import harness2 as _ag; _ag.patch(evaluate=evaluate, cases=confirm_cases)",
-    "hill-climb": ("if <this condition> and (<candidate score> := confirmed_score(evaluate, cases, <incumbent score>, "
+    "harness2": "from ams_gate.integrations import harness2 as _ag; _ag.patch(evaluate=evaluate, cases=confirm_cases, family=family)",
+    "hill-climb": ("if <this condition> and (<candidate score> := confirmed_score(evaluate, confirm_cases, <incumbent score>, "
                    "<candidate score>, parent=<incumbent>, child=<candidate>, "
-                   "selected_on=(<cases the score came from>, <their seed>))) is not None:"
+                   "family=family, selected_on=(<cases the score came from>, <their seed>))) is not None:"
                    "  # from ams_gate.integrations.hillclimb import confirmed_score"),
 }
 HARNESS2_RUNS = {"run_domain", "run_task", "run_sweep"}
@@ -295,6 +295,10 @@ def cli_doctor(argv: list[str]) -> int:
         lines.append("plan for `ams-gate init .`:")
         lines += [f"  {s.action:<7}{s.path}" + (f"  ({s.reason})" if s.reason else "") for s in plan]
     if steps:
+        lines.append("Create one shared family before the loop: from ams_gate.integrations.family import Family")
+        lines.append("family = Family(journal='.ams-gate/decision.sqlite')  # reuse across retries of this search")
+        lines.append("Use independent cases per adaptive look and group= for aliases. Split names prove nothing.")
+        lines.append("Use family.compare for one fixed set of competitors. Fresh seeds alone retest fixed tasks.")
         lines.append("accept steps: apply each patch at its line")
         for s in steps:
             lines.append(f"  {s['file']}:{s['line']}  {s['kind']}: {s['code']}")

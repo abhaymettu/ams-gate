@@ -27,6 +27,7 @@ from typing import Any
 from ams_gate.contracts import Verdict
 from ams_gate.gate import gate
 from ams_gate.integrations import OnVerdict, auto_extras, stderr_verdict
+from ams_gate.integrations.family import Unavailable, automatic, keys
 
 UPSTREAM_MODULES: list[str] = ["harness2.core.selection"]
 ACCEPT_STEP = "harness2.core.selection.reflect_adoption"
@@ -65,7 +66,11 @@ def _gated(original: Callable) -> Callable:
         evaluate_dir: HarnessEval | None = _config.get("evaluate")
         if evaluate_dir is None or not _config.get("cases"):
             raise RuntimeError("ams_gate.integrations.harness2: call patch(evaluate=..., cases=[...]) before running")
-        cases = [c for c in _config["cases"] if c != str(task_id)]
+        family = _config.get("family")
+        group = family.group if family else None
+        excluded = {key for item in [str(task_id), *_config.get("selection_examples", ())]
+                    for key in keys(item, group)}
+        cases = [c for c in _config["cases"] if not keys(c, group) & excluded]
         dirs = {"parent": Path(adapter.base_harness()), "child": Path(work_dir) / "harnesses" / sel.chosen_label}
 
         def evaluate(candidate: str, case: str, seed: int) -> Any:
@@ -76,6 +81,19 @@ def _gated(original: Callable) -> Callable:
                       int(getattr(kw.get("plan"), "n_seeds", 1) or 1))
         with _seed_lock:
             first, _next_seed = _next_seed, _next_seed + n_seeds
+        if family is not None:
+            try:
+                kw = family.options(kw, cases, [str(task_id)], range(first, first + n_seeds))
+            except Unavailable as exc:
+                # Refusing an adoption must not abort the task or reflect it into the library.
+                import importlib
+
+                sel.ams_gate = {"verdict": "NOISE", "n": 0, "stop_reason": str(exc)}
+                sel.experience = {}
+                importlib.import_module(_MODULE)._persist(
+                    sel, Path(work_dir) / "selection" / f"{sel.mode}{sel.k}",
+                    str(candidates[sel.chosen_label].run_dir))
+                return {}
         extra = auto_extras(kw, parent_id=f"harness2:{dirs['parent']}", eval_fn=evaluate_dir, stream_seed=first)
         # selection.json carries the full verdict to the host: more than one bit, so the cache stays off (6)
         extra.pop("cache", None)
@@ -114,7 +132,9 @@ def patch(*, evaluate: HarnessEval | None = None, cases: Sequence[str] = (), on_
             raise ValueError(f"ams_gate.integrations.harness2.patch: {key}= is set by the hook (fresh seeds per "
                              "adoption, the selecting task excluded)")
     _config.clear()
-    _config.update(evaluate=evaluate, cases=[str(c) for c in cases], on_verdict=on_verdict, gate_kwargs=gate_kwargs)
+    family = gate_kwargs.pop("family", None) or automatic(gate_kwargs.get("alpha", 0.05))
+    _config.update(family=family, selection_examples=list(gate_kwargs.pop("selection_examples", ())),
+                   evaluate=evaluate, cases=[str(c) for c in cases], on_verdict=on_verdict, gate_kwargs=gate_kwargs)
     verdicts.clear()
     _next_seed = 0
     if _original is not None:
@@ -134,3 +154,4 @@ def unpatch() -> None:
 
     setattr(importlib.import_module(_MODULE), _ATTR, _original)
     _original = None
+    _config.clear()

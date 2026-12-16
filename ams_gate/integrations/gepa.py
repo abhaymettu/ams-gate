@@ -26,6 +26,7 @@ from typing import Any
 from ams_gate.contracts import EvalRecord, Verdict
 from ams_gate.gate import gate
 from ams_gate.integrations import OnVerdict, auto_extras, stderr_verdict
+from ams_gate.integrations.family import Unavailable, automatic, distinct
 
 UPSTREAM_MODULES: list[str] = ["gepa.core.engine"]
 ACCEPT_STEP = "gepa.core.engine.GEPAEngine._run_reflective_batch"
@@ -68,12 +69,17 @@ class AmsGateAcceptance:
         self._confirm_tag = "confirm:" + hashlib.sha256(
             _json.dumps(self.confirm, sort_keys=True, default=repr).encode()).hexdigest()[:16]
         self.on_verdict = on_verdict if on_verdict is not None else stderr_verdict("gepa")
+        self.legacy = "family" not in gate_kwargs
+        self.family = gate_kwargs.pop("family", None) or automatic(gate_kwargs.get("alpha", 0.05))
+        self.selection_examples = gate_kwargs.pop("selection_examples", None)
         self.gate_kwargs = gate_kwargs
+        self.refusals: dict[int, str] = {}
         self.verdicts: list[Verdict] = []
         self._next_seed = self.seed + 1  # first fresh seed the next gated iteration may use
         self._by_proposal: dict[int, Verdict | None] = {}
 
     def should_accept(self, proposal: Any, state: Any) -> bool:
+        self.refusals.pop(id(proposal), None)
         if not self.inner.should_accept(proposal, state):
             self._by_proposal[id(proposal)] = None
             return False
@@ -95,10 +101,29 @@ class AmsGateAcceptance:
         first, self._next_seed = self._next_seed, self._next_seed + n_seeds
         import json as _json
 
+        selected = self.selection_examples
+        if selected is None:
+            if self.family.target == "cases":
+                self.refusals[id(proposal)] = "selection examples required for fresh-case confirmation"
+                return False
+            selected = ids
+        try:
+            # Split labels are not identities. Compare payloads before renaming.
+            if self.family.target == "seeds":
+                distinct(self.confirm, selected, self.family.group)
+            options = self.family.options(self.gate_kwargs, self.confirm, selected, range(first, first + n_seeds))
+        except Unavailable as exc:
+            self.refusals[id(proposal)] = str(exc)
+            return False
+        if self.legacy:
+            if "cache" not in self.gate_kwargs:
+                options.pop("cache", None)
+            else:
+                options["cache"] = self.gate_kwargs["cache"]
         pid = "gepa:" + hashlib.sha256(_json.dumps(parent, sort_keys=True, default=str).encode()).hexdigest()[:16]
-        extra = auto_extras(self.gate_kwargs, parent_id=pid, eval_fn=self.evaluate, stream_seed=first,
+        extra = auto_extras(options, parent_id=pid, eval_fn=self.evaluate, stream_seed=first,
                             eval_tag=self._confirm_tag)
-        gk = {k: v for k, v in self.gate_kwargs.items() if k not in extra}
+        gk = {k: v for k, v in options.items() if k not in extra}
         if gk.get("prescreen") is not None:
             from ams_gate.prescreen.types import PreScreenInput
 
@@ -118,6 +143,8 @@ class AmsGateAcceptance:
         return v.verdict == "ACCEPT"
 
     def reject_reason(self, proposal: Any, state: Any) -> str:
+        if id(proposal) in self.refusals:
+            return "ams-gate: " + self.refusals[id(proposal)]
         v = self._by_proposal.get(id(proposal))
         if v is None:
             return (f"minibatch: subsample score {sum(proposal.subsample_scores_after or [])} not better than "
@@ -157,6 +184,14 @@ def patch(*, evaluate: CandidateEval | None = None, confirm: Sequence[Any] = (),
         if crit is None or crit.inner is not own:
             crit = _criteria[self] = AmsGateAcceptance(_config["evaluate"], _config["confirm"], seed=self.seed,
                                                        inner=own, on_verdict=record, **_config["gate_kwargs"])
+        # Read only in-memory data. Never fetch a remote dataset to run a check.
+        if "selection_examples" not in _config["gate_kwargs"]:
+            loaders = [self.reflective_proposer.trainset, self.valset]
+            if all(hasattr(loader, "items") and isinstance(loader.items, list)
+                   for loader in loaders if loader is not None):
+                crit.selection_examples = [item for loader in loaders if loader is not None for item in loader.items]
+            else:
+                crit.selection_examples = None
         self.acceptance_criterion = crit
         try:
             return original(self, proposals, state)
