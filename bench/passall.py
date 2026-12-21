@@ -99,9 +99,16 @@ def _run(arm: str, argv: list[str], *, pass_all: bool) -> tuple[Counter, int, in
             _REC_DIR = None
         if rc not in (0, 1):  # an arm that fails its own bar still ran; anything else is an error
             raise RuntimeError(f"{arm} exited {rc}")
-        lines = [json.loads(x) for p in Path(rec).glob("*.jsonl") for x in p.read_text(encoding="utf-8").splitlines()]
-    seen = Counter(json.dumps({"key": d["key"], "verdict": d["verdict"]}, sort_keys=True) for d in lines)
-    return seen, len(lines), sum(bool(d["undetermined"]) for d in lines)
+        # Keep the full multiset, without also retaining every decoded verdict.
+        seen: Counter[str] = Counter()
+        undetermined = 0
+        for path in Path(rec).glob("*.jsonl"):
+            with path.open(encoding="utf-8") as rows:
+                for line in rows:
+                    d = json.loads(line)
+                    seen[json.dumps({"key": d["key"], "verdict": d["verdict"]}, sort_keys=True)] += 1
+                    undetermined += bool(d["undetermined"])
+    return seen, seen.total(), undetermined
 
 
 def check_arm(arm: str, *, smoke: bool, out: str | None) -> dict[str, Any]:

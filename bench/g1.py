@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import math
-import os
 import shlex
 import shutil
 import sys
@@ -37,6 +36,7 @@ from ams_gate.prescreen.plumbing import run_prescreen, should_drop
 from ams_gate.prescreen.types import PreScreenInput, PreScreenResult
 from bench import common, n0v2
 from bench.n0 import pmap
+from bench.n0 import workers as heavy_workers
 
 SEED = 401
 GATED = 10_000
@@ -576,16 +576,6 @@ def run_combo(task: tuple[str, str, int, dict[str, Any], Any]) -> dict[str, Any]
     if cell == "M1":
         return cache_m1_combo(cell, screen, target, me, wrap)
     raise ValueError(cell)
-
-
-def heavy_workers() -> int:
-    raw = os.environ.get("HEAVY_CORES")
-    if raw:
-        try:
-            return max(1, int(raw))
-        except ValueError:
-            pass
-    return max(1, min(8, (os.cpu_count() or 2) - 2))
 
 
 def row_key(row: dict[str, Any]) -> str:

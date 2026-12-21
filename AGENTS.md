@@ -46,6 +46,8 @@ UV_PYTHON=3.12 make verify                    # ruff, tests, selftest, mutants, 
 
 `make venv` creates `.venv` with `uv`. Arms run with `python -m bench.<arm>` (R1 and R2: `python -m bench.r1r2 all`);
 the LLM arms call a live model and are not part of `make verify`.
+Set `HEAVY_CORES=2` to limit the shared simulation pool to two workers. To replay the Fisher test from the
+recorded corpus, run `.venv/bin/python -m bench.s0 g3 --out /tmp/ams-g3`. A missed benchmark bar exits 1.
 
 ## Invariants
 

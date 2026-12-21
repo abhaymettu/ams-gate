@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -130,6 +132,14 @@ def test_fisher_matches_hand_computed_hypergeometric_tail() -> None:
     """C225: the exact one-sided Fisher enrichment test of G3."""
     # good 0/4 dropped, non-good 3/4 dropped: P(X >= 3) = C(4,3) / C(8,3) = 4/56.
     assert fisher_drop_enriched(0, 4, 3, 4) == pytest.approx(4 / 56)
+
+
+def test_fisher_replay_rounds_only_after_counting_the_whole_tail() -> None:
+    # Drawing only junk without replacement gives an independent exact product.
+    p = math.prod(Fraction(433 - i, 480 - i) for i in range(52))
+    assert fisher_drop_enriched(0, 47, 52, 433) == float(p)
+    # With one good drop, both two and three junk drops contribute.
+    assert fisher_drop_enriched(1, 4, 2, 4) == (6 * 4 + 4) / 56
 
 
 def test_irls_recovers_known_logistic_coefficients() -> None:

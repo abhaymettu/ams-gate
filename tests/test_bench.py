@@ -32,6 +32,14 @@ def finite(x: object) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(float(x))
 
 
+def test_simulation_workers_respect_cpu_allocation(monkeypatch):
+    monkeypatch.setattr(n0.os, "cpu_count", lambda: 12)
+    monkeypatch.setenv("HEAVY_CORES", "2")
+    assert n0.workers() == 2
+    monkeypatch.setenv("HEAVY_CORES", "invalid")
+    assert n0.workers() == 8
+
+
 @pytest.mark.parametrize("arm", ARMS)
 def test_c77_c78_schema_and_statement_hash(arm: str) -> None:
     doc = load(arm)
