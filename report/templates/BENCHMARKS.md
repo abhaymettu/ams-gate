@@ -146,7 +146,7 @@ Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on 
 | G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
 | CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
 | R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
 
 ### N0v2: null calibration, auto mode
 
@@ -173,6 +173,12 @@ Result: **{{K1v2@status}}**; {{K1v2@checks}}. Pass bar: {{K1v2@pass_bar}}. Comma
 
 {{#arm S1v2}}
 Result: **{{S1v2@status}}**; {{S1v2@checks}}. Pass bar: {{S1v2@pass_bar}}. Command: `{{S1v2@command}}`.
+
+With continuous scores the ratio of evaluations per gate was {{S1v2:continuous.P2.gate_calls_per_gate_ratio}}
+{{S1v2:continuous.P2.gate_calls_per_gate_ratio|ci}}, missing the cost target. The loop ran the gate
+{{S1v2:continuous.v0.2.gates}} times per run on average, up from {{S1v2:continuous.v0.1.gates}}.
+Total confirmation calls rose by a factor of {{S1v2:continuous.total_gate_calls_ratio}}.
+With binary scores the corresponding total fell to {{S1v2:binary.total_gate_calls_ratio|pct}} of the earlier cost.
 
 {{table:S1v2:*.P1.*,*.P2.*,*.P3.*,*.null_false_accept,*.gate_calls_per_gate,*.total_gate_calls_ratio,*.final_true,*.false_keeps,*.bar_inflation,*.total_calls}}
 {{/arm}}
@@ -201,10 +207,13 @@ Result: **{{R2v2@status}}**; {{R2v2@checks}}. Pass bar: {{R2v2@pass_bar}}. Comma
 {{table:R2v2:*.heldout_gain,*.edits_kept,*.gate_calls,*.cached_parent_calls,*.replicate_share,*.cache_share,P2.*,v2a.*}}
 {{/arm}}
 
-### H1v2: Harness² demo with the v0.2 hook
+### H1v2: Harness² demo on fixed tasks
 
 {{#arm H1v2}}
 Result: **{{H1v2@status}}**; {{H1v2@checks}}. Pass bar: {{H1v2@pass_bar}}. Command: `{{H1v2@command}}`.
+
+The demo reruns the current hook on fixed tasks with fresh seeds. Each run shares one error budget across
+adoption attempts. The [verdict log](../results/logs/H1v2/verdicts.jsonl) gives the level and evaluation count for each attempt.
 
 {{table:H1v2}}
 {{/arm}}

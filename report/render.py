@@ -57,7 +57,7 @@ TITLES = {"N0": "null calibration", "K1": "known answer", "S1": "greedy optimize
           "N0v2": "null calibration, auto mode", "K1v2": "planner calibration and estimates",
           "S1v2": "greedy optimizer simulation, auto mode", "G2": "G-study and D-study recovery",
           "CF2": "counterfactual flip probe, second domain", "R2v2": "live loops, cost and held-out gain",
-          "H1v2": "Harness² demo with the v0.2 hook",
+          "H1v2": "Harness² demo on fixed tasks",
           "AC": "agent-code loop, the Stage-0 corpus", "S0G1": "Stage-0 null calibration with screens",
           "S0G2": "Stage-0 known answer", "S0G3": "Stage-0 rival and placebo", "S0G4": "Stage-0 eval-call reduction",
           "S0G5": "Stage-0 end-to-end held-out gain", "S0G8": "Stage-0 audit and kill switch"}

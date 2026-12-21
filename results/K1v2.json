@@ -1,7 +1,7 @@
 {
  "arm": "K1v2",
  "code_tree": {
-  "ams_gate": "d27161aa7ea4ac170f0e89ba1369a898258e22b7",
+  "ams_gate": "6e9b7f6401d545646f7c646bcb9fb08230852f7d",
   "bench": "e693ff6705d91141453773560d487dfc4fde1593"
  },
  "command": "heavy-slot run -- .venv/bin/python -m bench.k1v2",
@@ -132,7 +132,7 @@
   "smoke": false
  },
  "dirty": false,
- "git_commit": "02068bd1b77bf3ef165cf83a61981de02db399ca",
+ "git_commit": "fd1e58d399f183491cda61e72eaccd4fcfa7f24a",
  "logs": null,
  "metrics": {
   "a.EXACT.x0.5.e_pairs.empirical": {

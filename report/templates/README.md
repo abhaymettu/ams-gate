@@ -62,7 +62,7 @@ from ams_gate.integrations.family import Family
 family = Family(journal="decision.sqlite")
 ```
 
-The family reserves cases and spends part of `alpha` before scoring. A crash still counts. For a fixed set of competitors, `family.compare` shares a panel and divides that attempt's level across them. For fixed-task retests, set `target="seeds"`. A standalone `gate()` has its own per-call level.
+The family reserves cases and spends part of `alpha` before scoring. A crash still counts. For a fixed set of competitors, `family.compare` shares a panel and divides that attempt's level across them. Hooks without an explicit family retest fixed tasks with fresh seeds (`target="seeds"`). A standalone `gate()` has its own per-call level.
 
 ## Evaluation tools
 
@@ -106,7 +106,11 @@ The later [auto gate](DESIGN-V02.md) met its live GEPA cost target and missed it
 | G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
 | CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
 | R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
+
+{{#arm S1v2}}
+In the simulation with continuous scores, each check took fewer evaluations. Auto mode checked more edits per run, bringing total confirmation calls to {{S1v2:continuous.total_gate_calls_ratio}} times the v0.1 count.
+{{/arm}}
 
 Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
 

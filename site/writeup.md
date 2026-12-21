@@ -66,7 +66,7 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
-| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| H1v2 | Harness² demo on fixed tasks | 1 | pass | 2 of 2 sub-checks passed | matches |
 | AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
 | S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
@@ -173,7 +173,7 @@ v0.2 makes the auto gate the default. Pre-registered arms, each reported met or 
 | G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
 | CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
 | R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
-| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+| H1v2 | Harness² demo on fixed tasks | pass | 2 of 2 sub-checks passed |
 
 ## v0.2 inside live GEPA loops
 
@@ -204,7 +204,7 @@ required the lower end to clear a small negative margin, and it fell just short.
 | `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.heldout_gain` | 0.005 | none | 1 |
 | `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.heldout_gain` | 0 | none | 1 |
 
-The Harness² demo with the v0.2 hook: pass.
+The Harness² demo reran on fixed tasks with the current hook. It used 59 evaluation calls per adoption attempt on average in the primary run.
 
 ## Limits
 

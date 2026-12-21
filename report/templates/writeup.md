@@ -138,7 +138,7 @@ v0.2 makes the auto gate the default. Pre-registered arms, each reported met or 
 | G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
 | CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
 | R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
 
 ## v0.2 inside live GEPA loops
 
@@ -158,7 +158,7 @@ required the lower end to clear a small negative margin, and it fell just short.
 {{/arm}}
 
 {{#arm H1v2}}
-The Harness² demo with the v0.2 hook: {{H1v2@status}}.
+The Harness² demo reran on fixed tasks with the current hook. It used {{H1v2:mean_calls}} evaluation calls per adoption attempt on average in the primary run.
 {{/arm}}
 
 ## Limits

@@ -49,7 +49,7 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
-| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| H1v2 | Harness² demo on fixed tasks | 1 | pass | 2 of 2 sub-checks passed | matches |
 | AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
 | S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
@@ -449,7 +449,7 @@ Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on 
 | G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
 | CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
 | R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
-| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+| H1v2 | Harness² demo on fixed tasks | pass | 2 of 2 sub-checks passed |
 
 ### N0v2: null calibration, auto mode
 
@@ -640,6 +640,12 @@ Result: **pass**; 45 of 45 sub-checks passed. Pass bar: a: in every cell |dP(ACC
 ### S1v2: greedy optimizer simulation, auto mode
 
 Result: **fail**; 7 of 8 sub-checks passed; failed: `continuous.S1-P2`. Pass bar: per law: S1-P1 v0.2 vs naive fewer false keeps and higher final true score (95% CIs of the paired mean differences exclude 0); S1-P2 v0.2/v0.1 gate calls per gate, upper 95% bootstrap bound <= 0.60; S1-P3 lower 95% bound of v0.2 - v0.1 final true score >= -0.10 x the v0.1 mean; S1-P4 v0.2 false ACCEPTs among gated null edits <= 0.05 + 2 MC SE. Command: `heavy-slot run -- .venv/bin/python -m bench.s1v2`.
+
+With continuous scores the ratio of evaluations per gate was 0.782
+[0.779, 0.785], missing the cost target. The loop ran the gate
+83.83 times per run on average, up from 38.51.
+Total confirmation calls rose by a factor of 1.70.
+With binary scores the corresponding total fell to 65.8% of the earlier cost.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -890,9 +896,12 @@ Result: **fail**; 1 of 2 sub-checks passed; failed: `R2-P2`. Pass bar: R2-P1: Ha
 | `v2a.undetermined` | 0.194 | [0.092, 0.363] | 31 |
 | `v2a.virtual_cached_parent_calls` | 410 | none | 31 |
 
-### H1v2: Harness² demo with the v0.2 hook
+### H1v2: Harness² demo on fixed tasks
 
 Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass with the v0.2 hook installed, and the gate's verdicts are logged in results/H1v2.json. Command: `python -m bench.h1v2`.
+
+The demo reruns the current hook on fixed tasks with fresh seeds. Each run shares one error budget across
+adoption attempts. The [verdict log](../results/logs/H1v2/verdicts.jsonl) gives the level and evaluation count for each attempt.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -902,7 +911,7 @@ Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass
 | `gate_accept_rate` | 1 | [0.510, 1] | 4 |
 | `gate_verdicts_logged` | 4 | none | 4 |
 | `independent_comparisons` | 1 | none | 1 |
-| `mean_calls` | 54 | none | 4 |
+| `mean_calls` | 59 | none | 4 |
 
 ### R2v2: replay of v0.1.0 R2 under auto mode
 
