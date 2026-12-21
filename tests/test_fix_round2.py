@@ -110,7 +110,8 @@ def test_c131_gate_many_one_parent_call_per_row_on_every_route(tmp_path: Path, o
 # Claims: C132, C158
 def test_c132_direct_cached_gate_is_out_of_contract(tmp_path: Path) -> None:
     sd = str(tmp_path)
-    gate(binary_eval(0.5, 0.5), cases=CASES[:100], outcome="binary", cache=True, state_dir=sd, parent_id="P")
+    gate(binary_eval(0.5, 0.5), cases=CASES[:100], outcome="binary", cache=True, state_dir=sd, parent_id="P",
+         eval_id="ev")
     gate(binary_eval(0.5, 0.5), child="c2", cases=CASES[:100], outcome="binary", cache=False, state_dir=sd)
     led = read_ledger(sd)
     assert [e["in_contract"] for e in led] == [False, True]
@@ -121,7 +122,7 @@ def test_c132_direct_cached_gate_is_out_of_contract(tmp_path: Path) -> None:
 def test_c132_hooked_cached_gate_is_in_contract(tmp_path: Path) -> None:
     sd = str(tmp_path)
     gate(binary_eval(0.5, 0.5), cases=CASES[:100], outcome="binary", cache=True, state_dir=sd, parent_id="P",
-         hooked=True)
+         hooked=True, eval_id="ev")
     assert read_ledger(sd)[0]["in_contract"] is True and read_ledger(sd)[0]["cache"] is True
 
 
@@ -197,12 +198,16 @@ def test_c140_hillclimb_confirmed_score_dict_scores_and_eval_identity(tmp_path: 
     assert shas == {cache_mod.eval_config_sha(cache_mod.callable_id(ev_a), CASES[:100])}
 
 
+def _plain_eval(c: str, k: str, s: int) -> float:
+    return float(cache_mod.H(c, k, s) % 7)
+
+
 # Claims: C121, C140, C156
 def test_c121_gepa_confirm_content_enters_the_eval_identity() -> None:
     from ams_gate.integrations import auto_extras
 
-    a = auto_extras({}, parent_id="p", eval_fn=normal_eval, stream_seed=1, eval_tag="confirm:aaa")
-    b = auto_extras({}, parent_id="p", eval_fn=normal_eval, stream_seed=1, eval_tag="confirm:bbb")
+    a = auto_extras({}, parent_id="p", eval_fn=_plain_eval, stream_seed=1, eval_tag="confirm:aaa")
+    b = auto_extras({}, parent_id="p", eval_fn=_plain_eval, stream_seed=1, eval_tag="confirm:bbb")
     assert a["eval_id"] != b["eval_id"] and a["hooked"] is True
     src = Path(__file__).resolve().parents[1] / "ams_gate" / "integrations" / "gepa.py"
     assert "eval_tag=self._confirm_tag" in src.read_text()

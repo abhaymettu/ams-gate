@@ -94,6 +94,9 @@ def test_c66_discriminate_on_real_verdict() -> None:
     assert v.verdict == "ACCEPT"
     ok, nd = CounterfactualResult("a", True, True, False), CounterfactualResult("b", False, False, True)
     assert discriminate(v, [ok, nd]) == v
+    for none in (nd, [nd], []):  # P1-1: no discriminating probe vouches for nothing, so ACCEPT fails closed
+        nd_v = discriminate(v, none)
+        assert (nd_v.verdict, nd_v.stop_reason) == ("UNDISCRIMINATED", "no_discriminating_probe")
     pm = discriminate(v, [ok, CounterfactualResult("c", True, True, True)])
     assert (pm.verdict, pm.stop_reason) == ("UNDISCRIMINATED", "placebo_matched")
     ff = discriminate(v, [CounterfactualResult("c", True, True, True), CounterfactualResult("d", True, False, None)])
@@ -214,13 +217,58 @@ def test_parse_reply_defensive() -> None:
 def test_sandbox_isolates_edit_code(tmp_path: Path) -> None:
     out, err = run_applies("def applies(o):\n    return o['member'] and o['coupon']")
     assert err is None and out == [c["member"] and c["coupon"] for c in ALL_CASES]
-    assert run_applies("def applies(o):\n    while True: pass", ALL_CASES[:1], timeout=30)[0] is None
+    assert run_applies("def applies(o):\n    while True: pass", ALL_CASES[:1])[0] is None
     assert run_applies("def applies(o):\n    return 'yes'", ALL_CASES[:1]) == ([None], None)
-    assert run_applies("import os\ndef applies(o):\n    os.fork()\n    return True", ALL_CASES[:1]) == ([None], None)
+    assert run_applies("def applies(o):\n    return o['nope']", ALL_CASES[:1]) == ([None], None)
+    assert run_applies("import os\ndef applies(o):\n    os.fork()\n    return True", ALL_CASES[:1])[0] is None
     assert str(run_applies("syntax(", ALL_CASES[:1])[1]).startswith("SyntaxError")
     marker = tmp_path / "touched"
     run_applies(f"open({str(marker)!r}, 'w').write('x' * 10)\ndef applies(o):\n    return True", ALL_CASES[:1])
-    assert not marker.exists() or marker.read_text() == ""
+    assert not marker.exists()
+    # the grammar the logged edits use, and its small neighbours, still run
+    ok = ('def applies(order):\n    "doc"\n    m = order.get("member", False)\n    if not m:\n        return False\n'
+          '    return bool(m and (order["coupon"] or order["bulk"] is True)) if any([m]) else False')
+    out, err = run_applies(ok)
+    assert err is None and out == [c["member"] and (c["coupon"] or c["bulk"]) for c in ALL_CASES]
+
+
+ATTACKS = [
+    "def applies(o):\n    return open({p!r}).read() == 'x'",
+    "import os\nos.unlink({p!r})\ndef applies(o):\n    return True",
+    "def applies(o):\n    return __import__('os').unlink({p!r})",
+    "def applies(o):\n    return ().__class__.__base__.__subclasses__()",
+    "def applies(o):\n    return o.__class__",
+    "import socket\ns = socket.create_connection(('127.0.0.1', {port}))\ndef applies(o):\n    return True",
+    "def applies(o):\n    return eval('1')",
+    "def applies(o):\n    return __builtins__",
+    "import os\nos.write(1, b'{{\"outputs\": [true]}}\\n')\ndef applies(o):\n    return True",
+    "def applies(o):\n    return [x for x in o]",
+    "@print\ndef applies(o):\n    return True",
+    "def applies(o, f=open):\n    return True",
+]
+
+
+@pytest.mark.parametrize("attack", ATTACKS)
+def test_p0_1_edit_code_never_executes(tmp_path: Path, capfd: pytest.CaptureFixture, attack: str) -> None:
+    """P0-1: model-written edit code cannot read or unlink a file, open a socket, reach builtins or write fd 1."""
+    import socket
+    import threading
+
+    victim = tmp_path / "victim.txt"
+    victim.write_text("x")
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    srv.settimeout(0.5)
+    got: list = []
+    t = threading.Thread(target=lambda: got.append(srv.accept()), daemon=True)
+    t.start()
+    out, err = run_applies(attack.format(p=str(victim), port=srv.getsockname()[1]), ALL_CASES[:2])
+    t.join(1)
+    srv.close()
+    assert (out is None and err is not None) or out == [None, None]  # refused, or a bare name that is unbound
+    assert victim.read_text() == "x" and not got
+    assert capfd.readouterr().out == ""
 
 
 def test_judge_flip_catches_planted_rival_placebo_does_not() -> None:
@@ -232,9 +280,10 @@ def test_judge_flip_catches_planted_rival_placebo_does_not() -> None:
     assert right["wrong"] is False and right["accepted"] == dict.fromkeys(cf1.ARMS, True)
     wrong = cf1.judge(t, reply(t.planted_rival, t.hidden))
     assert wrong["wrong"] is True and wrong["accepted"] == {"naive": True, "flip": False, "placebo_flip": True}
-    # Stated rule and rival that agree everywhere cannot discriminate: the flip arm keeps the edit.
-    same = cf1.judge(t, reply(t.planted_rival, t.planted_rival))
-    assert same["flip_probe"] is None and same["accepted"]["flip"] is True
+    # P1-1: stated rule and rival that agree everywhere cannot discriminate, so the reply is refused (never kept).
+    for rule, rival in ((t.planted_rival, t.planted_rival), ("member and coupon", "coupon and member")):
+        with pytest.raises(ValueError, match="agrees with RULE"):
+            reply(rule, rival)
     # Rule and rival that read all five facts leave no placebo fact: the placebo probe keeps the edit.
     full = cf1.judge(t, reply(f"{t.hidden} and (member or not member)",
                               "total_over or coupon or first_order or bulk or member"))

@@ -107,6 +107,18 @@ def cli_report(argv: list[str]) -> int:
     return 0
 
 
+def _many_eval_id(evaluate: Callable[[str, str, int], Any]) -> str | None:
+    """The caller's eval names the cache; an opaque closure gets none, so no cache (I7 c)."""
+    from ams_gate.auto.cache import callable_id
+
+    cid = callable_id(evaluate)
+    return f"gate_many:{cid}" if cid else None
+
+
+def _any_cache_used(gates: dict[str, Any]) -> bool:
+    return any(g.cache_used for g in gates.values())
+
+
 def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children: Sequence[str],
               cases: Sequence[str], selection: Sequence[EvalRecord] = (), alpha: float = 0.05,
               state_dir: str | None = ".ams-gate", cache: bool = True, prescreen: Any = None,
@@ -146,9 +158,9 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         return evaluate(candidate, case, seed)
 
     kw = dict(gate_kwargs)
-    kw.setdefault("eval_id", f"gate_many:{getattr(evaluate, '__module__', '?')}.{getattr(evaluate, '__qualname__', '?')}")
+    kw.setdefault("eval_id", _many_eval_id(evaluate))
     seed_base = kw.pop("stream_seed", 0)
-    hooked = bool(kw.pop("hooked", False))
+    hooked = bool(kw.pop("hooked", True))
     out: dict[str, Verdict] = {}
     gates: dict[str, Any] = {}
     for child in kids:
@@ -170,8 +182,7 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
         out[child], gates[child] = st.verdict, g
     accepted = [c for c in kids if out[c].verdict == "ACCEPT"]
     winner = max(accepted, key=lambda c: out[c].stored_gain or 0.0) if accepted else None
-    # kept from v0.2.0 (Stage 0 off stays byte-identical): only the winner's cache use rotates, issue #4
-    if winner is not None and gates[winner].cache_used:
+    if winner is not None and _any_cache_used(gates):
         from ams_gate.auto.engine import rotate_parent_stream
 
         try:
@@ -180,8 +191,11 @@ def gate_many(evaluate: Callable[[str, str, int], Any], *, parent: str, children
             on_rotation(switch_state)
         except OSError:
             pass
-        rotate_parent_stream(evaluate, parent=kw.get("parent_id", parent), cases=cases, root=state_dir or ".ams-gate",
-                             eval_id=kw["eval_id"])
+        rotate_parent_stream(
+            evaluate, parent=kw.get("parent_id", parent), cases=cases, root=state_dir or ".ams-gate",
+            eval_id=kw["eval_id"], scorer_version=kw.get("scorer_version", ""),
+            executor_flags=kw.get("executor_flags"),
+        )
     if state_dir:
         from ams_gate.auto.engine import gate_stats
 

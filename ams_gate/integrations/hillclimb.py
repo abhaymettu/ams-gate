@@ -16,13 +16,19 @@ from __future__ import annotations
 
 import math
 import threading
+import weakref
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 from ams_gate.contracts import EvalRecord, Verdict
 from ams_gate.gate import gate
 from ams_gate.integrations import auto_extras
+from ams_gate.integrations.family import Family, Unavailable, automatic, keys
 
+# One default spend per evaluator, not per new incumbent. Use Family(journal=...)
+# when the process or evaluator may be recreated during a search.
+_defaults: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_opaque = automatic(0.05)
 _UNSET: Any = object()
 CONFIRM_SEED_BASE = 1_000_000_000  # above any step index a loop uses as its selection seed
 _next_seed = CONFIRM_SEED_BASE  # first seed the next confirmation may use
@@ -119,6 +125,42 @@ def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[
     give `selection_gain` only. A loop that starts from a non-finite `best_score` (such as -inf) has no incumbent
     score to add the gain to: an ACCEPT then returns the child's mean score on the fresh pairs, which equals the
     incumbent's fresh mean plus `paired_gain`. The verdict goes to `on_verdict` (default: one line on stderr)."""
+    # confirm_win is also the public fixed-panel noise diagnostic. Only this
+    # adoption step makes a new decision on the strength of the remeasurement.
+    chosen, selected_seeds = selected_on
+    selected = list(chosen)
+    family = gate_kwargs.pop("family", None)
+    cases = list(cases)
+    legacy = family is None
+    if legacy:
+        # Old one-line integrations supplied the complete pool. Avoid using
+        # their own selection rows. Use confirm_win to retest those rows.
+        unavailable = {key for c in selected for key in keys(c)}
+        cases = [c for c in cases if not keys(c) & unavailable]
+        if not cases:
+            return None
+        with _seed_lock:
+            try:
+                family = _defaults.setdefault(evaluate, automatic(gate_kwargs.get("alpha", 0.05)))
+            except TypeError:
+                family = _opaque
+    if not isinstance(family, Family):
+        raise TypeError("family must be a shared Family")
+    selected_on = (selected, selected_seeds if isinstance(selected_seeds, int) else list(selected_seeds))
+    sel = _loop_selection(selected_on, (best_score, score))
+    if "seeds" not in gate_kwargs:
+        gate_kwargs["seeds"] = _reserve_seeds(len(cases), sel, gate_kwargs)
+    cache_setting = gate_kwargs.get("cache")
+    try:
+        gate_kwargs = family.options(gate_kwargs, cases, selected, gate_kwargs["seeds"])
+    except Unavailable:
+        return None
+    if legacy:
+        # Preserve the original EXACT stream contract for legacy callers.
+        if cache_setting is None:
+            gate_kwargs.pop("cache", None)
+        else:
+            gate_kwargs["cache"] = cache_setting
     child_fresh: list[float] = []
 
     def scored(candidate: Any, case: str, seed: int) -> float:
@@ -130,7 +172,9 @@ def confirmed_score(evaluate: Callable[[Any, str, int], float], cases: Sequence[
     if gate_kwargs.get("mode", "auto") == "auto" and "eval_id" not in gate_kwargs:
         from ams_gate.auto.cache import callable_id
 
-        gate_kwargs["eval_id"] = callable_id(evaluate)  # the caller's eval, not this wrapper, names the cache (I7 c)
+        eid = callable_id(evaluate)  # the caller's eval, not this wrapper, names the cache (I7 c)
+        if eid is not None:
+            gate_kwargs["eval_id"] = eid
 
     v = confirm_win(scored, cases, parent=parent, child=child, selected_on=selected_on,
                     selection_score=(best_score, score), **gate_kwargs)

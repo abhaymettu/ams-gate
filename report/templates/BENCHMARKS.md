@@ -146,7 +146,7 @@ Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on 
 | G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
 | CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
 | R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
 
 ### N0v2: null calibration, auto mode
 
@@ -173,6 +173,12 @@ Result: **{{K1v2@status}}**; {{K1v2@checks}}. Pass bar: {{K1v2@pass_bar}}. Comma
 
 {{#arm S1v2}}
 Result: **{{S1v2@status}}**; {{S1v2@checks}}. Pass bar: {{S1v2@pass_bar}}. Command: `{{S1v2@command}}`.
+
+With continuous scores the ratio of evaluations per gate was {{S1v2:continuous.P2.gate_calls_per_gate_ratio}}
+{{S1v2:continuous.P2.gate_calls_per_gate_ratio|ci}}, missing the cost target. The loop ran the gate
+{{S1v2:continuous.v0.2.gates}} times per run on average, up from {{S1v2:continuous.v0.1.gates}}.
+Total confirmation calls rose by a factor of {{S1v2:continuous.total_gate_calls_ratio}}.
+With binary scores the corresponding total fell to {{S1v2:binary.total_gate_calls_ratio|pct}} of the earlier cost.
 
 {{table:S1v2:*.P1.*,*.P2.*,*.P3.*,*.null_false_accept,*.gate_calls_per_gate,*.total_gate_calls_ratio,*.final_true,*.false_keeps,*.bar_inflation,*.total_calls}}
 {{/arm}}
@@ -201,10 +207,13 @@ Result: **{{R2v2@status}}**; {{R2v2@checks}}. Pass bar: {{R2v2@pass_bar}}. Comma
 {{table:R2v2:*.heldout_gain,*.edits_kept,*.gate_calls,*.cached_parent_calls,*.replicate_share,*.cache_share,P2.*,v2a.*}}
 {{/arm}}
 
-### H1v2: Harness² demo with the v0.2 hook
+### H1v2: Harness² demo on fixed tasks
 
 {{#arm H1v2}}
 Result: **{{H1v2@status}}**; {{H1v2@checks}}. Pass bar: {{H1v2@pass_bar}}. Command: `{{H1v2@command}}`.
+
+The demo reruns the current hook on fixed tasks with fresh seeds. Each run shares one error budget across
+adoption attempts. The [verdict log](../results/logs/H1v2/verdicts.jsonl) gives the level and evaluation count for each attempt.
 
 {{table:H1v2}}
 {{/arm}}
@@ -334,17 +343,18 @@ Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Comma
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
   simulation (N0, K1), not proved at small n. The betting bound is the finite-sample option for bounded scores.
-- Fresh pairs need a confirmation pool the optimizer never selected on. A loop that gates every generation on the
-  same pool reuses it, and repeated looks at one holdout leak (Dwork et al.; Blum and Hardt); the gate does not
-  budget that leakage. Hu and Tang show inflation accumulating across generations on a reused set.
-- `alpha` holds per decision, not per run. A loop that sends many no-gain edits to the gate keeps about `alpha` of
-  them; S1 counts those false keeps per run against the naive loop.
+- Keep confirmation cases separate from selection. Repeated looks at the same holdout leak information
+  (Dwork et al., Blum and Hardt). Hu and Tang show inflation across generations. Fresh seeds on a fixed set
+  measure repeatability on those tasks. Generalization requires fresh cases.
+- A standalone `gate()` spends `alpha` per call. The current [Family](../ams_gate/integrations/family.py)
+  divides a single budget across adoption attempts and tracks exposed cases by default. The original loop
+  benchmarks predate this option. S1 counts false keeps per run.
 - The gate spends evals that a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached
   selection outcomes to certify an upgrade with fewer fresh items; `ams-gate` discards selection data.
 - Kelley shrinkage needs a prior. With no history the prior is estimated from the one contrast, and reliability is
   then a weak correction.
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
-  probe that cannot separate the two rules leaves the verdict unchanged.
+  probe that cannot separate the two rules now downgrades an ACCEPT to UNDISCRIMINATED.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
 - Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
   common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
@@ -360,8 +370,8 @@ Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Comma
 - The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
   with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
   nothing. Both err toward withholding or are covered by the scrubber floor above.
-- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
-  promise: the planner's power simulation runs without the futility stop
+- The following issue links describe the v0.2.0 behavior retained for the v0.3.0 comparison. Some have since
+  been fixed. In that comparison, the planner's power simulation runs without the futility stop
   ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
   not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
   evaluator by module and name and never passes a scorer version or executor flags

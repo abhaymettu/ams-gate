@@ -2,7 +2,7 @@
 
 When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? `ams-gate` is an
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
-gain replicates, and it reports how much of the selected gain was noise.
+gain replicates, and it shows the selected and fresh gains side by side.
 
 Of 17 candidates GEPA accepted on BBH `dyck_languages`, run offline, the gate accepted 5 and
 called 12 noise. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost bar, but its
@@ -66,7 +66,7 @@ Every number on this page is rendered from `results/*.json`. Intervals are Wilso
 | G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
-| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| H1v2 | Harness² demo on fixed tasks | 1 | pass | 2 of 2 sub-checks passed | matches |
 | AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
 | S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
@@ -173,7 +173,7 @@ v0.2 makes the auto gate the default. Pre-registered arms, each reported met or 
 | G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
 | CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
 | R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
-| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+| H1v2 | Harness² demo on fixed tasks | pass | 2 of 2 sub-checks passed |
 
 ## v0.2 inside live GEPA loops
 
@@ -204,7 +204,7 @@ required the lower end to clear a small negative margin, and it fell just short.
 | `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.naive.heldout_gain` | 0.005 | none | 1 |
 | `llama-3.1-8b-instruct-q4_k_m.formal_fallacies.v0.2.heldout_gain` | 0 | none | 1 |
 
-The Harness² demo with the v0.2 hook: pass.
+The Harness² demo reran on fixed tasks with the current hook. It used 59 evaluation calls per adoption attempt on average in the primary run.
 
 ## Limits
 
@@ -212,14 +212,15 @@ The sequential bound is asymptotic. Its error control rests on a central limit a
 simulation, not proved at small n.
 
 A loop that gates every generation on the same confirmation pool reuses that pool, and repeated looks at one holdout
-leak, as Dwork et al. and Blum and Hardt describe. The gate does not budget that leakage. Hu and Tang show inflation
-accumulating across generations on a reused set.
+leak, as Dwork et al. and Blum and Hardt describe. Hu and Tang show inflation accumulating across generations on a reused
+set. For new searches, use a shared `Family` to divide the error budget across attempts and reserve fresh cases.
+A new seed on the same tasks only tests repeatability on those tasks.
 
 The gate also spends evals a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached selection
 outcomes and certify an upgrade with fewer fresh items, while `ams-gate` discards selection data.
 
-The counterfactual probe needs an edit that states a rule and a rival, plus an oracle; a probe that cannot separate the
-rules leaves the verdict unchanged. R1 replicates the AMS protocol; it does not check the AMS figure.
+The counterfactual probe needs an edit that states a rule and a rival, plus an oracle. A probe that cannot separate the
+rules now downgrades an ACCEPT to UNDISCRIMINATED. R1 follows the AMS protocol on a different task and model.
 
 ## Use
 

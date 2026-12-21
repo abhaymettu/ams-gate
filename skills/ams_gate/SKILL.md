@@ -1,7 +1,6 @@
 ---
 name: ams-gate
-description: Use when this repo's self-improving loop (GEPA, Harness², hill-climb, any eval loop) accepts a
-  candidate: gate that accept step with ams-gate so only gains that replicate on fresh cases are kept.
+description: "Use when this repo's self-improving loop (GEPA, Harness², hill-climb, any eval loop) accepts a candidate: gate that accept step with ams-gate so only gains that replicate on fresh cases are kept."
 ---
 
 # ams-gate

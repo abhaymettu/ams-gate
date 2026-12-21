@@ -76,13 +76,14 @@ def fisher_drop_enriched(good_drops: int, good_n: int, junk_drops: int, junk_n: 
     drops = a + b
     if total_n == 0 or drops == 0:
         return 1.0
-    den = _logchoose(total_n, drops)
     hi = min(drops, junk_n)
     lo = max(a, max(0, drops - good_n))
     if lo > hi:
         return 1.0
-    terms = [_logchoose(junk_n, x) + _logchoose(good_n, drops - x) - den for x in range(lo, hi + 1)]
-    return min(1.0, math.exp(_logsumexp(terms)))
+    # Replay compares the serialized probability exactly. Count tables as integers
+    # and round only once, avoiding platform differences in lgamma and exp.
+    tail = sum(math.comb(junk_n, x) * math.comb(good_n, drops - x) for x in range(lo, hi + 1))
+    return tail / math.comb(total_n, drops)
 
 
 def sigmoid(z: np.ndarray) -> np.ndarray:

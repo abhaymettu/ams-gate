@@ -58,7 +58,7 @@ def test_c35_every_command_resolves():
             mod = importlib.import_module(module)
         except ImportError as exc:  # optional host extras are not part of this check
             pytest.skip(f"{module}: {exc}")
-        assert callable(getattr(mod, f"cli_{cmd}")), cmd
+        assert callable(getattr(mod, f"cli_{cmd.replace('-', '_')}")), cmd
 
 
 def test_c35_unknown_command_is_usage_error(capsys):

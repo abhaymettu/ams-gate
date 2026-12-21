@@ -1,15 +1,13 @@
 """Checkout reference domain (STATEMENT CF1): seeded tasks with a hidden discount rule over five boolean order facts,
-8 confounded visible examples, the proposer prompt, a defensive reply parser, and a sandboxed runner for edit code."""
+8 confounded visible examples, the proposer prompt, a defensive reply parser, and an interpreter for edit code."""
 
 from __future__ import annotations
 
+import ast
 import itertools
-import json
 import re
-import subprocess
-import sys
-import tempfile
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -91,8 +89,8 @@ _LINE = {k: re.compile(rf"^[ \t*_>-]*{k}[ \t*_]*:[ \t*_]*(.+?)[ \t*_]*$", re.MUL
 
 def parse_reply(text: str, facts: tuple[str, ...] = FACTS) -> Reply:
     """Code from the first fenced block defining `applies` (else from `def applies` to the RULE line); RULE and RIVAL
-    lines, each a boolean expression over `facts` (default: this domain's five). Raises ValueError naming what is
-    missing."""
+    lines, each a boolean expression over `facts` (default: this domain's five), disagreeing on at least one order.
+    Raises ValueError naming what is missing."""
     code = next((b for b in _FENCE.findall(text) if "def applies" in b), None)
     if code is None:
         m = re.search(r"^def applies.*?(?=^\s*\**RULE|\Z)", text, re.DOTALL | re.MULTILINE)
@@ -109,46 +107,183 @@ def parse_reply(text: str, facts: tuple[str, ...] = FACTS) -> Reply:
         if not names <= set(facts):
             raise ValueError(f"{key} reads unknown facts {sorted(names - set(facts))}")
         stated[key] = expr
+    rule, rival = expr_fn(stated["RULE"]), expr_fn(stated["RIVAL"])
+    if all(rule(c) == rival(c) for c in (dict(zip(facts, b)) for b in itertools.product((False, True),
+                                                                                         repeat=len(facts)))):
+        raise ValueError("RIVAL agrees with RULE on every order: no flip can discriminate them")
     return Reply(code, stated["RULE"], stated["RIVAL"])
 
 
-_RUNNER = r"""
-import json, resource, sys
-for lim, val in ((resource.RLIMIT_AS, 1 << 30), (resource.RLIMIT_CPU, 5), (resource.RLIMIT_FSIZE, 0),
-                 (resource.RLIMIT_NPROC, 0)):
-    resource.setrlimit(lim, (val, val))
-out, sys.stdout = sys.stdout, sys.stderr
-d = json.load(sys.stdin)
-ns = {"__name__": "edit"}
-try:
-    exec(compile(d["code"], "<edit>", "exec"), ns)
-    f = ns["applies"]
-except BaseException as e:
-    out.write(json.dumps({"error": repr(e)[:300]}) + "\n")
-    sys.exit(0)
-res = []
-for c in d["cases"]:
+# Edit code is model output: it is never exec'd. `run_applies` reads it as an AST and interprets only this grammar,
+# a total boolean language with no imports, attribute access, loops or calls beyond the ones named here, so it has
+# no way to reach the filesystem, the network, the process or fd 1, and every evaluation ends in O(size of the code).
+_MAX_CODE = 20_000
+_STMTS = (ast.Return, ast.If, ast.Assign, ast.Pass, ast.Expr)
+_CMP = {ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b, ast.Is: lambda a, b: a is b,
+        ast.IsNot: lambda a, b: a is not b}
+_CALLS = {"bool": bool, "all": all, "any": any}
+_CONST = (bool, int, str, type(None))
+
+
+class Refused(ValueError):
+    """Edit code outside the interpreted grammar."""
+
+
+def _applies_def(code: str) -> ast.FunctionDef:
+    """The one `def applies(<arg>)` the code may define, checked against the grammar before any case runs."""
+    if len(code) > _MAX_CODE:
+        raise Refused(f"edit code is {len(code)} characters, over {_MAX_CODE}")
+    tree = ast.parse(code, "<edit>")  # SyntaxError propagates: it is the edit's own error
+    body = [n for n in tree.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
+    if len(body) != 1 or not isinstance(body[0], ast.FunctionDef) or body[0].name != "applies":
+        raise Refused("edit code must be exactly one `def applies(order)` (no imports or other top-level code)")
+    fn = body[0]
+    _check_signature(fn)
+    for st in ast.walk(ast.Module(fn.body, [])):
+        _check_stmt(st)
+    return fn
+
+
+def _check_signature(fn: ast.FunctionDef) -> None:
+    a = fn.args
+    if (fn.decorator_list or len(a.args) != 1 or a.posonlyargs or a.kwonlyargs or a.vararg or a.kwarg
+            or a.defaults):
+        raise Refused("`applies` takes exactly one plain argument, no decorators or defaults")
+
+
+def _check_stmt(st: ast.AST) -> None:
+    if isinstance(st, ast.stmt) and not isinstance(st, _STMTS):
+        raise Refused(f"statement {type(st).__name__} is outside the edit grammar")
+    if isinstance(st, ast.Assign) and not (len(st.targets) == 1 and isinstance(st.targets[0], ast.Name)):
+        raise Refused("assignments bind one plain name")
+
+
+def _name(n: ast.Name, env: dict[str, Any]) -> Any:
+    if n.id in env:
+        return env[n.id]
+    if n.id in ("True", "False", "None"):
+        return {"True": True, "False": False, "None": None}[n.id]
+    raise NameError(n.id)
+
+
+def _boolop(n: ast.BoolOp, env: dict[str, Any]) -> Any:
+    v: Any = None
+    for x in n.values:
+        v = _expr(x, env)
+        if bool(v) is isinstance(n.op, ast.Or):
+            return v
+    return v
+
+
+def _compare(n: ast.Compare, env: dict[str, Any]) -> Any:
+    if not all(type(op) in _CMP for op in n.ops):
+        raise Refused(f"comparison {ast.unparse(n)[:80]!r} is outside the edit grammar")
+    left = _expr(n.left, env)
+    for op, comp in zip(n.ops, n.comparators):
+        right = _expr(comp, env)
+        if not _CMP[type(op)](left, right):
+            return False
+        left = right
+    return True
+
+
+def _call(n: ast.Call, env: dict[str, Any]) -> Any:
+    f, plain = n.func, not n.keywords
+    if plain and isinstance(f, ast.Attribute):
+        return _get(n, f, env)
+    if plain and isinstance(f, ast.Name) and f.id in _CALLS and f.id not in env and len(n.args) == 1:
+        arg = n.args[0]
+        if f.id == "bool":
+            return bool(_expr(arg, env))
+        if isinstance(arg, (ast.List, ast.Tuple)):
+            return _CALLS[f.id](_expr(x, env) for x in arg.elts)
+    raise Refused(f"call {ast.unparse(n)[:80]!r} is outside the edit grammar")
+
+
+def _get(n: ast.Call, f: ast.Attribute, env: dict[str, Any]) -> Any:
+    """`order.get(key[, default])` on a plain name: the one method call the grammar admits."""
+    if f.attr != "get" or not 1 <= len(n.args) <= 2 or not isinstance(f.value, ast.Name):
+        raise Refused(f"call {ast.unparse(n)[:80]!r} is outside the edit grammar")
+    args = [_expr(x, env) for x in n.args]
+    return _fact(_expr(f.value, env), args[0], args[1] if len(args) == 2 else None, False)
+
+
+def _constant(n: ast.Constant, env: dict[str, Any]) -> Any:
+    if not isinstance(n.value, _CONST):
+        raise Refused(f"constant {n.value!r:.80} is outside the edit grammar")
+    return n.value
+
+
+def _unary(n: ast.UnaryOp, env: dict[str, Any]) -> Any:
+    if not isinstance(n.op, ast.Not):
+        raise Refused(f"operator {ast.unparse(n)[:80]!r} is outside the edit grammar")
+    return not _expr(n.operand, env)
+
+
+# one handler per node type the grammar admits; any other node is refused
+_EXPRS: dict[type, Any] = {
+    ast.Constant: _constant,
+    ast.Name: _name,
+    ast.BoolOp: _boolop,
+    ast.UnaryOp: _unary,
+    ast.IfExp: lambda n, env: _expr(n.body if _expr(n.test, env) else n.orelse, env),
+    ast.Compare: _compare,
+    ast.Subscript: lambda n, env: _fact(_expr(n.value, env), _expr(n.slice, env), None, True),
+    ast.Call: _call,
+}
+
+
+def _expr(n: ast.expr, env: dict[str, Any]) -> Any:
+    h = _EXPRS.get(type(n))
+    if h is None:
+        raise Refused(f"expression {ast.unparse(n)[:80]!r} is outside the edit grammar")
+    return h(n, env)
+
+
+def _fact(order: Any, key: Any, default: Any, strict: bool) -> Any:
+    """`order[key]` or `order.get(key, default)`: only the order dict, only string keys, only constant values."""
+    if not isinstance(order, dict) or not isinstance(key, str):
+        raise TypeError("only the order's facts are subscripted, by name")
+    if strict:
+        return order[key]
+    return order.get(key, default)
+
+
+def _block(stmts: list[ast.stmt], env: dict[str, Any]) -> tuple[bool, Any]:
+    for st in stmts:
+        if isinstance(st, ast.Return):
+            return True, None if st.value is None else _expr(st.value, env)
+        if isinstance(st, ast.If):
+            done, v = _block(st.body if _expr(st.test, env) else st.orelse, env)
+            if done:
+                return True, v
+        elif isinstance(st, ast.Assign):
+            target = st.targets[0]
+            if not isinstance(target, ast.Name):  # unreachable after _applies_def; kept as the narrowing check
+                raise Refused("assignments bind one plain name")
+            env[target.id] = _expr(st.value, env)
+        elif isinstance(st, ast.Expr) and not isinstance(st.value, ast.Constant):
+            _expr(st.value, env)
+    return False, None
+
+
+def run_applies(code: str, cases=ALL_CASES) -> tuple[list[bool | None] | None, str | None]:
+    """Interpret edit code over `cases` without executing it (grammar above). Returns (one output per case, None if
+    it raised there or returned a non-bool) or (None, error) when the code does not parse or leaves the grammar.
+    A Refused expression found only while evaluating (an unreached branch is not walked first) fails the whole
+    edit, never a single case."""
     try:
-        r = f(dict(c))
-        res.append(r if isinstance(r, bool) else (bool(r) if type(r) is int and r in (0, 1) else None))
-    except BaseException:
-        res.append(None)
-out.write(json.dumps({"outputs": res}) + "\n")
-"""
-
-
-def run_applies(code: str, cases=ALL_CASES, timeout: float = 10.0) -> tuple[list[bool | None] | None, str | None]:
-    """Run edit code in a separate, resource-capped interpreter (isolated mode, empty env, temp cwd, no writes, no
-    forks, 5 s CPU, 1 GiB). Returns (one output per case, None if it raised there) or (None, error)."""
-    with tempfile.TemporaryDirectory(prefix="ams-gate-edit-") as cwd:
+        fn = _applies_def(code)
+    except (SyntaxError, Refused, RecursionError) as e:
+        return None, repr(e)[:300]
+    arg = fn.args.args[0].arg
+    res: list[bool | None] = []
+    for c in cases:
         try:
-            proc = subprocess.run([sys.executable, "-I", "-c", _RUNNER], input=json.dumps({"code": code,
-                                  "cases": list(cases)}), capture_output=True, text=True, timeout=timeout, cwd=cwd,
-                                  env={}, check=False)
-        except subprocess.TimeoutExpired:
-            return None, f"timeout after {timeout:g} s"
-    lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-    if not lines:
-        return None, f"sandbox exited {proc.returncode} with no result: {proc.stderr.strip()[-300:]}"
-    d = json.loads(lines[-1])
-    return (d["outputs"], None) if "outputs" in d else (None, d["error"])
+            _, r = _block(fn.body, {arg: dict(c)})
+        except Refused as e:
+            return None, repr(e)[:300]
+        except (KeyError, TypeError, NameError, RecursionError):
+            r = None
+        res.append(r if isinstance(r, bool) else (bool(r) if type(r) is int and r in (0, 1) else None))
+    return res, None

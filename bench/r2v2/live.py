@@ -166,6 +166,15 @@ class LoggedAcceptance(AmsGateAcceptance):
                          outcome="binary", max_pairs=MAX_PAIRS, on_verdict=lambda label, v: None, **kw)
         self.root, self.vlog = root, vlog
 
+    def _eval_id(self, pid: str) -> str:
+        """The same eval identity the hook's gate uses (confirm-split content included, DESIGN-V02 6)."""
+        named = {"eval_id": self.gate_kwargs["eval_id"]} if self.gate_kwargs.get("eval_id") else {}
+        eid = auto_extras(named, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
+                          eval_tag=self._confirm_tag).get("eval_id")
+        if eid is None:
+            raise ValueError("the live logger needs an eval identity: pass eval_id= for a closure eval (I7 c)")
+        return eid
+
     def should_accept(self, proposal: Any, state: Any) -> bool:
         if not self.inner.should_accept(proposal, state):
             return super().should_accept(proposal, state)
@@ -174,9 +183,7 @@ class LoggedAcceptance(AmsGateAcceptance):
         cases = [f"confirm:{i}" for i in range(len(self.confirm))]
         self.gate_kwargs["plan"] = planner.frozen_plan(str(self.root), pid, "EXACT", max_pairs=MAX_PAIRS,
                                                        pool=len(cases))
-        # the same eval identity the hook's gate uses (confirm-split content included, DESIGN-V02 6)
-        eval_id = auto_extras({}, parent_id=pid, eval_fn=self.evaluate, stream_seed=0,
-                              eval_tag=self._confirm_tag)["eval_id"]
+        eval_id = self._eval_id(pid)
         stream = cache_mod.ParentStream(pid, cases, cache_mod.eval_config_sha(eval_id, cases), self.root)
         full = [(*stream.row(j), stream.cached(j)) for j in stream.eligible(set(), set())]
         _ctx.rows = []
@@ -280,12 +287,30 @@ def run_unit(ex: Any, *, local: bool, model: str, task: str, arm: str, run: int,
     return doc
 
 
+def _r2_checks(got: dict, cells: list, metrics: dict[str, dict]) -> dict[str, bool]:
+    checks: dict[str, bool] = {}
+    dyck = got.get(("claude-haiku-5-5", "dyck_languages", "v0.2"))
+    if dyck and len(dyck) >= 3:
+        mc = float(np.mean([u["gate_calls"] for u in dyck.values()]))
+        checks["R2-P1"] = mc <= 0.60 * 1353.3
+    diffs = [got[(m, t, "v0.2")][r]["heldout_gain"] - got[(m, t, "naive")][r]["heldout_gain"]
+             for m, t in cells if (m, t, "v0.2") in got and (m, t, "naive") in got
+             for r in got[(m, t, "v0.2")] if r in got[(m, t, "naive")]]
+    if len(diffs) >= 2:
+        from ams_gate.stats.core import t_ppf
+
+        x = np.array(diffs)
+        lb = float(x.mean() - t_ppf(0.95, x.size - 1) * x.std(ddof=1) / math.sqrt(x.size))
+        metrics["P2.heldout_gain_v02_minus_naive"] = common.metric(float(x.mean()), lb, None, x.size)
+        checks["R2-P2"] = lb > -0.03
+    return checks
+
+
 def summarize(units: list[dict]) -> tuple[dict[str, dict], dict[str, bool], dict]:
     """Per (model, task, arm) metrics, R2-P1 and R2-P2."""
     from bench.n0 import mean_metric
 
     metrics: dict[str, dict] = {}
-    checks: dict[str, bool] = {}
     cells = sorted({(u["model"], u["task"]) for u in units})
     got = {}
     for model, task in cells:
@@ -309,17 +334,6 @@ def summarize(units: list[dict]) -> tuple[dict[str, dict], dict[str, bool], dict
             if arm == "v0.2" and gc:
                 cached = sum(u["cached_parent_calls"] for u in us)  # share of all gate calls: cached / (made + cached)
                 metrics[f"{key}.cache_share"] = common.metric(cached / (gc + cached), n=len(us))
-    dyck = got.get(("claude-haiku-5-5", "dyck_languages", "v0.2"))
-    if dyck:
-        mc = float(np.mean([u["gate_calls"] for u in dyck.values()]))
-        checks["R2-P1"] = mc <= 0.60 * 1353.3
-    diffs = [got[(m, t, "v0.2")][r]["heldout_gain"] - got[(m, t, "naive")][r]["heldout_gain"]
-             for m, t in cells if (m, t, "v0.2") in got and (m, t, "naive") in got
-             for r in got[(m, t, "v0.2")] if r in got[(m, t, "naive")]]
-    if len(diffs) >= 2:
-        x = np.array(diffs)
-        lb = float(x.mean() - 1.6448536269514722 * x.std(ddof=1) / math.sqrt(x.size))
-        metrics["P2.heldout_gain_v02_minus_naive"] = common.metric(float(x.mean()), lb, None, x.size)
-        checks["R2-P2"] = lb > -0.03
+    checks = _r2_checks(got, cells, metrics)
     n_runs = {f"{m}.{t}.{a}": len(v) for (m, t, a), v in got.items()}
     return metrics, checks, n_runs

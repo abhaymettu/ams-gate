@@ -33,9 +33,11 @@ def test_c48_counterfactual_field_matches_discriminate(disc, flip, placebo, verd
         assert field == {"flip": "not_run", "placebo": "not_run"} or verdict == "ACCEPT"
     if verdict == "ACCEPT":
         assert field == counterfactual_field(cf)
-        assert (out.verdict == "UNDISCRIMINATED") == (field["flip"] == "fail" or field["placebo"] == "fail")
+        assert (out.verdict == "UNDISCRIMINATED") == ("fail" in field.values() or field["flip"] == "not_run")
     json.dumps(out.to_dict(), allow_nan=False)
-    assert with_counterfactual(v, None).counterfactual == {"flip": "not_run", "placebo": "not_run"}
+    none = with_counterfactual(v, None)
+    assert none.counterfactual == {"flip": "not_run", "placebo": "not_run"}
+    assert none.verdict == ("UNDISCRIMINATED" if verdict == "ACCEPT" else verdict)  # P1-1: no probe fails closed
 
 
 def test_cf2b_shipping_domain_statement() -> None:

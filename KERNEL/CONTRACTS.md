@@ -52,7 +52,9 @@ gate(evaluate=None, *, parent="parent", child="child", cases=None, seeds=None, r
   one-candidate data, or when no design under `max_cases` meets the target.
 - CLI `ams-gate run`: `--records F.jsonl` or `--eval-cmd 'CMD {candidate} {case} {seed}'` (stdout last line = score)
   with `--cases F` (one case per line); `--parent --child --selection F.jsonl --mode --alpha --min-gain
-  --max-pairs --batch --min-pairs --bounds LO,HI`; prints `Verdict.to_json()` (standard JSON: an unbounded `ci_low`/`ci_high` is null); exit codes in `ams_gate/cli.py` RUN_EXIT.
+  --max-pairs --batch --min-pairs --bounds LO,HI --timeout S` (`--timeout` defaults to 600 seconds per live eval call,
+  finite positive seconds, exit 2 if invalid; a timed-out call counts as a failed eval); prints `Verdict.to_json()`
+  (standard JSON: an unbounded `ci_low`/`ci_high` is null); exit codes in `ams_gate/cli.py` RUN_EXIT.
 - CLI `ams-gate plan --pilot F.jsonl --min-effect X [--alpha --power --max-cases N]`: prints Plan JSON.
 
 ## S5 API (P2)
@@ -60,9 +62,9 @@ gate(evaluate=None, *, parent="parent", child="child", cases=None, seeds=None, r
 - `flip_test(spec: CounterfactualSpec, agent: Callable[[dict], Any], oracle: Callable[[dict], Any] | None = None,
   rule_fn=None, rival_fn=None) -> CounterfactualResult`; oracle falls back to `spec.oracle_cmd` (case JSON on stdin).
 - `discriminate(verdict: Verdict, cf: CounterfactualResult | list[CounterfactualResult]) -> Verdict` per D4.3:
-  returns a non-ACCEPT verdict unchanged; ACCEPT becomes UNDISCRIMINATED with `flip_failed` when any probe that
-  discriminates fails its flip, else with `placebo_matched` when any discriminating probe has `placebo_passed`
-  True; probes that do not discriminate are ignored; every numeric field is kept.
+  returns a non-ACCEPT verdict unchanged; ACCEPT becomes UNDISCRIMINATED with `no_discriminating_probe` when no
+  probe discriminates (fail closed), else with `flip_failed` when any probe that discriminates fails its flip, else
+  with `placebo_matched` when any discriminating probe has `placebo_passed` True; every numeric field is kept.
 - `placebo_gate(evaluate_edit, evaluate_placebo, **gate_kwargs) -> Verdict`: the gate with child = edit, parent =
   placebo.
 

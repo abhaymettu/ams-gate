@@ -4,7 +4,8 @@
 `flip`: `pass` or `fail` for a discriminating probe, `not_run` when no probe ran or the probe could not discriminate
 (rule and rival agree on the flipped case). `placebo`: `fail` when the placebo flip moved the output (a placebo
 match, `placebo_passed` True), `pass` when it did not, `not_run` when no discriminating probe carried a placebo fact.
-ACCEPT with `flip: fail` or `placebo: fail` becomes UNDISCRIMINATED, exactly as `discriminate` decides.
+ACCEPT with `flip: fail`, `placebo: fail` or `flip: not_run` becomes UNDISCRIMINATED, exactly as `discriminate`
+decides.
 """
 
 from __future__ import annotations
@@ -26,7 +27,8 @@ def counterfactual_field(cf: CounterfactualResult | None) -> dict[str, str]:
 
 def with_counterfactual(verdict: Verdict, cf: CounterfactualResult | None) -> Verdict:
     """The verdict after the probe: `discriminate` decides (only an ACCEPT can change), and the field records the
-    probe. A non-ACCEPT verdict runs no probe: its field is `not_run`."""
-    if verdict.verdict != "ACCEPT" or cf is None:
+    probe. A non-ACCEPT verdict runs no probe: its field is `not_run`. An ACCEPT with no probe (`cf` None) or a
+    non-discriminating one fails closed to UNDISCRIMINATED (`no_discriminating_probe`), its field `not_run`."""
+    if verdict.verdict != "ACCEPT":
         return replace(verdict, counterfactual=dict(NOT_RUN))
-    return replace(discriminate(verdict, cf), counterfactual=counterfactual_field(cf))
+    return replace(discriminate(verdict, [] if cf is None else cf), counterfactual=counterfactual_field(cf))

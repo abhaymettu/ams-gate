@@ -34,7 +34,7 @@ _EPS_FLOOR = 64.0 * np.finfo(float).eps  # v0.1.0 C93 tie floor, relative to max
 
 
 class EvalError(RuntimeError):
-    """An eval call failed after its retry (CLI `--eval`): the gate ends ERROR with stop_reason eval_error."""
+    """An eval call failed after its retry (CLI `--eval`) or explicitly raised EvalError: gate ends ERROR (eval_error)."""
 
 
 def route(outcome: str | None, min_gain: float, mode: str = "auto") -> str:
@@ -209,7 +209,8 @@ class Core:
         if self.futility and rows >= tpath.MIN_ROWS_LOOK and st["cases"] >= tpath.MIN_CASES:
             mean, se = self.t_stats(st)
             rad = tpath.radius_in_se(int(st["cases"]), self.alpha_f, self.n_cases)
-            hit = (mean + rad * se < cast(float, self.min_effect)) & (code == OPEN)
+            ok = (se > 0) & np.isfinite(se)  # an all-tie prefix carries no variance information (audit P1-5)
+            hit = ok & (mean + rad * se < cast(float, self.min_effect)) & (code == OPEN)
             code[hit], why[hit] = FUTILE, R_FUT
         return code, why
 
@@ -310,6 +311,199 @@ def _check_strata(strata: dict[str, str] | None, weights: dict[str, float] | Non
             raise ValueError("strata_weights must be finite, non-negative, with a positive sum")
 
 
+def _stratum_stats(rows: list[tuple[str, float]]) -> tuple[float, float, int]:
+    d = np.array([x for _, x in rows], dtype=float)
+    idx: dict[str, int] = {}
+    ci = np.array([idx.setdefault(c, len(idx)) for c, _ in rows], dtype=np.int64)
+    n_c = len(idx)
+    se_h = clustered_se(d, ci) if n_c >= 2 else math.inf
+    return float(d.mean()), se_h, n_c
+
+
+def _stratified_composite(
+    used: list[tuple[str, int, float]],
+    strata: dict[str, str],
+    strata_weights: dict[str, float],
+) -> tuple[float, float, float]:
+    """Weighted stratified composite (mean, SE, Welch-Satterthwaite df) per DESIGN-V02 section 10.3."""
+    by: dict[str, list[tuple[str, float]]] = {}
+    for case, _, x in used:
+        by.setdefault(strata[case], []).append((case, x))
+    tot_w = sum(float(strata_weights[h]) for h in by)
+    if tot_w <= 0.0:
+        return 0.0, math.inf, 1.0
+    comp_mean = 0.0
+    var_terms: list[tuple[float, int]] = []
+    for h, rows in by.items():
+        w = float(strata_weights[h]) / tot_w
+        mean_h, se_h, n_c = _stratum_stats(rows)
+        comp_mean += w * mean_h
+        if w == 0.0:
+            continue
+        if not math.isfinite(se_h):
+            return comp_mean, math.inf, 1.0
+        var_terms.append(((w * se_h) ** 2, n_c - 1))
+    total_var = sum(v for v, _ in var_terms)
+    if total_var <= 0.0:
+        return comp_mean, 0.0, float(sum(df_h for _, df_h in var_terms) or 1)
+    denom = sum((v * v) / df_h for v, df_h in var_terms if v > 0.0)
+    return comp_mean, math.sqrt(total_var), max(1.0, (total_var * total_var) / denom) if denom > 0.0 else 1.0
+
+
+def _stratified_t_decide(
+    used: list[tuple[str, int, float]],
+    strata: dict[str, str],
+    strata_weights: dict[str, float],
+    core: Core,
+    rows: int,
+) -> tuple[int, int]:
+    """T-route endpoint and futility decision using the DESIGN-V02 10.3 weighted stratified composite."""
+    mean, se, df = _stratified_composite(used, strata, strata_weights)
+    if rows >= core.horizon:
+        if se > 0.0 and math.isfinite(se):
+            crit = t_ppf(1.0 - core.alpha, df)
+            if mean - crit * se > core.min_gain:
+                return ACCEPT, R_HORIZON
+            if mean + crit * se < core.min_gain:
+                return REJECT, R_HORIZON
+        return NOISE, R_HORIZON
+    n_cases = len({c for c, _, _ in used})
+    if core.futility and rows >= tpath.MIN_ROWS_LOOK and n_cases >= tpath.MIN_CASES and se > 0.0 and math.isfinite(se):
+        rad = tpath.radius_in_se(max(2, round(df) + 1), core.alpha_f, core.n_cases)
+        if mean + rad * se < cast(float, core.min_effect):
+            return FUTILE, R_FUT
+    return OPEN, 0
+
+
+def _merge_decls(
+    vals: list[tuple[str | None, tuple[float, float] | None, str | None]],
+) -> tuple[str | None, tuple[float, float] | None, str | None, Exception | None]:
+    o1, b1, s1 = vals[0]
+    if len(vals) < 2:
+        return o1, b1, s1, None
+    o2, b2, s2 = vals[1]
+    if o1 != o2 and None not in (o1, o2):
+        return None, None, None, ContractError(f"parent and child declare different types: {o1} and {o2}")
+    if b1 and b2 and b1 != b2:
+        return None, None, None, ContractError(f"parent and child declare different bounds: {b1} and {b2}")
+    return (o1 or o2), (b1 or b2), (s1 or s2), None
+
+
+def _sniff_offline(
+    records: Sequence[EvalRecord], parent: str, child: str
+) -> tuple[str | None, tuple[float, float] | None, str | None, Exception | None]:
+    """Offline type sniff (C102): read declared bool/typed-dict form from confirm records."""
+    found: dict[str, tuple[str | None, tuple[float, float] | None, str | None]] = {}
+    for r in records:
+        if r.split != "confirm" or r.candidate not in (parent, child) or r.candidate in found:
+            continue
+        try:
+            decl = _declared(r.score)
+        except ContractError as e:
+            return None, None, None, e
+        if decl[0] is not None:
+            found[r.candidate] = decl
+            if len(found) == 2:
+                break
+    return _merge_decls(list(found.values())) if found else (None, None, None, None)
+
+
+def _prepare_pools(
+    records: Sequence[EvalRecord] | None,
+    cases: Sequence[str] | None,
+    seeds: Sequence[int] | None,
+    sel_cases: set[str],
+    outcome: str | None,
+    min_gain: float,
+) -> tuple[bool, list[str], list[str], list[str], list[str], dict[str, list[int]], list[int] | None]:
+    offline_open = records is not None and cases is None
+    if offline_open:
+        return True, [], [], [], [], {}, None
+    if not cases:
+        raise ValueError("live mode needs cases")
+    case_list = [str(c) for c in cases]
+    if len(set(case_list)) != len(case_list):
+        raise ValueError("cases must be unique")
+    pool_exact = [c for c in case_list if c not in sel_cases]
+    pool_all = list(case_list)
+    per_case: dict[str, list[int]] = {}
+    offline_seeds: list[int] | None = None
+    if records is not None and seeds is None:
+        per_case, offline_seeds = _offline_case_seeds(records)
+    pool = pool_exact if outcome == "binary" and min_gain == 0.0 else pool_all
+    return False, case_list, pool_exact, pool_all, pool, per_case, offline_seeds
+
+
+def _build_gate_schedule(
+    *,
+    rt: str,
+    pool_exact: list[str],
+    pool_all: list[str],
+    perm: list[str],
+    perm_key: tuple[Any, ...],
+    stream_seed: int | None,
+    seeds: Sequence[int] | None,
+    offline_seeds: list[int] | None,
+    offline_per_case: dict[str, list[int]],
+    sel_seeds: list[int],
+    sel_cases: set[str],
+    sel_keys: set[tuple[str, int]],
+    n_seeds: int,
+    stream: Any,
+) -> tuple[list[Row], dict[tuple[str, int], int], dict[tuple[str, int], float]]:
+    active_pool = pool_exact if rt == "EXACT" else pool_all
+    lab = (_offline_labels(offline_seeds, sel_seeds, n_seeds) if offline_seeds is not None
+           else _seed_labels(seeds, sel_seeds, n_seeds))
+    if not perm or len(perm) != len(active_pool):
+        from ams_gate.auto import cache as cache_mod
+
+        rng = np.random.default_rng(cache_mod.H(*perm_key, stream_seed if stream_seed is not None else lab[0]))
+        perm = [active_pool[i] for i in rng.permutation(len(active_pool))]
+    jmap: dict[tuple[str, int], int] = {}
+    known: dict[tuple[str, int], float] = {}
+    if stream is not None:
+        schedule = [Row(perm[0], lab[0])]
+        for j in stream.eligible(sel_cases, sel_keys):
+            case, sd = stream.row(j)
+            if case == perm[0]:
+                continue
+            p = stream.cached(j)
+            schedule.append(Row(case, sd, p is not None))
+            jmap[(case, sd)] = j
+            if p is not None:
+                known[(case, sd)] = p
+        return schedule, jmap, known
+    if offline_seeds is not None:
+        return _build_offline_schedule(perm, offline_per_case, offline_seeds, sel_seeds, n_seeds), jmap, known
+    return [Row(c, s) for c in perm for s in lab], jmap, known
+
+
+def _offline_case_seeds(records: Sequence[EvalRecord]) -> tuple[dict[str, list[int]], list[int]]:
+    per_case: dict[str, set[int]] = {}
+    all_seeds: set[int] = set()
+    for r in records:
+        if r.split == "confirm":
+            sd = int(r.seed)
+            per_case.setdefault(str(r.case), set()).add(sd)
+            all_seeds.add(sd)
+    return {c: sorted(s) for c, s in per_case.items()}, sorted(all_seeds)
+
+
+def _build_offline_schedule(
+    perm: list[str],
+    per_case: dict[str, list[int]],
+    fallback_seeds: list[int],
+    sel_seeds: list[int],
+    n_seeds: int,
+) -> list[Row]:
+    rows: list[Row] = []
+    for c in perm:
+        found = per_case.get(c) or fallback_seeds
+        for s in _offline_labels(found, sel_seeds, n_seeds):
+            rows.append(Row(c, s))
+    return rows
+
+
 @dataclass
 class GateMeta:
     """Fields the verdict reports that the core does not decide."""
@@ -386,7 +580,7 @@ class Gate:
 
     # -------------------------------------------------------------- input
     def _key_ok(self, case: str, seed: int) -> None:
-        if (case, seed) in self.sel_keys or case in self.sel_cases:
+        if (case, seed) in self.sel_keys or (self.core.route == "EXACT" and case in self.sel_cases):
             raise ValueError(f"confirm row ({case!r}, {seed}) overlaps the selection records (I1)")
 
     def _ingest(self, r: EvalRecord | dict[str, Any]) -> None:
@@ -450,6 +644,15 @@ class Gate:
             return (self.schedule[i].case, self.schedule[i].seed) if i < len(self.schedule) else None
         return self.order[i] if i < len(self.order) else None
 
+    def _decide_step(self, rows: int) -> tuple[int, int]:
+        core = self.core
+        if core.route == "T" and self.strata is not None and self.strata_weights is not None:
+            return _stratified_t_decide(self.used, self.strata, self.strata_weights, core, rows)
+        u0, u1 = self._known_ahead()
+        t_rows = self._rows_arrays() if (core.route == "T" and rows >= core.horizon) else None
+        cd, rs = core.decide(self.st, rows, u0, u1, t_rows)
+        return int(cd[0]), int(rs[0])
+
     def _advance(self) -> None:
         core = self.core
         while len(self.used) < core.horizon:
@@ -473,12 +676,10 @@ class Gate:
             core.observe(self.st, np.array([arr.mean()]), np.array([np.abs(arr).max()]))
             self._case_rows = []
             rows = len(self.used)
-            u0, u1 = self._known_ahead()
-            t_rows = self._rows_arrays() if (core.route == "T" and rows >= core.horizon) else None
-            cd, rs = core.decide(self.st, rows, u0, u1, t_rows)
-            if cd[0] != OPEN:
-                name = NAMES[int(cd[0])]
-                self.state = State(name, rows, core.horizon, verdict=self._verdict(name, REASONS[int(rs[0])]))
+            cd0, rs0 = self._decide_step(rows)
+            if cd0 != OPEN:
+                name = NAMES[cd0]
+                self.state = State(name, rows, core.horizon, verdict=self._verdict(name, REASONS[rs0]))
                 self._fold_audit()
                 return
         self.state = State("KEEP_SAMPLING", len(self.used), core.horizon, pending=self._pending())
@@ -507,18 +708,28 @@ class Gate:
         ci = np.array([idx.setdefault(c, len(idx)) for c, _, _ in self.used], dtype=np.int64)
         return d, ci
 
+    def _verdict_stats(self) -> tuple[float, float, int, float, float]:
+        n = len(self.used)
+        if not n:
+            return 0.0, math.inf, 0, -math.inf, math.inf
+        d, ci = self._rows_arrays()
+        n_cases = int(np.unique(ci).size)
+        if self.strata is not None and self.strata_weights is not None:
+            mean, se, df = _stratified_composite(self.used, self.strata, self.strata_weights)
+            if se > 0.0 and math.isfinite(se):
+                rad = t_ppf(1.0 - self.core.alpha, df) * se
+                return mean, se, n_cases, mean - rad, mean + rad
+            return mean, se, n_cases, -math.inf, math.inf
+        mean = float(d.mean())
+        se = clustered_se(d, ci)
+        lo, hi = student_t(d, ci, alpha=self.core.alpha, t_star=n) if n_cases >= 2 else (-math.inf, math.inf)
+        return mean, se, n_cases, lo, hi
+
     # -------------------------------------------------------------- the verdict
     def _verdict(self, name: str, reason: str) -> Verdict:
         core, meta = self.core, self.meta
         n = len(self.used)
-        if n:
-            d, ci = self._rows_arrays()
-            mean = float(d.mean())
-            se = clustered_se(d, ci)
-            n_cases = int(np.unique(ci).size)
-            lo, hi = student_t(d, ci, alpha=core.alpha, t_star=n) if n_cases >= 2 else (-math.inf, math.inf)
-        else:
-            mean, se, n_cases, lo, hi = 0.0, math.inf, 0, -math.inf, math.inf
+        mean, se, n_cases, lo, hi = self._verdict_stats()
         if meta.prior is not None:
             (mu0, tau2), src = meta.prior, "prior"
         elif meta.plan_tau2 is not None:
@@ -689,6 +900,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
               min_effect: float | None = None, alpha_f: float = 0.20, cache: bool = False,
               horizon: int | None = None, budget: int | None = None, state_dir: str | None = None,
               stream_seed: int | None = None, parent_id: str | None = None, eval_id: str | None = None,
+              scorer_version: str = "", executor_flags: Any = None,
               type_source: str | None = None, log_extra: dict[str, Any] | None = None, rotate: bool = True,
               cache_root: str | None = None, return_state: bool = False, shared_rows: bool = False,
               hooked: bool = False, ledger: bool = True, strata: dict[str, str] | None = None,
@@ -777,23 +989,9 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
         outcome, cfg_b, t_src = _read_config(state_dir)
         bnds = bnds or cfg_b
 
-    offline_open = records is not None and cases is None  # offline with no case list: the pool is not known
-    case_list: list[str] = []
-    if offline_open:
-        pool: list[str] = []
-    else:
-        if not cases:
-            raise ValueError("live mode needs cases")
-        case_list = [str(c) for c in cases]
-        if len(set(case_list)) != len(case_list):
-            raise ValueError("cases must be unique")
-        pool = [c for c in case_list if c not in sel_cases]  # case-disjoint from selection (4.2)
-    offline_seeds: list[int] | None = None
-    if records is not None and seeds is None and not offline_open:
-        # offline with a case list: the seed labels are the ones the confirm records carry (the gate picks the rows).
-        # Disjointness is case-level (4.2, I1), so a deterministic eval may reuse a selection seed label here (2.2)
-        offline_seeds = sorted({int(r.seed) for r in records if r.split == "confirm"})
-    pool_n = None if offline_open else len(pool)
+    offline_open, case_list, pool_exact, pool_all, pool, offline_per_case, offline_seeds = _prepare_pools(
+        records, cases, seeds, sel_cases, outcome, min_gain
+    )
     _check_strata(strata, strata_weights, pool)
     perm_key: tuple[Any, ...] = (parent,) if shared_rows else (parent, child)
 
@@ -803,25 +1001,28 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
             raise ValueError("a bounded outcome needs bounds=(lo, hi)")
         r_ = 1.0 if outcome_ == "binary" else (bnds_[1] - bnds_[0] if bnds_ else math.inf)
         rt_ = route(outcome_, min_gain, "auto")
+        pn_ = None if offline_open else len(pool_exact if rt_ == "EXACT" else pool_all)
         plan_ = plan
         # zero-config plan source (2), DESIGN-V02 7.4: the loop's own history of earlier parents, frozen per parent
         if plan_ is None and horizon is None and min_effect is None and state_dir:
-            plan_ = planner.frozen_plan(state_dir, parent_id or parent, rt_, max_pairs=max_pairs, pool=pool_n,
+            plan_ = planner.frozen_plan(state_dir, parent_id or parent, rt_, max_pairs=max_pairs, pool=pn_,
                                         alpha=alpha, min_gain=min_gain, r=r_ if math.isfinite(r_) else 1.0)
         # horizon (I9): fixed here, before any row enters the gate, from data disjoint from the gate's rows; offline
         # with no case list it never depends on how many rows were supplied (rows that stop short: host budget cut)
-        res_ = planner.resolve(plan=plan_, horizon=horizon, route=rt_, pool=pool_n, max_pairs=max_pairs,
+        res_ = planner.resolve(plan=plan_, horizon=horizon, route=rt_, pool=pn_, max_pairs=max_pairs,
                                min_effect=min_effect, alpha=alpha, min_gain=min_gain)
         core_ = Core(rt_, res_.horizon, res_.n_seeds, alpha, alpha_f, min_gain, res_.min_effect, r_)
-        if pool_n is not None and core_.n_cases > pool_n:
-            raise ValueError(f"horizon needs {core_.n_cases} distinct confirm cases, the eligible pool has {pool_n}")
+        if pn_ is not None and core_.n_cases > pn_:
+            raise ValueError(f"horizon needs {core_.n_cases} distinct confirm cases, the eligible pool has {pn_}")
         return rt_, r_, plan_, res_, core_
 
     # the parent stream (6): asked for by cache=, live; on the cached EXACT route its own seed labels H(stream_id, j)
     # replace caller seeds (I7 b), on every other route caller seeds are used
     stream = None
-    if cache and evaluate is not None and pool:
-        sha = cache_mod.eval_config_sha(eval_id or cache_mod.callable_id(evaluate), case_list)
+    # (off without an eval identity, I7 c: two closures of one name would share a cache)
+    eid = _cache_eval_id(cache, eval_id, evaluate)
+    if eid and pool_exact:
+        sha = cache_mod.eval_config_sha(eid, case_list, scorer_version=scorer_version, executor_flags=executor_flags)
         stream = cache_mod.ParentStream(parent_id or parent, case_list, sha, cache_root or state_dir or ".ams-gate")
         if not stream.eligible(sel_cases, sel_keys):
             stream = None
@@ -847,7 +1048,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
                 sniff_calls = 1
                 c0v = evaluate(child, c0, s0)
                 sniff_calls = 2
-            except EvalError as e:
+            except (ContractError, EvalError) as e:
                 sniff_error = e
             else:
                 sniffed[(c0, s0)] = (p0, c0v)
@@ -863,6 +1064,11 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
                     o1 = o2 = None
                 if o1 or o2:  # the eval's own form outranks every other source
                     outcome, bnds, t_src = (o1 or o2), (b1 or b2 or bnds), (s1 or s2)
+    elif records is not None:
+        o_off, b_off, s_off, e_off = _sniff_offline(records, parent, child)
+        sniff_error = e_off
+        if o_off:
+            outcome, bnds, t_src = o_off, (b_off or bnds), s_off
     if outcome is None:
         outcome, t_src = "unbounded", "default"
     try:
@@ -872,39 +1078,25 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
             raise
         # the sniffed row already ended the gate (ERROR, no decision): carry it on the smallest valid design
         rt, plan = "EXACT", None
-        resolved = planner.resolve(plan=None, horizon=1, route="EXACT", pool=pool_n, max_pairs=max_pairs,
+        pn_err = None if offline_open else len(pool_exact)
+        resolved = planner.resolve(plan=None, horizon=1, route="EXACT", pool=pn_err, max_pairs=max_pairs,
                                    min_effect=None, alpha=alpha, min_gain=0.0)
         core = Core("EXACT", 1, 1, alpha, alpha_f, 0.0, None, 1.0)
 
     known: dict[tuple[str, int], float] = {}
+    jmap: dict[tuple[str, int], int] = {}
     use_cache = stream is not None and rt == "EXACT" and sniff_error is None
     audit_fold_now = not use_cache  # with a cached stream the outcome waits for its rotation (I10, I14)
     if not use_cache:
         stream = None
     schedule: list[Row] | None = None
     if not offline_open:
-        lab = (_offline_labels(offline_seeds, sel_seeds, core.n_seeds) if offline_seeds is not None
-               else _seed_labels(seeds, sel_seeds, core.n_seeds))
-        if not perm:
-            rng = np.random.default_rng(cache_mod.H(*perm_key, stream_seed if stream_seed is not None else lab[0]))
-            perm = [pool[i] for i in rng.permutation(len(pool))]
-        if stream is not None:
-            # the sniffed row (caller seed, parent scored live, never cached) opens the schedule; the stream's rows over
-            # the other cases follow with the stream's own seed labels (I7 b). The stream permutation does not depend
-            # on the sniffed case, so the rows stay a uniform draw of distinct cases.
-            schedule = [Row(perm[0], lab[0])]
-            jmap: dict[tuple[str, int], int] = {}
-            for j in stream.eligible(sel_cases, sel_keys):
-                case, sd = stream.row(j)
-                if case == perm[0]:
-                    continue
-                p = stream.cached(j)
-                schedule.append(Row(case, sd, p is not None))
-                jmap[(case, sd)] = j
-                if p is not None:
-                    known[(case, sd)] = p
-        else:
-            schedule = [Row(c, s) for c in perm for s in lab]
+        schedule, jmap, known = _build_gate_schedule(
+            rt=rt, pool_exact=pool_exact, pool_all=pool_all, perm=perm, perm_key=perm_key,
+            stream_seed=stream_seed, seeds=seeds, offline_seeds=offline_seeds,
+            offline_per_case=offline_per_case, sel_seeds=sel_seeds, sel_cases=sel_cases,
+            sel_keys=sel_keys, n_seeds=core.n_seeds, stream=stream,
+        )
     planned_se = planner.planned_se_fn(plan, rt)
     meta = GateMeta(outcome=outcome, type_source=t_src, plan_source=resolved.plan_source,
                     min_effect_source=resolved.min_effect_source, selection_gain=selection_gain,
@@ -920,6 +1112,7 @@ def gate_auto(evaluate: Callable[[str, str, int], Any] | None = None, *, parent:
         st = g.step([r for r in records if r.split == "confirm"])
         if st.status == "KEEP_SAMPLING" and return_state and cases is not None:
             return st, g
+        _require_pairs(g)
         if st.status == "KEEP_SAMPLING":
             st = g.stop()
     else:
@@ -1013,11 +1206,33 @@ def gate_stats(g: Gate) -> dict[str, Any]:
             "ss_dev": float(np.sum((d - d.mean()) ** 2)) if d.size else 0.0, "n_seeds": g.core.n_seeds}
 
 
+def _cache_eval_id(cache: bool, eval_id: str | None, evaluate: Any) -> str | None:
+    """The eval identity a parent stream is keyed by; None (no cache) when the caller named none and the callable's
+    name and code do not fix one (I7 c)."""
+    from ams_gate.auto import cache as cache_mod
+
+    if not cache or evaluate is None:
+        return None
+    return eval_id or cache_mod.callable_id(evaluate)
+
+
+def _require_pairs(g: Gate) -> None:
+    """An offline batch is complete: a half-paired (case, seed) is a lost eval, never a row to drop (as v0.1)."""
+    missing = [k for k, cell in g.cells.items() if len(cell) != 2]
+    if missing:
+        more = f" and {len(missing) - 3} more" if len(missing) > 3 else ""
+        raise ValueError(f"confirm (case, seed) without both parent and child: {missing[:3]}{more}")
+
+
 def rotate_parent_stream(evaluate: Any, *, parent: str, cases: Sequence[str], root: str = ".ams-gate",
-                         eval_id: str | None = None) -> None:
+                         eval_id: str | None = None, scorer_version: str = "",
+                         executor_flags: Any = None) -> None:
     """Rotate P's stream after an ACCEPT of one of its children (gate_many rotates once, after all children)."""
     from ams_gate.auto import cache as cache_mod
 
+    eid = eval_id or cache_mod.callable_id(evaluate)
+    if eid is None:  # no eval identity, no stream to rotate (I7 c)
+        return
     case_list = [str(c) for c in cases]
-    sha = cache_mod.eval_config_sha(eval_id or cache_mod.callable_id(evaluate), case_list)
+    sha = cache_mod.eval_config_sha(eid, case_list, scorer_version=scorer_version, executor_flags=executor_flags)
     cache_mod.ParentStream(parent, case_list, sha, root).rotate()

@@ -1,93 +1,95 @@
 # ams-gate
 
-The accept step for self-improving agent loops: an edit is kept only when its gain replicates on fresh cases and
-seeds the optimizer never saw.
+`ams-gate` checks whether an edit still beats its parent on fresh data before GEPA, Harness² or a hill-climb keeps it. Search can pick a lucky winner. The gate tests both versions on the same cases and seeds, leaving out the scores that picked the edit.
 
-[Install](INSTALL.md) · [Benchmarks](docs/BENCHMARKS.md) · [Design](DESIGN.md) · [For coding agents](AGENTS.md)
-
-## The problem
-
-An optimizer loop (GEPA, Harness², a hill-climb) keeps an edit when it scores higher than its parent on a few runs.
-That is selection on measurement error. The kept gain is inflated, the winner's curse, and the inflated score
-becomes the bar every later candidate must beat. AMS reports the outcome: of 150 optimizer edits that beat their
-parent on τ²-Bench, 22% still led by one standard error on re-evaluation, 71% were noise and 7% were worse (their
-figure; their logs are not public, so it is not checked here).
-
-## How it works
-
-`ams-gate` re-tests each winning edit before the loop keeps it, then checks that a rule edit is right for the right
-reason.
+In an [offline replay](results/R1.json) on BBH `{{R1@config.task}}`, GEPA kept {{R1@n}} edits. **The gate accepted {{R1:gate.ACCEPT}}.** The other {{R1:gate.NOISE}} came back `NOISE`, with too little evidence to call a gain or a loss.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png">
-  <img alt="Two-stage gate. A candidate edit enters stage one, a fresh-pair sequential gate that re-scores parent and child on unseen case and seed pairs and drops the edit as REJECT or NOISE; Kelley shrinkage is reported beside it and never decides. Survivors enter stage two, a counterfactual flip probe with a placebo flip, which drops the edit as UNDISCRIMINATED. What passes both is ACCEPT." src="docs/assets/architecture-light.png">
+  <img alt="The optimizer proposes an edit. The gate scores both versions on matched cases and seeds. Only ACCEPT replaces the parent." src="docs/assets/architecture-light.png">
 </picture>
 
-- **Fresh pairs.** Parent and child are re-scored on (case, seed) pairs disjoint from every selection run. The
-  selection gain is printed beside the fresh `paired_gain` and never decides.
-- **Always-valid bound.** A confidence sequence is checked after every batch: ACCEPT when its lower bound clears
-  `min_gain`, REJECT when its upper bound falls below it, NOISE when the budget runs out. Looking often does not
-  inflate the error rate past `alpha`.
-- **Kelley shrinkage.** The fresh gain is shrunk toward the loop's own history of gains and reported as
-  `shrunk_gain`. The bound alone decides.
-- **Flip probe.** A rule edit names its rule and the strongest rival. The gate flips the one fact the two disagree
-  on, and a placebo fact neither uses. An ACCEPT that fails the probe becomes UNDISCRIMINATED.
+[Run the example with uv](#try-it) · [Hand it to your agent](#hand-it-to-your-agent) · [Results](#results) · [Install](INSTALL.md)
 
-## Quickstart
+**New since v0.3.0** · [Share one error budget across retries](#repeated-attempts), separate fixed-task retests from new cases, and [check judge bias, repeatability and equivalence](#evaluation-tools).
+
+## Try it
+
+Both `lstrip` and `strip` remove leading spaces. Which would you keep if spaces can appear at either end? From a clone with [uv](https://docs.astral.sh/uv/) and Python 3.10+, run this local comparison.
 
 ```sh
-uv tool install git+https://github.com/abhaymettu/ams-gate
-ams-gate selftest
-ams-gate run --eval-cmd 'python eval.py {candidate} {case} {seed}' --cases confirm.txt --parent v1 --child v2
+uv run --no-project --with . python - <<'PY'
+from string import ascii_letters
+from ams_gate.integrations.family import Family
+
+clean = {"raw": str, "lstrip": str.lstrip, "strip": str.strip}
+
+def score(version, case, seed):
+    return clean[version](f" {case} ") == case
+
+family = Family()
+_, results = family.compare(
+    score, parent="raw", children=["lstrip", "strip"],
+    cases=list(ascii_letters), selection=[], state_dir=None,
+)
+for edit, v in results.items():
+    print(edit, v.verdict, v.route)
+PY
 ```
 
-`eval.py` prints one score on its last stdout line. `run` prints a one-line verdict, then the full verdict as JSON.
-Exit codes: 0 for ACCEPT, 10 for REJECT, 11 for NOISE and 12 for UNDISCRIMINATED;
-13 for FUTILE, 14 for KEEP_SAMPLING and 15 for ERROR (KEEP_SAMPLING: an offline step that wants more rows).
-
-```python
-from ams_gate import gate
-
-v = gate(evaluate, parent="v1", child="v2", cases=confirm_cases, selection=selection_records)
-if v.verdict == "ACCEPT":
-    best_score += v.stored_gain  # incumbent score plus the fresh gain, corrected for stopping early
+```text
+lstrip NOISE EXACT
+strip ACCEPT EXACT
 ```
 
-Python 3.10+, numpy only unless you opt into Stage 0, MIT.
+`lstrip` still leaves a trailing space, so it ties the parent. Only `strip` wins. The boolean score selects the exact paired test. The edits were fixed in advance, so they share the same cases and split the error budget.
 
-## Hand this repo to your agent
+## Hand it to your agent
 
-Paste into Claude Code, Codex, OpenCode or Cursor at the root of the repo whose loop should keep only the gains
-that replicate. The full script is [INSTALL.md](INSTALL.md).
+Paste this at the root of the repo that runs your optimizer. [Setup and rollback](INSTALL.md)
 
 {{install_prompt}}
 
+## Repeated attempts
+
+A new seed tells you whether a result repeats on the same tasks. To test whether it carries to new tasks, give each attempt its own untouched cases. Use `group=` to prevent related cases from counting as independent evidence.
+
+Create one [Family](ams_gate/integrations/family.py) before the search. Pass it to the [accept hook](INSTALL.md#the-script) as `family=family`. Reopen the same journal if the process restarts.
+
+```python
+from ams_gate.integrations.family import Family
+
+family = Family(journal="decision.sqlite")
+```
+
+The family reserves cases and spends part of `alpha` before scoring. A crash still counts. For a fixed set of competitors, `family.compare` shares a panel and divides that attempt's level across them. Hooks without an explicit family retest fixed tasks with fresh seeds (`target="seeds"`). A standalone `gate()` has its own per-call level.
+
+## Evaluation tools
+
+- [Judge calibration](ams_gate/stats/judge_cal.py). Use `ams-gate judge-cal` with human labels to estimate judge error and correct a pass rate.
+- [Repeatability](ams_gate/stats/reliability.py). `reliability_summary` estimates how often at least one of k attempts succeeds (`pass@k`) and how often all succeed (`pass^k`).
+- [Equivalence](ams_gate/stats/core.py). Set a margin before comparing paired scores. `wilcoxon_tost` reports exact signed-rank tests and a Hodges-Lehmann interval. Holm and Benjamini-Hochberg adjustments are available separately.
+
+The [optional rule probe](ams_gate/counterfactual/) flips a fact that separates a proposed rule from a rival. A failed or inconclusive probe turns an `ACCEPT` into `UNDISCRIMINATED`.
+
+[Other fixes](tests/test_audit_p1.py) cover evaluator identity in the parent cache, tied scores at the futility check and evaluation command timeouts.
+
 ## Results
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-summary-dark.png">
-  <img alt="Three bar charts with intervals. GEPA edits kept per run: naive {{R2:naive.edits_kept}}, gated {{R2:ams-gate.edits_kept}}. Held-out gain: naive {{R2:naive.heldout_gain}}, gated {{R2:ams-gate.heldout_gain}}. Wrong rule edits let through: examples-pass {{CF1:undetected_wrong_naive|pct}}, with the flip probe {{CF1:undetected_wrong_flip|pct}}." src="docs/assets/results-summary-light.png">
-</picture>
+The original [GEPA comparison](docs/BENCHMARKS.md#r2-gepa-naive-versus-gepa-gated) ran {{R2:naive.edits_kept|n}} times per arm. The gate kept fewer edits and spent extra evaluations. The held-out gains had overlapping intervals.
 
-| | naive accept step | with `ams-gate` |
-|---|---|---|
-| GEPA edits kept per run | {{R2:naive.edits_kept}} {{R2:naive.edits_kept|ci}} | {{R2:ams-gate.edits_kept}} {{R2:ams-gate.edits_kept|ci}} |
-| GEPA held-out gain over the seed | {{R2:naive.heldout_gain}} {{R2:naive.heldout_gain|ci}} | {{R2:ams-gate.heldout_gain}} {{R2:ams-gate.heldout_gain|ci}} |
-| Wrong rule edits let through | {{CF1:undetected_wrong_naive|pctci}} | {{CF1:undetected_wrong_flip|pctci}} |
+| Mean per run | GEPA | GEPA with gate |
+|---|---:|---:|
+| Edits kept | {{R2:naive.edits_kept}} | {{R2:ams-gate.edits_kept}} |
+| Held-out gain | {{R2:naive.heldout_gain}} {{R2:naive.heldout_gain|ci}} | {{R2:ams-gate.heldout_gain}} {{R2:ams-gate.heldout_gain|ci}} |
+| Extra gate calls | {{R2:naive.gate_calls}} | {{R2:ams-gate.gate_calls}} |
 
-Gated GEPA kept fewer edits, and its held-out gain fell inside the naive interval ({{R2:naive.edits_kept|n}} runs per arm). On {{CF1@n}} rule edits written by
-Claude Haiku 5.5, the flip probe caught {{CF1:detection_flip|pct}} of the wrong ones (exact McNemar
-p = {{CF1:mcnemar_p_flip_vs_naive}}).
+On [{{CF1@n}} checkout rule edits](docs/BENCHMARKS.md#cf1-counterfactual-discriminator), {{CF1:undetected_wrong_naive|pct}} of all edits passed the examples despite being wrong. With the flip probe that share fell to {{CF1:undetected_wrong_flip|pct}}. The probe caught {{CF1:detection_flip|pct}} of wrong edits.
 
-Every arm was pre-registered in `bench/STATEMENT.md` before it ran, and every number on this page renders from
-`results/*.json`. Null calibration, known-answer power, the optimizer simulation, the AMS protocol replication and
-the Harness² demo are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md), with every metric and interval.
+The later [auto gate](DESIGN-V02.md) met its live GEPA cost target and missed its held-out gain target. The live runs predate the shared retry budget.
 
-## v0.2 evidence
-
-v0.2 makes `mode="auto"` the default: an exact fixed-horizon test for binary scores, a betting e-process for bounded
-ones, futility stops for null edits, and a parent-score cache. Each arm below was pre-registered in
-`bench/STATEMENT.md`; a missed bar is shown as fail.
+<details>
+<summary>Auto mode results and intervals</summary>
 
 {{#arm R2v2}}
 <picture>
@@ -104,33 +106,18 @@ ones, futility stops for null edits, and a parent-score cache. Each arm below wa
 | G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
 | CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
 | R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo with the v0.2 hook | {{H1v2@status}} | {{H1v2@checks}} |
+| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
+
+{{#arm S1v2}}
+In the simulation with continuous scores, each check took fewer evaluations. Auto mode checked more edits per run, bringing total confirmation calls to {{S1v2:continuous.total_gate_calls_ratio}} times the v0.1 count.
+{{/arm}}
 
 Every metric, interval and pass bar is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v020-auto-mode).
 
-## v0.3: Stage-0 prescreen
+</details>
 
-v0.3 adds an optional screen in front of the gate, meant to drop junk edits before they cost eval calls. It reads the
-edit's text, never the rows, and it can only drop: a dropped edit ends SCREENED (exit 16) with zero calls, and a
-kept edit is gated exactly as in v0.2.0. Off by default; with it off, every verdict is byte-identical to v0.2.0.
-
-- **Stage 0a, `--prescreen lint`.** Local rules for no-op edits (for Python: the same syntax tree once comments,
-  layout and a consistent renaming of locals are set aside) and pasted expected answers. Nothing leaves the machine.
-- **Stage 0b, `--prescreen jev`.** Asks TypeSafe's Jev (`jev-1.14.0`) whether the edit is junk, only with
-  `--allow-egress typesafe` on that run and `TYPESAFE_API_KEY` set. Every failure passes the edit to the gate.
-- **Shadow, then enforce.** `--prescreen-mode shadow` (the default) only logs what the screen would drop.
-  `enforce` drops under a frozen lock, sends a share of drops through the gate anyway, and turns the screen off when
-  those audited drops keep winning.
-
-```sh
-ams-gate run --eval-cmd '...' --cases confirm.txt --parent v1 --child v2 \
-  --prescreen lint --prescreen-mode enforce --candidate-text v2.py --parent-text v1.py
-```
-
-With `jev`, the edit or its diff, its parent, the task brief and the selection traces leave your machine. TypeSafe states it
-does not train on requests; anything beyond that is TypeSafe's policy. The secret scrubber is a floor, not a
-guarantee. Globs in `.ams-gate/prescreen.deny` withhold whole files; with a deny list, `jev` sends only a diff and
-never whole-file text, and an edit it cannot check against the list passes unscreened.
+<details>
+<summary>Optional prescreen results and data sent to TypeSafe</summary>
 
 | arm | tests | result | sub-checks |
 |---|---|---|---|
@@ -142,25 +129,15 @@ never whole-file text, and an edit it cannot check against the list passes unscr
 | S0G5 | end-to-end held-out gain | {{S0G5@status}} | {{S0G5@checks}} |
 | S0G8 | audit and kill switch | {{S0G8@status}} | {{S0G8@checks}} |
 
-Neither stage cleared its bar. Both screens catch too little of the planted junk (S0G2), they save no eval calls on
-these loops (S0G4), and a crude local rival on three text features caught more junk than Jev, though it also drops
-good edits (S0G3). Under the ship rule both stay in the tree behind the flag: run them in shadow mode, as a log of
-what they would drop, not in enforce. S0G5 is undetermined: the screens dropped no edit in its enforce runs, so its
-call difference is run-to-run noise. That rule was added on review, after the run. The corpus plants five of the
-design's seven junk classes (`noop`, `restate`, `paste_answers`, `off_task`, `weaken_check`, the last with one row);
-it has no deleted-instruction or contradicted-instruction edits, so S0G2 does not cover those two.
+Neither stage cleared its bar. The local lint screen and TypeSafe's Jev missed too many planted edits and saved no evaluation calls on the agent-code loops. Neither dropped an edit in the held-out runs, so the gain comparison is undetermined. See the [prescreen benchmarks](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen) for corpus limits and the post-run decision rule.
 
-Each arm was pre-registered in `bench/STATEMENT-V03.md` before it ran. Every metric is in
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md#evidence-v030-stage-0-prescreen).
+Prescreening is off by default. For experiments, start in shadow mode. [PreScreenInput](ams_gate/prescreen/types.py) now accepts `kind="spec"` alongside prompts and code. Lint runs locally. Jev requires `--allow-egress typesafe` on each invocation and `TYPESAFE_API_KEY`. Edit text or diffs, parent text, task briefs and selection traces can leave the machine. Review the [limits](docs/BENCHMARKS.md#limits) before sending anything sensitive.
 
-## Limits
+</details>
 
-- The sequential bound is asymptotic; its error control is checked by simulation, not proved at small n.
-- Fresh pairs need a confirmation pool the optimizer never selected on. Reusing one pool across generations leaks,
-  and the gate does not budget that leakage.
-- `alpha` holds per decision, not per run, and the gate spends evals a naive loop does not.
+In the [AMS study](docs/BENCHMARKS.md#references) of 150 optimizer edits on τ²-Bench, 22% still led by one standard error on re-evaluation. Their logs are private, so that figure is quoted, not checked. The replay above used a different task and model.
 
-The full list, related work and references are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#limits).
+[All benchmarks and limits](docs/BENCHMARKS.md) · [Design](DESIGN.md) · [Development](AGENTS.md) · [MIT license](LICENSE)
 
 ## Citation
 

@@ -45,6 +45,12 @@ def gate_arrays(parent: np.ndarray, child: np.ndarray, **kw: Any):
 
 
 def workers() -> int:
+    raw = os.environ.get("HEAVY_CORES")
+    if raw:
+        try:
+            return max(1, int(raw))
+        except ValueError:
+            pass
     return max(1, min(8, (os.cpu_count() or 2) - 2))
 
 

@@ -1,8 +1,8 @@
 {
  "arm": "S0G3",
  "code_tree": {
-  "ams_gate": "cf322db7fb5abd16ebcfa7fab7cb3b329596c9a3",
-  "bench": "7c82f9c25c528bc8b42374cc8bd1cd2b7b031e01"
+  "ams_gate": "6e9b7f6401d545646f7c646bcb9fb08230852f7d",
+  "bench": "a540d81bf4964d5c8bb6700472492aecafcb59eb"
  },
  "command": "python -m bench.s0 g3",
  "config": {
@@ -18,14 +18,14 @@
    "good_n": 47,
    "junk_drops": 52,
    "junk_n": 433,
-   "p": 0.0034030087445150016
+   "p": 0.003403008744515297
   },
   "rival": {
    "beta": [
-    449.25352370186044,
-    -59.261987250647636,
-    -310.33198376490185,
-    24.42442186001669
+    449.2535237018509,
+    -59.26198725064708,
+    -310.33198376489594,
+    24.424421860017063
    ],
    "bootstrap_lower": -0.8818565400843882,
    "bootstrap_resamples": 10000,
@@ -38,20 +38,20 @@
    "rival_dev_frr": 0.0,
    "rival_dev_good_drops": 0,
    "rival_junk_recall": 0.9653579676674365,
-   "threshold": 5.174777318064699e-10
+   "threshold": 5.17477731806446e-10
   },
   "status": "fail",
   "tau": 0.9
  },
  "dirty": false,
- "git_commit": "33715d39bd03de83070b7bdb1af4639e8d723c9f",
+ "git_commit": "8f2d35b8b4ceaa5f39fb7210881776d8a0e12917",
  "logs": "results/logs/AC",
  "metrics": {
   "placebo.fisher_p": {
    "ci_high": null,
    "ci_low": null,
    "n": 480,
-   "value": 0.0034030087445150016
+   "value": 0.003403008744515297
   },
   "placebo.good_drop_rate": {
    "ci_high": null,

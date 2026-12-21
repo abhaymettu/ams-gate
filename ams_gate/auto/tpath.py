@@ -47,8 +47,8 @@ def radius_in_se(c: int, alpha_f: float, t_star: int) -> float:
 
 
 def futile(mean: float, se: float, c: int, rows: int, alpha_f: float, t_star: int, min_effect: float) -> bool:
-    """FUTILE when mean + radius < min_effect; looks only from 20 rows and C >= 10."""
-    if rows < MIN_ROWS_LOOK or c < MIN_CASES:
+    """FUTILE when mean + radius < min_effect; looks only from 20 rows and C >= 10, and never on se == 0."""
+    if rows < MIN_ROWS_LOOK or c < MIN_CASES or not (se > 0 and math.isfinite(se)):
         return False
     return mean + radius_in_se(c, alpha_f, t_star) * se < min_effect
 

@@ -183,16 +183,22 @@ def flip_test(spec: CounterfactualSpec, agent: Fn, oracle: Fn | None = None, rul
 
 
 def probe_keeps(cf: CounterfactualResult) -> bool:
-    """False when this probe alone would turn an ACCEPT into UNDISCRIMINATED (DESIGN 4.3)."""
-    return not cf.discriminates or (cf.flip_passed and cf.placebo_passed is not True)
+    """False when this probe alone would turn an ACCEPT into UNDISCRIMINATED (DESIGN 4.3): a probe that cannot
+    discriminate keeps nothing."""
+    return cf.discriminates and cf.flip_passed and cf.placebo_passed is not True
 
 
 def discriminate(verdict: Verdict, cf: CounterfactualResult | Sequence[CounterfactualResult]) -> Verdict:
-    """DESIGN 4.3: ACCEPT becomes UNDISCRIMINATED when a discriminating probe fails its flip (`flip_failed`, checked
-    first) or has `placebo_passed` True (`placebo_matched`). Any other verdict, and every numeric field, is kept."""
+    """DESIGN 4.3: ACCEPT becomes UNDISCRIMINATED when no probe discriminates (`no_discriminating_probe`: the flip
+    could not tell the claimed rule from its rival, so it vouches for nothing), when a discriminating probe fails its
+    flip (`flip_failed`, checked first among discriminating probes) or has `placebo_passed` True
+    (`placebo_matched`). Non-discriminating probes beside a discriminating one are ignored. Any other verdict, and
+    every numeric field, is kept."""
     if verdict.verdict != "ACCEPT":
         return verdict
     probes = [p for p in ([cf] if isinstance(cf, CounterfactualResult) else list(cf)) if p.discriminates]
+    if not probes:
+        return replace(verdict, verdict="UNDISCRIMINATED", stop_reason="no_discriminating_probe")
     if any(not p.flip_passed for p in probes):
         return replace(verdict, verdict="UNDISCRIMINATED", stop_reason="flip_failed")
     if any(p.placebo_passed is True for p in probes):

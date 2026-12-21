@@ -9,7 +9,7 @@ from ams_gate.contracts import EvalRecord
 
 PreScreenAction = Literal["PASS", "DROP"]
 PreScreenStage = Literal["lint", "jev", "none"]
-PreScreenKind = Literal["prompt", "code"]
+PreScreenKind = Literal["prompt", "code", "spec"]
 
 
 @dataclass(frozen=True)

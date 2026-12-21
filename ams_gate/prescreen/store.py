@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 from pathlib import Path
@@ -73,7 +74,7 @@ def read_spend(state_dir: str | Path) -> dict[str, Any]:
         total = float(doc["total_usd"])
     except (KeyError, TypeError, ValueError) as e:
         raise OSError("prescreen spend ledger is invalid") from e
-    if tokens < 0 or calls < 0 or total < 0.0:
+    if tokens < 0 or calls < 0 or not math.isfinite(total) or total < 0.0:
         raise OSError("prescreen spend ledger is invalid")
     return {"input_tokens": tokens, "calls": calls, "total_usd": total}
 

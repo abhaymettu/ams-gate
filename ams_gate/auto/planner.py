@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
@@ -144,12 +145,36 @@ def planned_se_fn(plan: Any, route: str) -> Callable[[int, int], float] | None:
 # ------------------------------------------------------------------------------------------------ synthetic rows
 
 
+def _clipped_gaussian_mean(mu: float, s: float, r: float) -> float:
+    a, b = (-r - mu) / s, (r - mu) / s
+    pa, pb = norm_cdf(a), norm_cdf(b)
+    inv_sqrt_2pi = 0.3989422804014327
+    fa = math.exp(-0.5 * a * a) * inv_sqrt_2pi
+    fb = math.exp(-0.5 * b * b) * inv_sqrt_2pi
+    return -r * pa + r * (1.0 - pb) + mu * (pb - pa) + s * (fa - fb)
+
+
+def _match_clipped_mu(delta: float, s: float, r: float) -> float:
+    """Shift mu so E[clip(mu + s*Z, -r, r)] == delta for bounded Gaussian synthetic laws."""
+    if s <= 0.0 or not math.isfinite(r) or delta == 0.0:
+        return delta
+    target = max(-r * (1.0 - 1e-9), min(r * (1.0 - 1e-9), delta))
+    lo, hi = -r - 8.0 * s, r + 8.0 * s
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if _clipped_gaussian_mean(mid, s, r) < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 def synth(route: str, n_rows: int, n_seeds: int, delta: float, g: int, rng: np.random.Generator, *,
           d_hat: float | None = None, sd: float | None = None, components: dict[str, float] | None = None,
           r: float = 1.0) -> np.ndarray:
     """Synthetic paired differences, shape (g, n_rows // n_seeds, n_seeds). Binary: the three-point law
     q+ = (d + Delta)/2, q- = (d - Delta)/2. Otherwise Gaussian with the plan's variance, clustered by case when
-    n_seeds > 1 (clipped to [-R, R] when bounded)."""
+    n_seeds > 1 (mean-matched and clipped to [-R, R] when bounded)."""
     n_c = n_rows // n_seeds
     if d_hat is not None:
         dl = max(-d_hat, min(d_hat, delta))
@@ -160,7 +185,9 @@ def synth(route: str, n_rows: int, n_seeds: int, delta: float, g: int, rng: np.r
         case_sd, row_sd = math.sqrt(2.0 * components["pc"]), math.sqrt(2.0 * components["ps_c_e"])
     else:
         case_sd, row_sd = 0.0, float(sd if sd is not None else 1.0)
-    x = delta + case_sd * rng.standard_normal((g, n_c, 1)) + row_sd * rng.standard_normal((g, n_c, n_seeds))
+    total_sd = math.hypot(case_sd, row_sd)
+    mu = _match_clipped_mu(delta, total_sd, r) if math.isfinite(r) else delta
+    x = mu + case_sd * rng.standard_normal((g, n_c, 1)) + row_sd * rng.standard_normal((g, n_c, n_seeds))
     return np.clip(x, -r, r) if math.isfinite(r) else x
 
 
@@ -170,9 +197,8 @@ def _core(route: str, horizon: int, n_seeds: int, alpha: float, alpha_f: float, 
 
 
 def _sim_power(route: str, n: int, n_s: int, delta: float, alpha: float, min_gain: float, r: float, reps: int,
-               seed: int, **law: Any) -> float:
-    # kept from v0.2.0 (Stage 0 off stays byte-identical): futility off here, issue #3
-    core = _core(route, n, n_s, alpha, 0.2, min_gain, None, r)
+               seed: int, *, min_effect: float | None = None, alpha_f: float = 0.20, **law: Any) -> float:
+    core = _core(route, n, n_s, alpha, alpha_f, min_gain, min_effect, r)
     x = synth(route, n, n_s, delta, reps, np.random.default_rng(seed), r=r, **law)
     return run_batch(core, x).rate(ACCEPT)
 
@@ -279,7 +305,7 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
             me, src = min_gain + z * se, "mde"
         pw = 1.0 - norm_cdf(norm_ppf(1.0 - alpha) - (me - min_gain) / se)
         law: dict[str, Any] = {"components": components} if components else {"sd": math.sqrt(row_var)}
-        sim = _sim_power("T", n, n_s, me, alpha, min_gain, math.inf, sims, seed, **law)  # 7.2: checked by simulation
+        sim = _sim_power("T", n, n_s, me, alpha, min_gain, math.inf, sims, seed, min_effect=me, **law)  # 7.2: checked by simulation
         return AutoPlan("T", n, n_s, me, src, source, alpha, power, pw, min_gain, sd=math.sqrt(row_var),
                         components=components, parent=parent, r=math.inf, notes=notes, sim_power=sim)
     # BET-FIXED: no closed form, so horizon and MDE come from simulating the procedure itself
@@ -288,13 +314,13 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
     if min_effect is None:
         n = cap
         lo, hi = min_gain, hi_eff
-        if _sim_power("BET-FIXED", n, 1, hi, alpha, min_gain, r, sims, seed, **law) < power:
+        if _sim_power("BET-FIXED", n, 1, hi, alpha, min_gain, r, sims, seed, min_effect=hi, **law) < power:
             me, src = None, "cold"
             notes.append("no effect below R reaches the power at the cap: futility off")
         else:
             for _ in range(14):
                 mid = 0.5 * (lo + hi)
-                if _sim_power("BET-FIXED", n, 1, mid, alpha, min_gain, r, sims, seed, **law) >= power:
+                if _sim_power("BET-FIXED", n, 1, mid, alpha, min_gain, r, sims, seed, min_effect=mid, **law) >= power:
                     hi = mid
                 else:
                     lo = mid
@@ -303,15 +329,15 @@ def make_plan(route: str, *, max_pairs: int = 200, pool: int | None = None, min_
         me, src = min_effect, "user"
         n = cap
         lo_n, hi_n = N_MIN, cap
-        if _sim_power("BET-FIXED", cap, 1, me, alpha, min_gain, r, sims, seed, **law) >= power:
+        if _sim_power("BET-FIXED", cap, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) >= power:
             while hi_n - lo_n > 1:
                 mid = (lo_n + hi_n) // 2
-                if _sim_power("BET-FIXED", mid, 1, me, alpha, min_gain, r, sims, seed, **law) >= power:
+                if _sim_power("BET-FIXED", mid, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) >= power:
                     hi_n = mid
                 else:
                     lo_n = mid
             n = hi_n
-    pw = _sim_power("BET-FIXED", n, 1, me, alpha, min_gain, r, sims, seed, **law) if me is not None else None
+    pw = _sim_power("BET-FIXED", n, 1, me, alpha, min_gain, r, sims, seed, min_effect=me, **law) if me is not None else None
     cost = None
     if me is not None and pw is not None:
         cost = 1.0 - norm_cdf(norm_ppf(1.0 - alpha) - (me - min_gain) / math.sqrt(row_var / n)) - pw
@@ -362,7 +388,9 @@ def write_outcome_config(state_dir: str, outcome: str, type_source: str = "pilot
         return False
     doc.update(outcome=outcome, type_source=type_source)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    tmp = path.with_name(f"config.json.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, path)  # atomic, and replaces a link at the path instead of writing through it
     return True
 
 

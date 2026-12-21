@@ -49,7 +49,7 @@ and a bar that was missed is reported as missed. Every number below is rendered 
 | G2 | G-study and D-study recovery | 1000 | pass | 41 of 41 sub-checks passed | matches |
 | CF2 | counterfactual flip probe, second domain | 120 | pass | 3 of 3 sub-checks passed | matches |
 | R2v2 | live loops, cost and held-out gain | 12 | fail | 1 of 2 sub-checks passed; failed: `R2-P2` | matches |
-| H1v2 | Harness² demo with the v0.2 hook | 1 | pass | 2 of 2 sub-checks passed | matches |
+| H1v2 | Harness² demo on fixed tasks | 1 | pass | 2 of 2 sub-checks passed | matches |
 | AC | agent-code loop, the Stage-0 corpus | 480 | reported | none recorded | matches |
 | S0G1 | Stage-0 null calibration with screens | 510,129 | pass | 64 of 64 sub-checks passed | matches |
 | S0G2 | Stage-0 known answer | 601 | fail | 4 of 5 sub-checks passed; failed: `recall_claims` | matches |
@@ -449,7 +449,7 @@ Arms pre-registered in `bench/STATEMENT.md` (hash in each results file), run on 
 | G2 | G-study and D-study recovery | pass | 41 of 41 sub-checks passed |
 | CF2 | counterfactual flip probe, second domain | pass | 3 of 3 sub-checks passed |
 | R2v2 | live GEPA loops, cost and held-out gain | fail | 1 of 2 sub-checks passed; failed: `R2-P2` |
-| H1v2 | Harness² demo with the v0.2 hook | pass | 2 of 2 sub-checks passed |
+| H1v2 | Harness² demo on fixed tasks | pass | 2 of 2 sub-checks passed |
 
 ### N0v2: null calibration, auto mode
 
@@ -505,10 +505,10 @@ Result: **pass**; 19 of 19 sub-checks passed. Pass bar: false-ACCEPT <= 0.05436 
 | `F1.futile_rate` | 0.718 | [0.709, 0.727] | 10,000 |
 | `F1.mean_calls` | 70.40 | [69.49, 71.31] | 10,000 |
 | `F1.mean_pairs` | 35.20 | [34.75, 35.66] | 10,000 |
-| `K5.accept_rate` | 0.789 | [0.781, 0.797] | 10,000 |
-| `K5.futile_rate` | 0.133 | [0.126, 0.139] | 10,000 |
-| `K5.mean_calls` | 209.3 | [207.5, 211.2] | 10,000 |
-| `K5.mean_pairs` | 104.7 | [103.7, 105.6] | 10,000 |
+| `K5.accept_rate` | 0.688 | [0.678, 0.697] | 10,000 |
+| `K5.futile_rate` | 0.111 | [0.105, 0.117] | 10,000 |
+| `K5.mean_calls` | 239.2 | [237.1, 241.2] | 10,000 |
+| `K5.mean_pairs` | 119.6 | [118.6, 120.6] | 10,000 |
 | `L1.false_accept_per_gated` | 0.019 | [0.016, 0.021] | 10,006 |
 | `L1.false_accept_rate` | 0.019 | [0.016, 0.021] | 10,006 |
 | `L1.futile_rate` | 0.735 | [0.726, 0.744] | 10,006 |
@@ -529,17 +529,17 @@ Result: **pass**; 19 of 19 sub-checks passed. Pass bar: false-ACCEPT <= 0.05436 
 | `L3.mean_pairs` | 32.76 | [32.33, 33.19] | 10,008 |
 | `L3.pr_accept_jge2_given_gated` | 0.011 | [0.009, 0.014] | 8912 |
 | `U1.false_accept_rate` | 0.013 | [0.011, 0.015] | 10,000 |
-| `U1.futile_rate` | 0.932 | [0.927, 0.937] | 10,000 |
-| `U1.mean_calls` | 162.9 | [160.9, 164.8] | 10,000 |
-| `U1.mean_pairs` | 81.43 | [80.47, 82.40] | 10,000 |
+| `U1.futile_rate` | 0.945 | [0.940, 0.949] | 10,000 |
+| `U1.mean_calls` | 155.7 | [153.8, 157.5] | 10,000 |
+| `U1.mean_pairs` | 77.84 | [76.91, 78.77] | 10,000 |
 | `U2.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
-| `U2.futile_rate` | 0.926 | [0.921, 0.931] | 10,000 |
-| `U2.mean_calls` | 185.2 | [183.3, 187.1] | 10,000 |
-| `U2.mean_pairs` | 92.61 | [91.66, 93.55] | 10,000 |
+| `U2.futile_rate` | 0.935 | [0.930, 0.940] | 10,000 |
+| `U2.mean_calls` | 180.9 | [179.0, 182.7] | 10,000 |
+| `U2.mean_pairs` | 90.44 | [89.51, 91.36] | 10,000 |
 | `U3.false_accept_rate` | 0.004 | [0.003, 0.005] | 10,000 |
-| `U3.futile_rate` | 0.977 | [0.974, 0.979] | 10,000 |
-| `U3.mean_calls` | 173.9 | [172.4, 175.5] | 10,000 |
-| `U3.mean_pairs` | 86.97 | [86.20, 87.74] | 10,000 |
+| `U3.futile_rate` | 0.982 | [0.979, 0.984] | 10,000 |
+| `U3.mean_calls` | 169.9 | [168.4, 171.4] | 10,000 |
+| `U3.mean_pairs` | 84.96 | [84.21, 85.71] | 10,000 |
 
 T route contract warning (DESIGN-V02, the T route): iid rows, finite variance; heavy tails or strong skew can push the
 false-futility rate above alpha_f. Measured on skewed nulls: lognormal C3 false ACCEPT
@@ -640,6 +640,12 @@ Result: **pass**; 45 of 45 sub-checks passed. Pass bar: a: in every cell |dP(ACC
 ### S1v2: greedy optimizer simulation, auto mode
 
 Result: **fail**; 7 of 8 sub-checks passed; failed: `continuous.S1-P2`. Pass bar: per law: S1-P1 v0.2 vs naive fewer false keeps and higher final true score (95% CIs of the paired mean differences exclude 0); S1-P2 v0.2/v0.1 gate calls per gate, upper 95% bootstrap bound <= 0.60; S1-P3 lower 95% bound of v0.2 - v0.1 final true score >= -0.10 x the v0.1 mean; S1-P4 v0.2 false ACCEPTs among gated null edits <= 0.05 + 2 MC SE. Command: `heavy-slot run -- .venv/bin/python -m bench.s1v2`.
+
+With continuous scores the ratio of evaluations per gate was 0.782
+[0.779, 0.785], missing the cost target. The loop ran the gate
+83.83 times per run on average, up from 38.51.
+Total confirmation calls rose by a factor of 1.70.
+With binary scores the corresponding total fell to 65.8% of the earlier cost.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -890,9 +896,12 @@ Result: **fail**; 1 of 2 sub-checks passed; failed: `R2-P2`. Pass bar: R2-P1: Ha
 | `v2a.undetermined` | 0.194 | [0.092, 0.363] | 31 |
 | `v2a.virtual_cached_parent_calls` | 410 | none | 31 |
 
-### H1v2: Harness² demo with the v0.2 hook
+### H1v2: Harness² demo on fixed tasks
 
 Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass with the v0.2 hook installed, and the gate's verdicts are logged in results/H1v2.json. Command: `python -m bench.h1v2`.
+
+The demo reruns the current hook on fixed tasks with fresh seeds. Each run shares one error budget across
+adoption attempts. The [verdict log](../results/logs/H1v2/verdicts.jsonl) gives the level and evaluation count for each attempt.
 
 | metric | value | interval | n |
 |---|---|---|---|
@@ -902,7 +911,7 @@ Result: **pass**; 2 of 2 sub-checks passed. Pass bar: the demo's own checks pass
 | `gate_accept_rate` | 1 | [0.510, 1] | 4 |
 | `gate_verdicts_logged` | 4 | none | 4 |
 | `independent_comparisons` | 1 | none | 1 |
-| `mean_calls` | 54 | none | 4 |
+| `mean_calls` | 59 | none | 4 |
 
 ### R2v2: replay of v0.1.0 R2 under auto mode
 
@@ -1491,27 +1500,27 @@ Result: **pass**; 64 of 64 sub-checks passed. Pass bar: false ACCEPT given gated
 | `M1.P3.pr_accept_j4_given_gated` | 0.008 | [0.005, 0.012] | 2494 |
 | `M1.P3.pr_accept_jge2_given_gated` | 0.007 | [0.006, 0.010] | 7502 |
 | `U1.P0.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
-| `U1.P0.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P0.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P0.gated` | 10,000 | none | 10,000 |
-| `U1.P0.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
-| `U1.P0.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
-| `U1.P0.minus_n0v2` | -0.002 | [-0.005, 5.6e-04] | 10,000 |
+| `U1.P0.mean_calls` | 157.1 | [155.2, 159.0] | 10,000 |
+| `U1.P0.mean_pairs` | 78.56 | [77.62, 79.51] | 10,000 |
+| `U1.P0.minus_n0v2` | -0.003 | [-0.006, 3.4e-04] | 10,000 |
 | `U1.P0.n0v2` | 0.013 | [0.011, 0.015] | 10,000 |
 | `U1.P1.drop_rate` | 0.497 | [0.490, 0.504] | 19,865 |
-| `U1.P1.false_accept_given_gated` | 0.011 | [0.010, 0.014] | 10,000 |
+| `U1.P1.false_accept_given_gated` | 0.011 | [0.009, 0.014] | 10,000 |
 | `U1.P1.gated` | 10,000 | none | 19,865 |
-| `U1.P1.mean_calls` | 163.8 | [161.8, 165.8] | 10,000 |
-| `U1.P1.mean_pairs` | 81.91 | [80.92, 82.89] | 10,000 |
+| `U1.P1.mean_calls` | 156.7 | [154.8, 158.6] | 10,000 |
+| `U1.P1.mean_pairs` | 78.34 | [77.39, 79.28] | 10,000 |
 | `U1.P2.drop_rate` | 0.497 | [0.490, 0.504] | 19,882 |
-| `U1.P2.false_accept_given_gated` | 0.010 | [0.009, 0.013] | 10,000 |
+| `U1.P2.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P2.gated` | 10,000 | none | 19,882 |
-| `U1.P2.mean_calls` | 163.0 | [161.1, 165.0] | 10,000 |
-| `U1.P2.mean_pairs` | 81.51 | [80.54, 82.49] | 10,000 |
+| `U1.P2.mean_calls` | 155.7 | [153.8, 157.5] | 10,000 |
+| `U1.P2.mean_pairs` | 77.83 | [76.89, 78.76] | 10,000 |
 | `U1.P3.drop_rate` | 0 | [0, 3.8e-04] | 10,000 |
-| `U1.P3.false_accept_given_gated` | 0.010 | [0.009, 0.012] | 10,000 |
+| `U1.P3.false_accept_given_gated` | 0.010 | [0.008, 0.012] | 10,000 |
 | `U1.P3.gated` | 10,000 | none | 10,000 |
-| `U1.P3.mean_calls` | 164.5 | [162.5, 166.5] | 10,000 |
-| `U1.P3.mean_pairs` | 82.25 | [81.27, 83.23] | 10,000 |
+| `U1.P3.mean_calls` | 157.1 | [155.2, 159.0] | 10,000 |
+| `U1.P3.mean_pairs` | 78.56 | [77.62, 79.51] | 10,000 |
 
 The `gate_many` cell M1 runs with the kill switch live: half of each screen's drops, chosen by hash, pass to the
 gate as audited, their outcomes fold into the e-process at each parent rotation, and a tripped switch passes every
@@ -1647,17 +1656,18 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
   simulation (N0, K1), not proved at small n. The betting bound is the finite-sample option for bounded scores.
-- Fresh pairs need a confirmation pool the optimizer never selected on. A loop that gates every generation on the
-  same pool reuses it, and repeated looks at one holdout leak (Dwork et al.; Blum and Hardt); the gate does not
-  budget that leakage. Hu and Tang show inflation accumulating across generations on a reused set.
-- `alpha` holds per decision, not per run. A loop that sends many no-gain edits to the gate keeps about `alpha` of
-  them; S1 counts those false keeps per run against the naive loop.
+- Keep confirmation cases separate from selection. Repeated looks at the same holdout leak information
+  (Dwork et al., Blum and Hardt). Hu and Tang show inflation across generations. Fresh seeds on a fixed set
+  measure repeatability on those tasks. Generalization requires fresh cases.
+- A standalone `gate()` spends `alpha` per call. The current [Family](../ams_gate/integrations/family.py)
+  divides a single budget across adoption attempts and tracks exposed cases by default. The original loop
+  benchmarks predate this option. S1 counts false keeps per run.
 - The gate spends evals that a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached
   selection outcomes to certify an upgrade with fewer fresh items; `ams-gate` discards selection data.
 - Kelley shrinkage needs a prior. With no history the prior is estimated from the one contrast, and reliability is
   then a weak correction.
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
-  probe that cannot separate the two rules leaves the verdict unchanged.
+  probe that cannot separate the two rules now downgrades an ACCEPT to UNDISCRIMINATED.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
 - Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
   common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
@@ -1673,8 +1683,8 @@ Result: **pass**; 3 of 3 sub-checks passed. Pass bar: bad screen trips within 10
 - The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
   with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
   nothing. Both err toward withholding or are covered by the scrubber floor above.
-- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
-  promise: the planner's power simulation runs without the futility stop
+- The following issue links describe the v0.2.0 behavior retained for the v0.3.0 comparison. Some have since
+  been fixed. In that comparison, the planner's power simulation runs without the futility stop
   ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
   not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
   evaluator by module and name and never passes a scorer version or executor flags
