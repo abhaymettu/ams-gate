@@ -2,7 +2,7 @@
  "arm": "S1v2",
  "code_tree": {
   "ams_gate": "6e9b7f6401d545646f7c646bcb9fb08230852f7d",
-  "bench": "e693ff6705d91141453773560d487dfc4fde1593"
+  "bench": "a540d81bf4964d5c8bb6700472492aecafcb59eb"
  },
  "command": "heavy-slot run -- .venv/bin/python -m bench.s1v2",
  "config": {
@@ -55,7 +55,7 @@
   "smoke": false
  },
  "dirty": false,
- "git_commit": "fd1e58d399f183491cda61e72eaccd4fcfa7f24a",
+ "git_commit": "8f2d35b8b4ceaa5f39fb7210881776d8a0e12917",
  "logs": null,
  "metrics": {
   "binary.P1.false_keeps_v02_minus_naive": {
@@ -299,10 +299,10 @@
    "value": 23066.54
   },
   "binary.v0.2-nocache.bar_inflation": {
-   "ci_high": 0.0209573484341378,
-   "ci_low": 0.010191387806801847,
+   "ci_high": 0.02095734843413781,
+   "ci_low": 0.010191387806801858,
    "n": 1000,
-   "value": 0.015574368120469823
+   "value": 0.015574368120469834
   },
   "binary.v0.2-nocache.calls_per_true_score": {
    "ci_high": null,
@@ -371,10 +371,10 @@
    "value": 24469.45
   },
   "binary.v0.2.bar_inflation": {
-   "ci_high": -0.017076592784862964,
-   "ci_low": -0.028169737837420713,
+   "ci_high": -0.017076592784862957,
+   "ci_low": -0.028169737837420706,
    "n": 1000,
-   "value": -0.02262316531114184
+   "value": -0.02262316531114183
   },
   "binary.v0.2.calls_per_true_score": {
    "ci_high": null,
@@ -548,7 +548,7 @@
    "ci_high": null,
    "ci_low": null,
    "n": 1000,
-   "value": 77641.14663517554
+   "value": 77641.14663517555
   },
   "continuous.naive_matched.false_keeps": {
    "ci_high": 15.078778933266504,
@@ -557,10 +557,10 @@
    "value": 14.726
   },
   "continuous.naive_matched.final_true": {
-   "ci_high": 0.38695272880813336,
-   "ci_low": 0.36522575555162384,
+   "ci_high": 0.3869527288081333,
+   "ci_low": 0.3652257555516238,
    "n": 1000,
-   "value": 0.3760892421798786
+   "value": 0.37608924217987855
   },
   "continuous.naive_matched.gate_calls": {
    "ci_high": 0.0,
