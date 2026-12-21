@@ -209,7 +209,7 @@ def test_entry_files_are_the_installer_text():
     assert len(steps) == 5
     for needle in ("ams-gate doctor .", "patch", "ams-gate selftest", "own tests", "revert"):
         assert needle in install.INSTRUCTIONS
-    assert "—" not in install.INSTRUCTIONS + install.SKILL_TEXT
+    assert "\u2014" not in install.INSTRUCTIONS + install.SKILL_TEXT
 
 
 def test_install_md_prompt_block():
@@ -219,7 +219,7 @@ def test_install_md_prompt_block():
                    "ams-gate init .", "ams-gate selftest", "ams-gate uninstall ."):
         assert needle in prompt
     assert len(prompt.strip().splitlines()) <= 6
-    assert "—" not in text
+    assert "\u2014" not in text
 
 
 # Open R3, plain #1: the printed hill-climb patch hands the loop's selection to the gate, in one line.

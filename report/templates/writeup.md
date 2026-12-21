@@ -2,7 +2,7 @@
 
 When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? `ams-gate` is an
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
-gain replicates, and it reports how much of the selected gain was noise.
+gain replicates, and it shows the selected and fresh gains side by side.
 
 Of {{R1@n}} candidates GEPA accepted on BBH `{{R1@config.task}}`, run offline, the gate accepted {{R1:gate.ACCEPT}} and
 called {{R1:gate.NOISE}} noise. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost bar, but its
@@ -167,14 +167,15 @@ The sequential bound is asymptotic. Its error control rests on a central limit a
 simulation, not proved at small n.
 
 A loop that gates every generation on the same confirmation pool reuses that pool, and repeated looks at one holdout
-leak, as Dwork et al. and Blum and Hardt describe. The gate does not budget that leakage. Hu and Tang show inflation
-accumulating across generations on a reused set.
+leak, as Dwork et al. and Blum and Hardt describe. Hu and Tang show inflation accumulating across generations on a reused
+set. For new searches, use a shared `Family` to divide the error budget across attempts and reserve fresh cases.
+A new seed on the same tasks only tests repeatability on those tasks.
 
 The gate also spends evals a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached selection
 outcomes and certify an upgrade with fewer fresh items, while `ams-gate` discards selection data.
 
-The counterfactual probe needs an edit that states a rule and a rival, plus an oracle; a probe that cannot separate the
-rules leaves the verdict unchanged. R1 replicates the AMS protocol; it does not check the AMS figure.
+The counterfactual probe needs an edit that states a rule and a rival, plus an oracle. A probe that cannot separate the
+rules now downgrades an ACCEPT to UNDISCRIMINATED. R1 follows the AMS protocol on a different task and model.
 
 ## Use
 

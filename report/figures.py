@@ -30,8 +30,8 @@ STAMP_KEY = b"ams-gate-source-sha256"
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 # GitHub's light and dark canvases, text inks and borders; series colours are Okabe-Ito steps validated for
-# colour-vision deficiency on each surface. Stage 1 and the gated series wear blue, stage 2 and the naive series
-# vermillion, and shape repeats every colour distinction (hatched versus solid, dashed versus solid, text labels).
+# colour-vision deficiency on each surface. The paired retest and gated series use blue, the naive series
+# vermillion, and shape repeats every colour distinction (hatched versus solid, outlined versus filled, text labels).
 THEMES = {
     "light": {"ink": "#1f2328", "muted": "#59636e", "line": "#d1d9e0", "panel": "#f6f8fa", "canvas": "#ffffff",
               "blue": "#0072B2", "verm": "#D55E00", "blue_soft": "#e6f1f8", "verm_soft": "#fbeee6"},
@@ -56,88 +56,38 @@ def page(width: int, height: int, theme: str, css: str, body: str) -> str:
             f"<body>{body}</body></html>\n")
 
 
-ARCH_W, ARCH_H = 960, 448
+ARCH_W, ARCH_H = 700, 150
 
 ARCH_CSS = """
-.wrap { position: relative; width: 960px; height: 448px; padding: 8px 4px; }
-.row { display: grid; grid-template-columns: 138px 40px 300px 40px 282px 40px 112px; align-items: stretch; }
-.card { border: 1.5px solid %(line)s; border-radius: 14px; background: %(panel)s; padding: 16px 16px 14px; }
-.card h3 { font-size: 18px; font-weight: 680; letter-spacing: -0.01em; margin: 6px 0 10px; line-height: 1.2; }
-.card p { font-size: 14px; line-height: 1.45; color: %(muted)s; }
-.input { align-self: start; }
-.stage1 { border-color: %(blue)s; }
-.stage2 { border-color: %(verm)s; }
-.stage1 .eyebrow { color: %(blue)s; } .stage2 .eyebrow { color: %(verm)s; }
-ul { list-style: none; }
-li { font-size: 14px; line-height: 1.4; padding-left: 14px; position: relative; margin-bottom: 7px; }
-li::before { content: ""; position: absolute; left: 0; top: 0.58em; width: 5px; height: 5px; border-radius: 50%%;
-             background: %(muted)s; }
-.shrink { margin-top: 12px; border: 1.5px dashed %(muted)s; border-radius: 10px; padding: 9px 11px;
-          font-size: 13px; line-height: 1.4; color: %(muted)s; }
-.shrink b { color: %(ink)s; font-weight: 620; }
-.drops { margin-top: 14px; padding-top: 12px; border-top: 1px solid %(line)s; }
-.drops .eyebrow { margin-bottom: 8px; display: block; }
-.chip { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: %(muted)s; margin-bottom: 6px;
-        line-height: 1.35; }
-.chip .tag { flex: none; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; font-weight: 650;
-             letter-spacing: 0.02em; border: 1.5px solid %(muted)s; color: %(ink)s; border-radius: 6px;
-             padding: 2px 6px 1px; }
-.arrow { display: flex; align-items: flex-start; justify-content: center; padding-top: 52px; }
-.out { display: flex; flex-direction: column; align-items: center; padding-top: 34px; text-align: center; }
-.accept { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; font-weight: 700;
-          letter-spacing: 0.03em; color: %(canvas)s; background: %(ink)s; border-radius: 8px; padding: 9px 9px 8px; }
-.out p { font-size: 12.5px; line-height: 1.4; color: %(muted)s; margin-top: 10px; }
-.legend { position: absolute; left: 4px; right: 4px; bottom: 8px; display: flex; gap: 26px; align-items: center;
-          font-size: 13px; color: %(muted)s; }
-.legend span { display: inline-flex; align-items: center; gap: 8px; }
-.sw-solid { width: 26px; height: 0; border-top: 2px solid %(muted)s; }
-.sw-dash { width: 22px; height: 14px; border: 1.5px dashed %(muted)s; border-radius: 4px; }
-.sw-out { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 650;
-          border: 1.5px solid %(muted)s; color: %(ink)s; border-radius: 5px; padding: 1px 5px; }
-.sw-fill { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700;
-           background: %(ink)s; color: %(canvas)s; border-radius: 5px; padding: 2px 6px; }
+.flow { display: grid; grid-template-columns: 144px 48px 202px 62px 244px;
+        height: 150px; align-items: center; font-size: 23px; letter-spacing: -0.02em; }
+.step { background: %(panel)s; border: 2px solid %(line)s; border-radius: 12px;
+        display: grid; gap: 6px; padding: 18px 0; text-align: center; }
+.step b { font-weight: 650; font-size: 24px; }
+.step span { color: %(muted)s; }
+.test { border-color: %(blue)s; background: %(blue_soft)s; }
+.end { display: grid; gap: 12px; }
+.end div { padding: 12px 0; border: 2px solid %(line)s; text-align: center; border-radius: 9px; }
+.end .keep { border-color: %(ink)s; background: %(ink)s; color: %(canvas)s; }
+svg { fill: none; stroke: %(muted)s; stroke-linejoin: round; stroke-width: 2.5; }
 """
 
 
-def arrow(color: str) -> str:
-    return (f'<div class="arrow"><svg width="40" height="14" viewBox="0 0 40 14" aria-hidden="true">'
-            f'<path d="M2 7 H32" stroke="{color}" stroke-width="2" stroke-linecap="round"/>'
-            f'<path d="M30 2.5 L37 7 L30 11.5" fill="none" stroke="{color}" stroke-width="2" '
-            f'stroke-linecap="round" stroke-linejoin="round"/></svg></div>')
-
-
 def architecture(theme: str) -> str:
-    t = THEMES[theme]
-    body = f"""<div class="wrap"><div class="row">
-<div class="card input"><span class="eyebrow">Input</span><h3>Candidate edit</h3>
-<p>A child that beat its parent on the optimizer's own runs.</p></div>
-{arrow(t["muted"])}
-<div class="card stage1"><span class="eyebrow">Stage 1 &middot; Does it replicate?</span>
-<h3>Fresh-pair sequential gate</h3>
-<ul><li>Re-score parent and child on (case, seed) pairs the optimizer never saw.</li>
-<li>Check an always-valid confidence sequence after every batch.</li>
-<li>Stop at the first decision.</li></ul>
-<div class="shrink"><b>Kelley shrinkage</b> pulls the gain toward the loop's history. Reported as
-<code>shrunk_gain</code>, never decides.</div>
-<div class="drops"><span class="eyebrow">Dropped</span>
-<div class="chip"><span class="tag">REJECT</span>upper bound below min_gain</div>
-<div class="chip"><span class="tag">NOISE</span>budget spent, no decision</div></div></div>
-{arrow(t["muted"])}
-<div class="card stage2"><span class="eyebrow">Stage 2 &middot; Right reason?</span>
-<h3>Counterfactual flip probe</h3>
-<ul><li>The edit names its rule and the strongest rival rule.</li>
-<li>Flip the one fact the two disagree on; an oracle says which is right.</li>
-<li>Placebo: flip a fact neither rule uses.</li></ul>
-<div class="drops"><span class="eyebrow">Dropped</span>
-<div class="chip"><span class="tag">UNDISCRIMINATED</span></div>
-<div class="chip">probe fails, or the placebo moves the output as much</div></div></div>
-{arrow(t["muted"])}
-<div class="out"><span class="accept">ACCEPT</span><p>Kept. New best is the parent score plus the fresh gain.</p></div>
-</div>
-<div class="legend"><span><i class="sw-solid"></i>Solid: decides</span>
-<span><i class="sw-dash"></i>Dashed: reported only</span>
-<span><i class="sw-out">NOISE</i>Outlined: edit dropped</span>
-<span><i class="sw-fill">ACCEPT</i>Filled: edit kept</span></div></div>"""
+    """The accept step shared by all routes. Only an ACCEPT replaces the parent."""
+    body = """
+<div class="flow">
+  <div class="step"><b>Search</b><span>Pick an edit</span></div>
+  <svg width="48" height="24"><path d="M0 12H44 M35 4L44 12L35 20"/></svg>
+  <div class="step test"><b>Retest both</b><span>On fresh pairs</span></div>
+  <svg width="62" height="100">
+    <path d="M0 50H24V16H58 M49 8L58 16L49 24 M24 50V84H58 M49 76L58 84L49 92"/>
+  </svg>
+  <div class="end">
+    <div class="keep"><b>ACCEPT</b> · Keep edit</div>
+    <div>Else · Keep parent</div>
+  </div>
+</div>"""
     return page(ARCH_W, ARCH_H, theme, ARCH_CSS, body)
 
 

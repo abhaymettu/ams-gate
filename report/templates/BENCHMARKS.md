@@ -334,17 +334,18 @@ Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Comma
 
 - The sequential bound is asymptotic: its error control rests on a central limit approximation and is checked by
   simulation (N0, K1), not proved at small n. The betting bound is the finite-sample option for bounded scores.
-- Fresh pairs need a confirmation pool the optimizer never selected on. A loop that gates every generation on the
-  same pool reuses it, and repeated looks at one holdout leak (Dwork et al.; Blum and Hardt); the gate does not
-  budget that leakage. Hu and Tang show inflation accumulating across generations on a reused set.
-- `alpha` holds per decision, not per run. A loop that sends many no-gain edits to the gate keeps about `alpha` of
-  them; S1 counts those false keeps per run against the naive loop.
+- Keep confirmation cases separate from selection. Repeated looks at the same holdout leak information
+  (Dwork et al., Blum and Hardt). Hu and Tang show inflation across generations. Fresh seeds on a fixed set
+  measure repeatability on those tasks. Generalization requires fresh cases.
+- A standalone `gate()` spends `alpha` per call. The current [Family](../ams_gate/integrations/family.py)
+  divides a single budget across adoption attempts and tracks exposed cases by default. The original loop
+  benchmarks predate this option. S1 counts false keeps per run.
 - The gate spends evals that a naive loop does not. Exact update audits (Chen and Li) reuse the parent's cached
   selection outcomes to certify an upgrade with fewer fresh items; `ams-gate` discards selection data.
 - Kelley shrinkage needs a prior. With no history the prior is estimated from the one contrast, and reliability is
   then a weak correction.
 - The counterfactual probe needs an edit that states its rule and a rival, plus an oracle on the flipped case. A
-  probe that cannot separate the two rules leaves the verdict unchanged.
+  probe that cannot separate the two rules now downgrades an ACCEPT to UNDISCRIMINATED.
 - R1 replicates the AMS protocol on a different benchmark and model; it does not check their published figure.
 - Stage 0b sends the edit or its diff, its parent, the task brief and the selection traces to TypeSafe. The scrubber removes
   common secret shapes and is a floor; a secret in an unusual shape can leave the machine. TypeSafe states it does
@@ -360,8 +361,8 @@ Result: **{{S0G8@status}}**; {{S0G8@checks}}. Pass bar: {{S0G8@pass_bar}}. Comma
 - The path rule misses some absolute paths outside the repo (glued to a flag, after a colon, Windows forms, paths
   with spaces), and under a deny list some valid but unusual diffs (binary, spaced git paths, no final newline) send
   nothing. Both err toward withholding or are covered by the scrubber floor above.
-- Kept from v0.2.0 so that Stage 0 off stays byte-identical, each an open issue for a release that drops that
-  promise: the planner's power simulation runs without the futility stop
+- The following issue links describe the v0.2.0 behavior retained for the v0.3.0 comparison. Some have since
+  been fixed. In that comparison, the planner's power simulation runs without the futility stop
   ([#3](https://github.com/abhaymettu/ams-gate/issues/3)); `gate_many` skips rotation when the ACCEPTing child is
   not the selected winner ([#4](https://github.com/abhaymettu/ams-gate/issues/4)); the parent-score cache names an
   evaluator by module and name and never passes a scorer version or executor flags
