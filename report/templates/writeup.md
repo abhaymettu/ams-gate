@@ -4,10 +4,9 @@ When a self-improving agent loop keeps an edit because its score went up, how of
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
 gain replicates, and it shows the selected and fresh gains side by side.
 
-I ran it offline on {{R1@n}} candidates GEPA had accepted on BBH `{{R1@config.task}}`. It accepted {{R1/ACCEPT.*}}, and all
-{{R1/ACCEPT.replicate}} held up on held-out cases. It also missed {{R1/NOISE.replicate}} of the {{R1/*.replicate}} edits that held up. It
-turned away {{R1/NOISE.worse}} of the {{R1/*.worse}} edits that made things worse. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost
-bar, and it missed its bar for held-out gain.
+I ran it offline on {{R1@n}} candidates GEPA had accepted on BBH `{{R1@config.task}}`. It let through
+{{R1/ACCEPT.replicate}} of the {{R1/*.replicate}} edits that held up on held-out cases, and turned away {{R1/NOISE.worse}} of the {{R1/*.worse}} that made things worse.
+Everything it accepted held up. The simulations, the wrong-rule test and the live GEPA loops each have a section below.
 
 ## Why the best score misleads
 
