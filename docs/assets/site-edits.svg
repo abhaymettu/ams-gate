@@ -29,5 +29,5 @@
 <circle cx="32" cy="539" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/><text x="50" y="546">gate accepts (5)</text>
 <circle cx="252" cy="539" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/><text x="270" y="546">gate calls it noise (12)</text>
 <text x="24" y="573" font-size="19" fill="#555555">Change in accuracy. Bars are one standard error.</text>
-<text x="24" y="599" font-size="19" fill="#555555">Missed gain: called noise, but more than one standard error up.</text>
+<text x="24" y="599" font-size="19" fill="#555555">Missed gain: called noise, yet over one standard error up.</text>
 </svg>

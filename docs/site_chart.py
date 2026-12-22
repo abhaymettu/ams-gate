@@ -35,5 +35,5 @@ y = base + 58
 out += [f'<circle cx="{L + 8}" cy="{y}" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/><text x="{L + 26}" y="{y + 7}">gate accepts ({len(kept)})</text>',
         f'<circle cx="{L + 228}" cy="{y}" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/><text x="{L + 246}" y="{y + 7}">gate calls it noise ({len(edits) - len(kept)})</text>',
         f'<text x="{L}" y="{y + 34}" font-size="19" fill="#555555">Change in accuracy. Bars are one standard error.</text>',
-        f'<text x="{L}" y="{y + 60}" font-size="19" fill="#555555">Missed gain: called noise, but more than one standard error up.</text>', "</svg>"]
+        f'<text x="{L}" y="{y + 60}" font-size="19" fill="#555555">Missed gain: called noise, yet over one standard error up.</text>', "</svg>"]
 (ROOT / "docs/assets/site-edits.svg").write_text("\n".join(out) + "\n")
