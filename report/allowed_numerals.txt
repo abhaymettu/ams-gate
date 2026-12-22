@@ -50,3 +50,4 @@ v030-stage-0-prescreen | anchor of the v0.3.0 evidence heading
 lint-3 | lint version label (ams_gate/prescreen/lint.py LINT_VERSION history)
 lint-4 | lint version label
 lint-5 | lint version label (current LINT_VERSION)
+bar of -0.03 | R2-P2 non-inferiority bar, fixed in bench/STATEMENT.md

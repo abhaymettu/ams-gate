@@ -3,7 +3,7 @@
 
 `ams-gate` checks whether an edit still beats its parent on fresh data before GEPA, Harness² or a hill-climb keeps it. Search can pick a lucky winner. The gate tests both versions on the same cases and seeds, leaving out the scores that picked the edit.
 
-In an [offline replay](results/R1.json) on BBH `dyck_languages`, GEPA kept 17 edits. **The gate accepted 5.** The other 12 came back `NOISE`, with too little evidence to call a gain or a loss.
+In an [offline replay](results/R1.json) on BBH `dyck_languages`, GEPA kept 17 edits. **The gate accepted 5, and all 5 held up on held-out cases.** The other 12 came back `NOISE`, with too little evidence to call a gain or a loss. 4 of those did hold up, so the gate missed 4 of 9 real gains. It also turned away both edits that made things worse.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png">

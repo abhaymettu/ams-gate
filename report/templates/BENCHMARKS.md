@@ -29,9 +29,10 @@ Every verdict carries `verdict`, `n`, `paired_gain`, `se`, `ci_low`, `ci_high`, 
 
 ## Evidence
 
-Every arm was pre-registered in `bench/STATEMENT.md` before it ran; each results file records that file's sha256,
-and a bar that was missed is reported as missed. Every number below is rendered from `results/*.json` by
-`python -m report.render`. Intervals are Wilson 95% for rates and mean plus or minus 1.96 SE over runs for means.
+The v0.1 arms ran under `bench/STATEMENT-v0.1.md`, v0.2 under `bench/STATEMENT.md` and v0.3 under
+`bench/STATEMENT-V03.md`; each results file records its plan's sha256, and a bar that was missed is reported as missed. Every number below is rendered from `results/*.json` by
+`python -m report.render`. Recorded commands start with `heavy-slot run`, a job queue on the author's machine; leave it
+off and run the rest. The strings stay as recorded, because each results file carries the git tree hash of `bench/`. Intervals are Wilson 95% for rates and mean plus or minus 1.96 SE over runs for means.
 
 {{summary}}
 

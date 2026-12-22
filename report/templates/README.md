@@ -2,7 +2,7 @@
 
 `ams-gate` checks whether an edit still beats its parent on fresh data before GEPA, Harness² or a hill-climb keeps it. Search can pick a lucky winner. The gate tests both versions on the same cases and seeds, leaving out the scores that picked the edit.
 
-In an [offline replay](results/R1.json) on BBH `{{R1@config.task}}`, GEPA kept {{R1@n}} edits. **The gate accepted {{R1:gate.ACCEPT}}.** The other {{R1:gate.NOISE}} came back `NOISE`, with too little evidence to call a gain or a loss.
+In an [offline replay](results/R1.json) on BBH `{{R1@config.task}}`, GEPA kept {{R1@n}} edits. **The gate accepted {{R1/ACCEPT.*}}, and all {{R1/ACCEPT.replicate}} held up on held-out cases.** The other {{R1/NOISE.*}} came back `NOISE`, with too little evidence to call a gain or a loss. {{R1/NOISE.replicate}} of those did hold up, so the gate missed {{R1/NOISE.replicate}} of {{R1/*.replicate}} real gains. It also turned away both edits that made things worse.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png">

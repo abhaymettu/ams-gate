@@ -32,11 +32,11 @@ mutants: venv
 # v0.2 simulation arms, from a clean tree of the exit commit (each refuses a dirty tree)
 # bench.passall runs each arm with Stage 0 off (results/<arm>.json), then again forced pass-all (G0 record)
 sims:
-	heavy-slot run -- $(PY) -m bench.passall
+	$(PY) -m bench.passall
 
 # v0.3 simulation arms, from a clean tree of the exit commit
 sims-v03:
-	-heavy-slot run -- $(PY) -m bench.g1  # reported whatever it shows (STATEMENT-V03 ship rule)
+	-$(PY) -m bench.g1  # reported whatever it shows (STATEMENT-V03 ship rule)
 	$(PY) -m bench.g8
 
 verify: venv lint test selftest mutants numbers parity

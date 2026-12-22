@@ -6,7 +6,7 @@
   "repo": "https://github.com/abhaymettu/ams-gate",
   "hero_image": {
     "light": "docs/assets/site-edits.svg",
-    "alt": "17 edits GEPA kept on one task, each with its accuracy gain on fresh cases and one standard error. The gate accepts 5, all with clear gains. It calls the other 12 noise: their gains sit near zero, some slightly above and some slightly below."
+    "alt": "17 edits GEPA kept on one task, each with its accuracy gain on fresh cases and one standard error. The gate accepts 5, all with clear gains. It calls the other 12 noise. Four of those, marked missed gain, were more than one standard error up. The rest sit near or below zero."
   },
   "headline_numbers": [
     {
@@ -21,16 +21,16 @@
     },
     {
       "label": "held-out gain, v0.2 minus naive GEPA, 6 cells at 1 run per arm (one-sided bound, bar -0.03)",
-      "value": "+0.108 (bound -0.031, missed)",
+      "value": "+0.108 (bound -0.0311476, missed)",
       "command": "python -m bench.r2v2 write"
     }
   ],
   "site": {
     "eyebrow": "Accept step · sequential bound · Kelley shrinkage · MIT",
-    "blurb": "An agent loop that keeps whatever scores higher keeps some luck: of 17 edits GEPA accepted on one task, 52.9% held up on fresh cases. This gate re-tests each edit with a sequential bound. Under the null it wrongly accepts 1.0% to 1.3% of the time, though its live runs missed their pre-registered bar.",
+    "blurb": "An agent loop that keeps whatever scores higher keeps some luck. Of 17 edits GEPA had accepted on one task, 9 held up on fresh cases. This gate accepted 5 of those 9 and missed 4, and it turned away both edits that made things worse. Its live runs missed their bar for held-out gain.",
     "field": "evals",
     "group": "ml",
     "line": "Does a self-improving agent's accepted edit help, or was it noise?",
-    "description": "A self-improving agent loop keeps an edit when its score goes up, and that score is partly noise. This gate re-tests each edit on fresh cases and seeds. Of 17 edits GEPA accepted on BBH dyck_languages, 52.9% replicated, and the gate accepted 5 and called 12 noise."
+    "description": "A self-improving agent loop keeps an edit when its score goes up, and that score is partly noise. This gate re-tests each edit on fresh cases and seeds. Of 17 edits GEPA accepted on BBH dyck_languages, 9 replicated. The gate accepted 5 of those, missed the other 4, and turned away both edits that made things worse."
   }
 }

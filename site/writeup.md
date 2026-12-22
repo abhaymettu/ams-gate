@@ -4,9 +4,10 @@ When a self-improving agent loop keeps an edit because its score went up, how of
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
 gain replicates, and it shows the selected and fresh gains side by side.
 
-Of 17 candidates GEPA accepted on BBH `dyck_languages`, run offline, the gate accepted 5 and
-called 12 noise. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost bar, but its
-held-out gain bar was missed, as the results below show.
+I ran it offline on 17 candidates GEPA had accepted on BBH `dyck_languages`. It accepted 5, and all
+5 held up on held-out cases. It also missed 4 of the 9 edits that held up. It
+turned away 2 of the 2 edits that made things worse. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost
+bar, and it missed its bar for held-out gain.
 
 ## Why the best score misleads
 
@@ -15,7 +16,8 @@ winner's curse, and the loop stores that inflated score as the bar for every lat
 
 The Agent Management Science post by Lattimer, Chong, Nandi, Li, Soylu, Yu, Sun, Manning, Karunakaran and Shi reports
 that of 150 optimizer edits that beat their parent on τ²-Bench, 22% still led by one standard error on re-evaluation,
-71% were noise and 7% were worse. Their logs are not public; that figure is quoted, not checked.
+71% were noise and 7% were worse. Their logs are not public, so that figure is quoted and unchecked. It comes
+from a different task and sample, so it says nothing about how well this gate works.
 
 ## How the gate decides
 
@@ -47,13 +49,17 @@ An accepted edit whose probe fails, or whose placebo moves the output as much as
 
 ## What I ran
 
-Each arm was pre-registered in `bench/STATEMENT.md` before it ran, and each results file records that file's hash.
+Each arm ran under one of three written plans: `bench/STATEMENT-v0.1.md`, `bench/STATEMENT.md` for v0.2 and
+`bench/STATEMENT-V03.md`. Each results file records the hash of its plan, and all of them match. A hash shows which plan it
+was and not when it was written. The v0.3 plan was committed before any of its results. For v0.1 and v0.2 the plan and the
+results entered the public history together, so there you have only my word that the plan came first.
 Every number on this page is rendered from `results/*.json`. Intervals are Wilson 95% for rates and mean plus or minus
 1.96 SE over runs for means.
 
-The [benchmark record](docs/BENCHMARKS.md) lists every arm with its checks and metrics. Six arms failed at least one
-check. Three of them are on this page: the planner, the simulated optimizer and the live GEPA loops. The other three
-tested a cheaper pre-screen in front of the gate. It missed its bar for saving evaluation calls, so I don't claim it.
+The [benchmark record](docs/BENCHMARKS.md) lists every arm with its checks and metrics. Six arms failed.
+Three of them are on this page: the planner, the simulated optimizer and the live GEPA loops. The other three tested a
+cheaper pre-screen in front of the gate. A seventh arm, the pre-screen's end-to-end run, has no overall verdict:
+3 of 5 sub-checks passed; failed: `screen_dropped_an_edit`, `ship_decision_passed`. The pre-screen missed its bar for saving evaluation calls, so I don't claim it.
 
 ## False accepts under the null
 
@@ -81,10 +87,11 @@ In 1000 simulated greedy runs, the gate changed false keeps per run by
 by 0.063 [0.058, 0.068] relative to the
 naive loop.
 
-Against a naive loop with its minibatch enlarged to the same eval budget, the final true score
-difference was -0.114
-[-0.122, -0.106] and the false-keep difference
--9.94 [-10.22, -9.65].
+**That gain reverses at equal cost.** The gate spends extra evaluations. When the naive loop got the same budget as a bigger
+minibatch, the gate still kept fewer false edits
+(-9.94 [-10.22, -9.65]), but its
+final true score came out lower than the naive loop's, a difference of -0.114
+[-0.122, -0.106].
 
 ## Catching wrong rules
 
@@ -99,8 +106,16 @@ R1 re-scored every candidate GEPA accepted against its parent on held-out cases 
 into replicate, noise or worse by one case-clustered SE, the AMS criterion, on a different task and model.
 
 Of 17 accepted naive candidates on BBH `dyck_languages`, 52.9% [31.0%, 73.8%] replicated,
-35.3% [17.3%, 58.7%] were noise and 11.8% [3.3%, 34.3%] were worse. Run offline on the same candidates, the
-gate accepted 5 and called 12 noise.
+35.3% [17.3%, 58.7%] were noise and 11.8% [3.3%, 34.3%] were worse. Here is what the gate said about the same
+candidates, run offline:
+
+| offline gate | replicated | noise | worse | total |
+|---|---|---|---|---|
+| ACCEPT | 5 | 0 | 0 | 5 |
+| NOISE | 4 | 6 | 2 | 12 |
+
+So nothing it accepted was noise, and it missed 4 of 9 real gains. A strict gate on a small
+budget gives up gains it can't yet tell from luck.
 
 ## The gate inside GEPA
 
@@ -139,8 +154,8 @@ run per arm. Each cut is logged in the results file.
 On Haiku `dyck_languages` the v0.2 hook spent 795 gate calls per
 run, against 1353.3 for the v0.1 gate in R2. Pooled over
 6 paired cells, held-out gain with the hook minus naive was
-0.108, one-sided interval [-0.031, +inf). The bar
-required the lower end to clear a small negative margin, and it fell just short. R2v2 result: fail, 1 of 2 sub-checks passed; failed: `R2-P2`.
+0.108, one-sided interval [-0.031, +inf). The lower
+end was -0.0311476 against a bar of -0.03, so it missed. R2v2 result: fail, 1 of 2 sub-checks passed; failed: `R2-P2`.
 
 The Harness² demo reran on fixed tasks with the current hook. It used 59 evaluation calls per adoption attempt on average in the primary run.
 

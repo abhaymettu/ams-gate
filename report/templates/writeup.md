@@ -4,9 +4,10 @@ When a self-improving agent loop keeps an edit because its score went up, how of
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
 gain replicates, and it shows the selected and fresh gains side by side.
 
-Of {{R1@n}} candidates GEPA accepted on BBH `{{R1@config.task}}`, run offline, the gate accepted {{R1:gate.ACCEPT}} and
-called {{R1:gate.NOISE}} noise. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost bar, but its
-held-out gain bar was missed, as the results below show.
+I ran it offline on {{R1@n}} candidates GEPA had accepted on BBH `{{R1@config.task}}`. It accepted {{R1/ACCEPT.*}}, and all
+{{R1/ACCEPT.replicate}} held up on held-out cases. It also missed {{R1/NOISE.replicate}} of the {{R1/*.replicate}} edits that held up. It
+turned away {{R1/NOISE.worse}} of the {{R1/*.worse}} edits that made things worse. Inside live GEPA loops the v0.2 gate kept fewer edits and met its cost
+bar, and it missed its bar for held-out gain.
 
 ## Why the best score misleads
 
@@ -15,7 +16,8 @@ winner's curse, and the loop stores that inflated score as the bar for every lat
 
 The Agent Management Science post by Lattimer, Chong, Nandi, Li, Soylu, Yu, Sun, Manning, Karunakaran and Shi reports
 that of 150 optimizer edits that beat their parent on τ²-Bench, 22% still led by one standard error on re-evaluation,
-71% were noise and 7% were worse. Their logs are not public; that figure is quoted, not checked.
+71% were noise and 7% were worse. Their logs are not public, so that figure is quoted and unchecked. It comes
+from a different task and sample, so it says nothing about how well this gate works.
 
 ## How the gate decides
 
@@ -47,13 +49,17 @@ An accepted edit whose probe fails, or whose placebo moves the output as much as
 
 ## What I ran
 
-Each arm was pre-registered in `bench/STATEMENT.md` before it ran, and each results file records that file's hash.
+Each arm ran under one of three written plans: `bench/STATEMENT-v0.1.md`, `bench/STATEMENT.md` for v0.2 and
+`bench/STATEMENT-V03.md`. Each results file records the hash of its plan, and all of them match. A hash shows which plan it
+was and not when it was written. The v0.3 plan was committed before any of its results. For v0.1 and v0.2 the plan and the
+results entered the public history together, so there you have only my word that the plan came first.
 Every number on this page is rendered from `results/*.json`. Intervals are Wilson 95% for rates and mean plus or minus
 1.96 SE over runs for means.
 
-The [benchmark record](docs/BENCHMARKS.md) lists every arm with its checks and metrics. Six arms failed at least one
-check. Three of them are on this page: the planner, the simulated optimizer and the live GEPA loops. The other three
-tested a cheaper pre-screen in front of the gate. It missed its bar for saving evaluation calls, so I don't claim it.
+The [benchmark record](docs/BENCHMARKS.md) lists every arm with its checks and metrics. Six arms failed.
+Three of them are on this page: the planner, the simulated optimizer and the live GEPA loops. The other three tested a
+cheaper pre-screen in front of the gate. A seventh arm, the pre-screen's end-to-end run, has no overall verdict:
+{{S0G5@checks}}. The pre-screen missed its bar for saving evaluation calls, so I don't claim it.
 
 ## False accepts under the null
 
@@ -86,10 +92,11 @@ In {{S1@config.runs}} simulated greedy runs, the gate changed false keeps per ru
 by {{S1:diff.ams-gate_minus_naive.final_true}} {{S1:diff.ams-gate_minus_naive.final_true|ci}} relative to the
 naive loop.
 
-Against a naive loop with its minibatch enlarged to the same eval budget, the final true score
-difference was {{S1:diff.ams-gate_minus_naive_matched.final_true}}
-{{S1:diff.ams-gate_minus_naive_matched.final_true|ci}} and the false-keep difference
-{{S1:diff.ams-gate_minus_naive_matched.false_keeps}} {{S1:diff.ams-gate_minus_naive_matched.false_keeps|ci}}.
+**That gain reverses at equal cost.** The gate spends extra evaluations. When the naive loop got the same budget as a bigger
+minibatch, the gate still kept fewer false edits
+({{S1:diff.ams-gate_minus_naive_matched.false_keeps}} {{S1:diff.ams-gate_minus_naive_matched.false_keeps|ci}}), but its
+final true score came out lower than the naive loop's, a difference of {{S1:diff.ams-gate_minus_naive_matched.final_true}}
+{{S1:diff.ams-gate_minus_naive_matched.final_true|ci}}.
 {{/arm}}
 
 ## Catching wrong rules
@@ -108,8 +115,13 @@ R1 re-scored every candidate GEPA accepted against its parent on held-out cases 
 into replicate, noise or worse by one case-clustered SE, the AMS criterion, on a different task and model.
 
 Of {{R1@n}} accepted naive candidates on BBH `{{R1@config.task}}`, {{R1:share.replicate|pctci}} replicated,
-{{R1:share.noise|pctci}} were noise and {{R1:share.worse|pctci}} were worse. Run offline on the same candidates, the
-gate accepted {{R1:gate.ACCEPT}} and called {{R1:gate.NOISE}} noise.
+{{R1:share.noise|pctci}} were noise and {{R1:share.worse|pctci}} were worse. Here is what the gate said about the same
+candidates, run offline:
+
+{{gate_vs_heldout}}
+
+So nothing it accepted was noise, and it missed {{R1/NOISE.replicate}} of {{R1/*.replicate}} real gains. A strict gate on a small
+budget gives up gains it can't yet tell from luck.
 {{/arm}}
 
 ## The gate inside GEPA
@@ -154,8 +166,8 @@ run per arm. Each cut is logged in the results file.
 On Haiku `dyck_languages` the v0.2 hook spent {{R2v2:claude-haiku-5-5.dyck_languages.v0.2.gate_calls}} gate calls per
 run, against {{R2:ams-gate.gate_calls}} for the v0.1 gate in R2. Pooled over
 {{R2v2:P2.heldout_gain_v02_minus_naive|n}} paired cells, held-out gain with the hook minus naive was
-{{R2v2:P2.heldout_gain_v02_minus_naive}}, one-sided interval {{R2v2:P2.heldout_gain_v02_minus_naive|ci}}. The bar
-required the lower end to clear a small negative margin, and it fell just short. R2v2 result: {{R2v2@status}}, {{R2v2@checks}}.
+{{R2v2:P2.heldout_gain_v02_minus_naive}}, one-sided interval {{R2v2:P2.heldout_gain_v02_minus_naive|ci}}. The lower
+end was {{R2v2:P2.heldout_gain_v02_minus_naive|low}} against a bar of -0.03, so it missed. R2v2 result: {{R2v2@status}}, {{R2v2@checks}}.
 {{/arm}}
 
 {{#arm H1v2}}

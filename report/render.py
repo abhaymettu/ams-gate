@@ -21,6 +21,9 @@ Template syntax (every number in the output comes from a results file through on
     {{ARM:metric|n}}          the metric's n            {{ARM@n}} {{ARM@config.key}}  a top-level field
     {{ARM@status}}            pass, fail or reported    {{ARM@checks}}        sub-checks passed, failed names
     {{table:ARM}}             every metric of ARM       {{table:ARM:glob,glob}}  metrics matching the globs
+    {{R1/VERDICT.CLASS}}      R1 candidates with that gate verdict and held-out class, * for any
+    {{gate_vs_heldout}}       the R1 gate verdict by held-out class table
+    {{ARM:metric|low}}        the lower bound to seven decimals
     {{summary}}               one row per arm           {{install_prompt}}    the prompt block from INSTALL.md
     {{#arm ARM}} ... {{/arm}} the block when results/ARM.json exists, else a "not yet run" line
 """
@@ -180,6 +183,8 @@ def metric(doc: dict, name: str, fmt: str) -> str:
         return f"{pct(m['value'])} {interval(m, pct) if has_ci else '(no interval)'}"
     if fmt == "n":
         return num(m["n"])
+    if fmt == "low":
+        return f"{finite(m['ci_low']):.7f}"
     raise RenderError(f"unknown format |{fmt}")
 
 
@@ -212,6 +217,20 @@ def summary(results: dict) -> str:
     return "\n".join(rows)
 
 
+def crosstab(results: dict, verdict: str, outcome: str) -> int:
+    """R1 candidates by offline gate verdict and held-out one-SE class; `*` matches any."""
+    if "R1" not in results:
+        raise RenderError("R1 has no results")
+    return sum(verdict in ("*", c["verdict"]) and outcome in ("*", c["class"]) for c in results["R1"]["config"]["candidates"])
+
+
+def gate_vs_heldout(results: dict) -> str:
+    rows = ["| offline gate | replicated | noise | worse | total |", "|---|---|---|---|---|"]
+    for v in sorted({c["verdict"] for c in results["R1"]["config"]["candidates"]}):
+        rows.append(f"| {v} | " + " | ".join(str(crosstab(results, v, k)) for k in ("replicate", "noise", "worse", "*")) + " |")
+    return "\n".join(rows)
+
+
 def install_prompt() -> str:
     if INSTALL.is_file():
         m = re.search(r"^## Hand this repo to your agent\n.*?^```text\n(.*?)^```", INSTALL.read_text(encoding="utf-8"),
@@ -227,6 +246,11 @@ def substitute(text: str, results: dict) -> str:
         expr = m.group(1).strip()
         if expr == "summary":
             return summary(results)
+        if expr == "gate_vs_heldout":
+            return gate_vs_heldout(results) if "R1" in results else not_run("R1")
+        cell = re.fullmatch(r"R1/([A-Z_]+|\*)\.(\w+|\*)", expr)
+        if cell:
+            return str(crosstab(results, *cell.groups())) if "R1" in results else "(not yet run)"
         if expr == "install_prompt":
             return install_prompt()
         if expr.startswith("table:"):

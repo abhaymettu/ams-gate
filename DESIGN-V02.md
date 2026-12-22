@@ -562,7 +562,7 @@ UNDISCRIMINATED (DESIGN 4.3).
   predate `code_tree` and record `statement_sha256` of `bench/STATEMENT-v0.1.md`). The bench runner
   refuses a dirty tree.
 - `make verify` fails when a simulation arm's `code_tree` differs from the current tree. Simulation arms (N0-v2,
-  K1-v2, S1-v2, G2) are cheap, so any code change reruns them all (`make sims` under `heavy-slot run`).
+  K1-v2, S1-v2, G2) are cheap, so any code change reruns them all (`make sims`).
 - Live arms (CF2, R2-v2) log every call. `make verify` replays their gates from logs on the current tree and requires
   0 changed verdicts and 0 undetermined replays (the v0.1.0 R2 replay pattern, made mandatory).
 - Doc-only commits do not change the code tree and need no rerun.
