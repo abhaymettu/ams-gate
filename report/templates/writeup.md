@@ -16,7 +16,7 @@ winner's curse, and the loop stores that inflated score as the bar for every lat
 
 The Agent Management Science post by Lattimer, Chong, Nandi, Li, Soylu, Yu, Sun, Manning, Karunakaran and Shi reports
 that of 150 optimizer edits that beat their parent on τ²-Bench, 22% still led by one standard error on re-evaluation,
-71% were noise and 7% were worse. Their logs are not public, so that figure is quoted and unchecked. It comes
+71% were noise and 7% were worse. Their logs are not public, so that figure is quoted, not checked. It comes
 from a different task and sample, so it says nothing about how well this gate works.
 
 ## How the gate decides
