@@ -53,6 +53,7 @@ Each arm ran under one of three written plans: `bench/STATEMENT-v0.1.md`, `bench
 `bench/STATEMENT-V03.md`. Each results file records the hash of its plan, and all of them match. A hash shows which plan it
 was and not when it was written. The v0.3 plan was committed before any of its results. For v0.1 and v0.2 the plan and the
 results entered the public history together, so there you have only my word that the plan came first.
+
 Every number on this page is rendered from `results/*.json`. Intervals are Wilson 95% for rates and mean plus or minus
 1.96 SE over runs for means.
 
