@@ -27,8 +27,8 @@
   ],
   "site": {
     "eyebrow": "Accept step · sequential bound · Kelley shrinkage · MIT",
-    "blurb": "When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? Of 17 edits GEPA accepted on one task, 52.9% replicated and the gate called 12 noise. The write-up covers the method, every pre-registered arm and the bars v0.2 missed.",
-    "field": "agentic",
+    "blurb": "An agent loop that keeps whatever scores higher keeps some luck: of 17 edits GEPA accepted on one task, 52.9% held up on fresh cases. This gate re-tests each edit with a sequential bound. Under the null it wrongly accepts 1.0% to 1.3% of the time, though its live runs missed their pre-registered bar.",
+    "field": "evals",
     "group": "ml",
     "line": "Does a self-improving agent's accepted edit help, or was it noise?",
     "description": "A self-improving agent loop keeps an edit when its score goes up, and that score is partly noise. This gate re-tests each edit on fresh cases and seeds. Of 17 edits GEPA accepted on BBH dyck_languages, 52.9% replicated, and the gate accepted 5 and called 12 noise."

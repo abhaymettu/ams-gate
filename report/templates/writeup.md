@@ -1,4 +1,4 @@
-# ams-gate
+# ams-gate: did the agent get better, or did it get lucky?
 
 When a self-improving agent loop keeps an edit because its score went up, how often did the edit help? `ams-gate` is an
 accept step that re-tests each edit on fresh cases and seeds the optimizer never saw. It keeps an edit only when the
@@ -51,15 +51,22 @@ Each arm was pre-registered in `bench/STATEMENT.md` before it ran, and each resu
 Every number on this page is rendered from `results/*.json`. Intervals are Wilson 95% for rates and mean plus or minus
 1.96 SE over runs for means.
 
-{{summary}}
+The [benchmark record](docs/BENCHMARKS.md) lists every arm with its checks and metrics. Six arms failed at least one
+check. Three of them are on this page: the planner, the simulated optimizer and the live GEPA loops. The other three
+tested a cheaper pre-screen in front of the gate. It missed its bar for saving evaluation calls, so I don't claim it.
 
 ## False accepts under the null
 
 {{#arm N0}}
 Under the null, {{N0@config.gates_per_cell}} gates per cell, in both modes and with normal and Bernoulli scores,
-gave the false-accept rates below. N0 result: {{N0@status}}.
+gave these false-accept rates. N0 result: {{N0@status}}.
 
-{{table:N0:*.false_accept_rate}}
+| when the gate looks | scores | false accepts |
+|---|---|---|
+| once, at the end | Bernoulli | {{N0:fixed.bernoulli.false_accept_rate|pctci}} |
+| once, at the end | normal | {{N0:fixed.normal.false_accept_rate|pctci}} |
+| after every batch | Bernoulli | {{N0:sequential.bernoulli.false_accept_rate|pctci}} |
+| after every batch | normal | {{N0:sequential.normal.false_accept_rate|pctci}} |
 {{/arm}}
 
 ## The planner missed
@@ -103,8 +110,6 @@ into replicate, noise or worse by one case-clustered SE, the AMS criterion, on a
 Of {{R1@n}} accepted naive candidates on BBH `{{R1@config.task}}`, {{R1:share.replicate|pctci}} replicated,
 {{R1:share.noise|pctci}} were noise and {{R1:share.worse|pctci}} were worse. Run offline on the same candidates, the
 gate accepted {{R1:gate.ACCEPT}} and called {{R1:gate.NOISE}} noise.
-
-{{table:R1}}
 {{/arm}}
 
 ## The gate inside GEPA
@@ -118,8 +123,6 @@ Over {{R2:naive.heldout_gain|n}} runs per arm, the held-out gain over the seed i
 The gate kept
 {{R2:ams-gate.edits_kept}} edits per run against {{R2:naive.edits_kept}} and spent {{R2:ams-gate.gate_calls}}
 executor calls per run to confirm them.
-
-{{table:R2}}
 {{/arm}}
 
 {{#arm H1}}
@@ -130,15 +133,15 @@ The deterministic Harness² demo ran with the gate on its adopt step. Result: {{
 
 v0.2 makes the auto gate the default. Pre-registered arms, each reported met or missed:
 
-| arm | tests | result | sub-checks |
-|---|---|---|---|
-| N0v2 | null calibration, auto mode | {{N0v2@status}} | {{N0v2@checks}} |
-| K1v2 | planner calibration and estimates | {{K1v2@status}} | {{K1v2@checks}} |
-| S1v2 | greedy optimizer simulation, auto mode | {{S1v2@status}} | {{S1v2@checks}} |
-| G2 | G-study and D-study recovery | {{G2@status}} | {{G2@checks}} |
-| CF2 | counterfactual flip probe, second domain | {{CF2@status}} | {{CF2@checks}} |
-| R2v2 | live GEPA loops, cost and held-out gain | {{R2v2@status}} | {{R2v2@checks}} |
-| H1v2 | Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
+| what the arm tests | result | detail |
+|---|---|---|
+| false accepts under the null | {{N0v2@status}} | {{N0v2@checks}} |
+| planner and its estimates | {{K1v2@status}} | {{K1v2@checks}} |
+| simulated greedy optimizer | {{S1v2@status}} | {{S1v2@checks}} |
+| recovery of known variance components | {{G2@status}} | {{G2@checks}} |
+| flip probe on a second domain | {{CF2@status}} | {{CF2@checks}} |
+| live GEPA loops | {{R2v2@status}} | {{R2v2@checks}} |
+| Harness² demo on fixed tasks | {{H1v2@status}} | {{H1v2@checks}} |
 
 ## v0.2 inside live GEPA loops
 
@@ -153,8 +156,6 @@ run, against {{R2:ams-gate.gate_calls}} for the v0.1 gate in R2. Pooled over
 {{R2v2:P2.heldout_gain_v02_minus_naive|n}} paired cells, held-out gain with the hook minus naive was
 {{R2v2:P2.heldout_gain_v02_minus_naive}}, one-sided interval {{R2v2:P2.heldout_gain_v02_minus_naive|ci}}. The bar
 required the lower end to clear a small negative margin, and it fell just short. R2v2 result: {{R2v2@status}}, {{R2v2@checks}}.
-
-{{table:R2v2:*.heldout_gain,P2.*}}
 {{/arm}}
 
 {{#arm H1v2}}
