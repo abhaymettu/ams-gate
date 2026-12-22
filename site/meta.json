@@ -5,8 +5,8 @@
   "summary": "Re-tests each winning edit on fresh pairs with an always-valid bound, reports the Kelley-shrunk gain, and flags edits whose stated rule a one-fact flip cannot confirm.",
   "repo": "https://github.com/abhaymettu/ams-gate",
   "hero_image": {
-    "light": "docs/assets/results-v02-light.png",
-    "alt": "Three bar charts: null false-ACCEPT rates of the v0.2 auto gate on three cells against the pre-registered bar, gate calls per gate of the v0.1 and v0.2 gates in the greedy loop simulation, and held-out gain of naive GEPA against GEPA with the v0.2 hook on Haiku dyck_languages, 1 run per arm."
+    "light": "docs/assets/site-edits.svg",
+    "alt": "17 edits GEPA kept on one task, each with its accuracy gain on fresh cases and one standard error. The gate accepts 5, all with clear gains. It calls the other 12 noise: their gains sit near zero, some slightly above and some slightly below."
   },
   "headline_numbers": [
     {

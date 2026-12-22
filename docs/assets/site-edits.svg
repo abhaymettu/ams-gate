@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 579" width="640" height="579" role="img" aria-label="Accuracy gain of 17 kept edits on fresh cases, plus or minus one standard error, by gate verdict" font-family="Georgia, 'Times New Roman', serif" fill="#1a1a1a" font-size="21">
+<rect width="640" height="579" fill="#ffffff"/>
+<text x="24" y="28" font-size="22">17 edits the optimizer kept, re-tested on fresh cases</text>
+<path d="M24.0 44 V481" stroke="#dddddd" stroke-width="1"/><text x="24.0" y="505" text-anchor="start">-0.2</text>
+<path d="M221.3 44 V481" stroke="#8a8a8a" stroke-width="2"/><text x="221.3" y="505" text-anchor="middle">no gain</text>
+<path d="M418.7 44 V481" stroke="#dddddd" stroke-width="1"/><text x="418.7" y="505" text-anchor="middle">+0.2</text>
+<path d="M616.0 44 V481" stroke="#dddddd" stroke-width="1"/><text x="616.0" y="505" text-anchor="end">+0.4</text>
+<path d="M473.4 56 H570.6" stroke="#0072B2" stroke-width="3"/><circle cx="522.0" cy="56" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/>
+<path d="M412.6 81 H528.1" stroke="#0072B2" stroke-width="3"/><circle cx="470.3" cy="81" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/>
+<path d="M396.1 106 H497.6" stroke="#0072B2" stroke-width="3"/><circle cx="446.9" cy="106" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/>
+<path d="M390.7 131 H484.3" stroke="#0072B2" stroke-width="3"/><circle cx="437.5" cy="131" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/>
+<path d="M376.9 156 H469.9" stroke="#0072B2" stroke-width="3"/><circle cx="423.4" cy="156" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/>
+<path d="M230.1 181 H287.7" stroke="#D55E00" stroke-width="3"/><circle cx="258.9" cy="181" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M229.3 206 H288.5" stroke="#D55E00" stroke-width="3"/><circle cx="258.9" cy="206" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M226.5 231 H281.9" stroke="#D55E00" stroke-width="3"/><circle cx="254.2" cy="231" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M226.5 256 H281.9" stroke="#D55E00" stroke-width="3"/><circle cx="254.2" cy="256" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M198.7 281 H262.8" stroke="#D55E00" stroke-width="3"/><circle cx="230.7" cy="281" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M196.5 306 H255.6" stroke="#D55E00" stroke-width="3"/><circle cx="226.0" cy="306" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M198.9 331 H253.2" stroke="#D55E00" stroke-width="3"/><circle cx="226.0" cy="331" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M191.4 356 H251.3" stroke="#D55E00" stroke-width="3"/><circle cx="221.3" cy="356" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M186.0 381 H237.8" stroke="#D55E00" stroke-width="3"/><circle cx="211.9" cy="381" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M184.4 406 H239.5" stroke="#D55E00" stroke-width="3"/><circle cx="211.9" cy="406" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M154.2 431 H213.3" stroke="#D55E00" stroke-width="3"/><circle cx="183.7" cy="431" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<path d="M108.6 456 H193.1" stroke="#D55E00" stroke-width="3"/><circle cx="150.9" cy="456" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/>
+<circle cx="32" cy="539" r="7" fill="#0072B2" stroke="#0072B2" stroke-width="3"/><text x="50" y="546">gate accepts (5)</text>
+<circle cx="252" cy="539" r="7" fill="#ffffff" stroke="#D55E00" stroke-width="3"/><text x="270" y="546">gate calls it noise (12)</text>
+<text x="24" y="573" font-size="19" fill="#555555">Change in accuracy. Bars are one standard error.</text>
+</svg>
