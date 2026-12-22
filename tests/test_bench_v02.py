@@ -148,8 +148,12 @@ def test_v02_report_sections_render_from_results_only(tmp_path, monkeypatch):
         assert render.bad_numerals(name, tpl, allowed_ph) == []
         out = render.render(tpl, results)
         status = "pass" if results["N0v2"]["passed"] else "fail"
-        assert f"| N0v2 | null calibration, auto mode | {status} |" in out
-        assert "| R2v2 | live GEPA loops, cost and held-out gain | (not yet run) |" in out
+        if name == "writeup.md":  # the site page names each arm in words instead of by code
+            assert f"| false accepts under the null | {status} |" in out
+            assert "| live GEPA loops | (not yet run) |" in out
+        else:
+            assert f"| N0v2 | null calibration, auto mode | {status} |" in out
+            assert "| R2v2 | live GEPA loops, cost and held-out gain | (not yet run) |" in out
     bench_md = render.render((render.TEMPLATES / "BENCHMARKS.md").read_text(encoding="utf-8"), results)
     assert "`B1.false_accept_rate`" in bench_md and "_R2v2 (live loops, cost and held-out gain): not yet run._" in bench_md
 
