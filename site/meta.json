@@ -27,6 +27,7 @@
   ],
   "site": {
     "eyebrow": "Accept step · sequential bound · Kelley shrinkage · MIT",
+    "card": "The gate accepted 5 of the 9 edits that held up and neither of the two that made things worse.",
     "blurb": "An agent loop that keeps whatever scores higher keeps some luck. Of 17 edits GEPA had accepted on one task, 9 held up on fresh cases: this gate accepted 5 of them, missed 4, and turned away both edits that made things worse. Its live runs missed their bar for held-out gain.",
     "field": "evals",
     "group": "ml",
